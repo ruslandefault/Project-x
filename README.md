@@ -1,7 +1,5 @@
-# Vulqon — demo prototip
+# Project X — demo prototip
 
-TZ ("Tezkor qidiruv maxsus axborot tizimi") asosida qilingan interaktiv prototip. Dizayni "E-moliyaviy monitoring" uslubida.
-**Barcha shaxslar, hodisalar va raqamlar to'qima** — faqat namoyish uchun.
 
 ## Ishga tushirish
 - Eng oddiy yo'li: `index.html` faylini brauzerda ochish (server shart emas).
