@@ -61,41 +61,44 @@ var CASE_STEPS = ["Ro'yxatga olindi", 'Aniqlov', 'Tergovga uzatildi', 'Ochildi']
 /* ISHLAR — Ish stolining kirish nuqtasi: faol ishlar ro'yxati; ish bosilganda Ish jildi ochiladi */
 P.suspects = {
   g: 'persons', title: 'Ishlar', ic: 'folder',
-  sub: "Faol jinoyat ishlari: SI gumonlanuvchilar reytingi, manbalar va ish bosqichi. Ishni bosing — Ish jildi ochiladi",
-  sections: [['ikpi', "Ko'rsatkichlar"], ['ilist', 'Faol ishlar'], ['ipend', 'Tasdiq kutmoqda']],
+  sub: "Faol jinoyat ishlari: chapdan ishni tanlang — markazda ish tafsilotlari, SI gumonlanuvchilar reytingi va xronologiya",
+  sections: [['ikpi', "Ko'rsatkichlar"], ['cases', 'Faol ishlar'], ['case', 'Ish tafsilotlari'], ['sus', 'Gumonlanuvchilar'], ['chrono', 'Xronologiya'], ['ipend', 'Tasdiq kutmoqda']],
   render: function () {
     var st = S.f.iSt || 'all', q = (S.f.iQ || '').toLowerCase();
     var all = D.CASES, sus = [].concat.apply([], all.map(function (c) { return c.suspects.map(function (s) { return { c: c, s: s }; }); }));
     var pend = sus.filter(function (x) { return !x.s.status || x.s.status === 'pending'; });
     var list = all.filter(function (c) { return (st === 'all' || c.status === st) && (!q || (c.id + ' ' + c.type + ' ' + c.place + ' ' + D.RG[c.region].short + ' ' + c.district + ' ' + c.suspects.map(function (s) { return s.name; }).join(' ')).toLowerCase().indexOf(q) >= 0); });
+    var c = all.filter(function (x) { return x.id === S.selCase; })[0] || list[0] || all[0]; S.selCase = c.id;
     var kp = '<section class="card" id="sec-ikpi"><div class="card-b"><div class="mini-kpis">' +
       miniKpi('folder', all.length, 'Faol ishlar', 'orange') +
       miniKpi('users', sus.length, 'Gumonlanuvchilar (SI reytingi)', 'blue') +
       miniKpi('face', sus.filter(function (x) { return lvl(x.s.conf) === 'high'; }).length, 'Yuqori moslik · 67% dan yuqori', 'red') +
       miniKpi('clock', pend.length, "Rahbar tasdig'ini kutmoqda", 'amber') + '</div></div></section>';
-    var chips = '<div class="row" style="gap:6px">' + [['all', 'Barchasi']].concat(CASE_STEPS.map(function (x) { return [x, x]; })).map(function (x) { var n = x[0] === 'all' ? all.length : all.filter(function (c) { return c.status === x[0]; }).length; return '<button class="chip ' + (st === x[0] ? 'on' : '') + '" data-act="iSt" data-v="' + esc(x[0]) + '">' + esc(x[1]) + ' <span class="cnt">' + n + '</span></button>'; }).join('') + '</div>';
-    var cards = list.map(function (c) {
-      var top = c.suspects[0], si = CASE_STEPS.indexOf(c.status), lv = LVL[lvl(top.conf)];
-      return '<div class="icard" data-open="' + c.id + '" style="--ic:' + lv.c + '">' +
-        '<div class="icard-h"><span class="mono b">' + c.id + '</span>' + pill(c.status, STATUS_TONE[c.status]) + '</div>' +
-        '<div class="icard-t">' + esc(c.type) + '<span class="pill p-gray nd">' + esc(c.art) + '</span></div>' +
-        '<div class="small muted">' + icon('pin', 12) + ' ' + esc(D.RG[c.region].short + ', ' + c.district) + ' · ' + esc(c.place) + '</div>' +
-        '<div class="small muted">' + icon('clock', 12) + ' ' + c.time + ' · mas\'ul: ' + esc(D.OFFICERS[hashCode(c.id) % D.OFFICERS.length]) + '</div>' +
-        '<div class="icard-sus"><div class="fstack">' + c.suspects.map(function (s) { return '<span data-tip="' + esc(s.name) + ' · ' + s.conf + '%">' + faceThumb(s, 34) + '</span>'; }).join('') + '</div>' +
-          '<div class="grow"><div class="small muted">Eng yuqori moslik · ' + esc(top.name) + '</div>' + riskBar(top.conf) + '</div></div>' +
-        '<div class="icard-src">' + [['face', c.cams, 'kamera'], ['eye', c.wit, 'guvoh'], ['inbox', c.appeals, 'murojaat'], ['users', c.suspects.length, 'gumon.']].map(function (x) { return '<span>' + icon(x[0], 13) + '<b>' + x[1] + '</b> ' + x[2] + '</span>'; }).join('') + '</div>' +
-        '<div class="isteps">' + CASE_STEPS.map(function (x, i) { return '<i class="' + (i < si ? 'done' : i === si ? 'cur' : '') + '" data-tip="' + esc(x) + '"></i>'; }).join('') + '</div>' +
-        '<div class="icard-f"><span class="small muted">' + esc(top.note) + '</span><button class="btn btn-sm btn-pri" data-act="openCase" data-id="' + c.id + '">' + icon('folder', 14) + ' Jildni ochish</button></div></div>';
-    }).join('') || '<div class="muted" style="padding:20px">Filtr bo\'yicha ish topilmadi</div>';
-    var lst = card({ id: 'ilist', ic: 'folder', title: 'Faol ishlar', sub: list.length + ' ta', right: '<input class="inp" id="iQ" placeholder="Ish raqami, tur, joy yoki shaxs..." value="' + esc(S.f.iQ || '') + '" style="width:260px">', body: chips + '<div class="icards">' + cards + '</div>' });
+    var chips = '<div class="row" style="gap:6px;margin-bottom:10px">' + [['all', 'Barchasi']].concat(CASE_STEPS.map(function (x) { return [x, x]; })).map(function (x) { var n = x[0] === 'all' ? all.length : all.filter(function (k) { return k.status === x[0]; }).length; return n || x[0] === 'all' ? '<button class="chip ' + (st === x[0] ? 'on' : '') + '" data-act="iSt" data-v="' + esc(x[0]) + '">' + esc(x[1]) + ' <span class="cnt">' + n + '</span></button>' : ''; }).join('') + '</div>';
+    var cases = card({ id: 'cases', ic: 'file', title: 'Faol ishlar', sub: list.length + ' ta', body: '<input class="inp" id="iQ" placeholder="Ish raqami, tur, joy yoki shaxs..." value="' + esc(S.f.iQ || '') + '" style="width:100%;margin-bottom:10px">' + chips +
+      '<div class="stack" style="gap:10px">' + (list.map(function (x) { var top = x.suspects[0]; return '<div class="case-card ' + (x.id === c.id ? 'on' : '') + '" data-case="' + x.id + '"><div class="top"><span class="mono b">' + x.id + '</span>' + pill(x.status, STATUS_TONE[x.status]) + '</div><b>' + esc(x.type) + '</b><span class="small muted">' + esc(D.RG[x.region].short + ', ' + x.district) + ' · ' + x.time + '</span><div class="row small" style="flex-wrap:nowrap"><div class="fstack">' + x.suspects.slice(0, 4).map(function (s) { return '<span>' + faceThumb(s, 24) + '</span>'; }).join('') + '</div><div class="grow" style="flex:1;min-width:0" data-tip="Eng yuqori SI mosligi">' + riskBar(top.conf) + '</div>' + '</div></div>'; }).join('') || '<div class="muted small" style="padding:10px">Filtr bo\'yicha ish topilmadi</div>') + '</div>' });
+    var si = CASE_STEPS.indexOf(c.status);
+    var det = card({ id: 'case', ic: 'pin', title: esc(c.type), sub: c.id + ' · ' + esc(c.art), right: pill(c.status, STATUS_TONE[c.status]) + '<button class="btn btn-sm btn-pri" data-act="openCase" data-id="' + c.id + '">' + icon('folder', 14) + ' Ish jildini ochish</button>',
+      body: '<div class="g g-11" style="gap:20px"><dl class="kv"><dt>JK moddasi</dt><dd>' + esc(c.art) + '</dd><dt>Joy</dt><dd>' + esc(D.RG[c.region].short + ', ' + c.district) + ' · ' + esc(c.place) + '</dd><dt>Vaqt</dt><dd>' + c.time + '</dd><dt>Manbalar</dt><dd>' + c.cams + ' kamera · ' + c.wit + ' guvoh · ' + c.appeals + ' murojaat</dd><dt>Mas\'ul xodim</dt><dd>' + esc(D.OFFICERS[hashCode(c.id) % D.OFFICERS.length]) + '</dd></dl>' +
+        '<div><div class="small muted b" style="margin-bottom:4px">Hodisa tavsifi</div><p style="font-size:13.5px;margin:0 0 12px">' + esc(c.desc) + '</p><div class="small muted b" style="margin-bottom:6px">Ish bosqichi</div><div class="isteps">' + CASE_STEPS.map(function (x, i) { return '<i class="' + (i < si ? 'done' : i === si ? 'cur' : '') + '" data-tip="' + esc(x) + '"></i>'; }).join('') + '</div><div class="small" style="margin-top:4px">' + esc(c.status) + '</div></div></div>' });
+    var rate = card({ id: 'sus', ic: 'users', title: 'Gumonlanuvchilar reytingi', sub: 'SI tomonidan shakllantirilgan · qatorni bosing — shaxs kartasi', flush: 1, body: table([{ t: '#' }, { t: 'Shaxs' }, { t: 'Moslik', w: '18%' }, { t: 'Dalillar' }, { t: 'Holat' }, { t: 'Amal' }],
+      c.suspects.map(function (s, i) { return '<tr class="click" data-sus="' + s.id + '"><td class="b muted">' + (i + 1) + '</td><td><div class="lbl">' + faceThumb(s, 40) + '<div>' + esc(s.name) + '<span class="sub2">' + s.age + ' yosh · ' + esc(s.note) + '</span></div></div></td><td>' + riskBar(s.conf) + '</td><td>' + susEv(s) + '</td><td>' + revPill(s.status) + '</td><td><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn btn-sm" data-act="openProfile" data-id="' + s.id + '" data-tip="To&#39;liq profil (ish jildida)">' + icon('user', 14) + '</button>' + reviewBtns('suspect', s.id, s.status) + '</div></td></tr>'; })) });
+    var chr = '<div class="g g-11" id="sec-chrono">' +
+      card({ ic: 'clock', title: 'Vaqt xronologiyasi', body: '<div class="timeline">' + c.chrono.map(function (t) { return '<div class="tl"><time>' + t[0] + '</time><span class="dot"></span><p>' + esc(t[1]) + '</p></div>'; }).join('') + '</div>' }) +
+      card({ ic: 'route', title: c.path ? 'Hodisa joyi va harakat yo\'nalishi' : 'Raqamli izlar', body: c.path ? cityMap({ scene: [c.x, c.y], sceneTip: c.place, routes: [{ pts: c.path, color: '#2F6BF0', tip: 'Gumonlanuvchining taxminiy yo\'nalishi (kameralar asosida)' }], labels: true }) : '<div class="note">' + icon('info', 18) + '<div>Masofaviy jinoyat — joylashuv o\'rniga bank o\'tkazmalari va IMEI izlari tahlil qilinadi. Batafsil Ish jildidagi gumonlanuvchi profilida.</div></div>' }) + '</div>';
     var pd = card({ id: 'ipend', ic: 'check', title: 'Tasdiq kutayotgan natijalar', sub: 'barcha ishlar bo\'yicha · moslik kamayishi tartibida', flush: 1, body: pend.length ? table([{ t: 'Shaxs' }, { t: 'Ish' }, { t: 'Moslik', w: '16%' }, { t: 'Dalillar' }, { t: 'Amal' }],
-      pend.sort(function (a, b) { return b.s.conf - a.s.conf; }).map(function (x) { return '<tr><td><div class="lbl">' + faceThumb(x.s, 32) + '<div>' + esc(x.s.name) + '<span class="sub2">' + x.s.age + ' yosh</span></div></div></td><td><a class="b" data-act="openCase" data-id="' + x.c.id + '" style="cursor:pointer">' + x.c.id + '</a><span class="sub2" style="display:block">' + esc(x.c.type) + '</span></td><td>' + riskBar(x.s.conf) + '</td><td>' + susEv(x.s) + '</td><td>' + reviewBtns('suspect', x.s.id, x.s.status) + '</td></tr>'; })) : '<div class="muted" style="padding:20px">' + icon('check', 14) + ' Barcha natijalar ko\'rib chiqilgan</div>' });
-    return pageHead(this, '<button class="btn btn-pri" data-act="export" data-f="PDF">' + icon('download', 16) + ' Hisobot (PDF)</button>') + kp + lst +
-      '<div class="note warn">' + icon('info', 18) + '<div>SI reytingi <b>ehtimoliy</b> (confidence score). Gumonlanuvchiga nisbatan har qanday chora faqat mas\'ul xodim qarori va qonunda belgilangan tartibda ko\'riladi.</div></div>' + pd;
+      pend.sort(function (a, b) { return b.s.conf - a.s.conf; }).map(function (x) { return '<tr class="click" data-sus="' + x.s.id + '"><td><div class="lbl">' + faceThumb(x.s, 32) + '<div>' + esc(x.s.name) + '<span class="sub2">' + x.s.age + ' yosh</span></div></div></td><td><a class="b" data-act="iPick" data-id="' + x.c.id + '" style="cursor:pointer">' + x.c.id + '</a><span class="sub2" style="display:block">' + esc(x.c.type) + '</span></td><td>' + riskBar(x.s.conf) + '</td><td>' + susEv(x.s) + '</td><td>' + reviewBtns('suspect', x.s.id, x.s.status) + '</td></tr>'; })) : '<div class="muted" style="padding:20px">' + icon('check', 14) + ' Barcha natijalar ko\'rib chiqilgan</div>' });
+    return pageHead(this, deskToggle() + '<button class="btn btn-pri" data-act="export" data-f="PDF">' + icon('download', 16) + ' Hisobot (PDF)</button>') + kp +
+      '<div class="g g-side"><div class="stack">' + cases + '</div><div class="stack">' + det +
+      '<div class="note warn">' + icon('info', 18) + '<div>SI reytingi <b>ehtimoliy</b> (confidence score). Gumonlanuvchiga nisbatan har qanday chora faqat mas\'ul xodim qarori va qonunda belgilangan tartibda ko\'riladi.</div></div>' +
+      rate + chr + pd + '</div></div>';
   },
-  act: function (a, el) { if (a === 'iSt') { S.f.iSt = el.dataset.v; rerender(); return true; } },
+  act: function (a, el) {
+    if (a === 'iSt') { S.f.iSt = el.dataset.v; rerender(); return true; }
+    if (a === 'iPick') { S.selCase = el.dataset.id; rerender(); setTimeout(function () { var s = document.getElementById('sec-case'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); return true; }
+  },
   input: function (el) { if (el.id === 'iQ') { S.f.iQ = el.value; rerender(); var i = document.getElementById('iQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } return true; } },
-  click: function (e) { if (e.target.closest('button,a,[data-act]')) return; var t = e.target.closest('[data-open]'); if (t) { GA.openCase({ dataset: { id: t.dataset.open } }); return true; } }
+  click: function (e) { if (e.target.closest('button,a,[data-act],input')) return; var t = e.target.closest('[data-case]'); if (t) { S.selCase = t.dataset.case; rerender(); return true; } }
 };
 
 /* ---------------- XAVF RO'YXATLARI (profilaktika / kuzatuv / aholi) ---------------- */

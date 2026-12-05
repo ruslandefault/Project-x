@@ -10,7 +10,7 @@ var ROLES = {
 var GROUPS_NAV = [
   { id: 'home', label: 'Umumiy holat', ic: 'grid', pages: ['dashboard'], roles: ['admin', 'rahbar', 'analitik'] },
   { id: 'persons', label: 'Ish stoli', ic: 'users', pages: ['suspects', 'case', 'risk-list', 'watch'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
-  { id: 'input', label: 'Jinoyatlar', ic: 'clip', pages: ['crime-new', 'inquiry', 'crimes'], roles: ['admin', 'rahbar', 'tezkor'] },
+  { id: 'input', label: 'Jinoyatlar', ic: 'clip', pages: ['crimes', 'crime-new', 'inquiry'], roles: ['admin', 'rahbar', 'tezkor'] },
   { id: 'situation', label: 'Tahlil', ic: 'activity', pages: ['monitoring', 'region-risk', 'protest', 'factors'], roles: ['admin', 'rahbar', 'analitik'] },
   { id: 'groups', label: 'Tarmoqlar', ic: 'share', pages: ['ocg', 'drugs'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
   { id: 'integration', label: 'Manbalar', ic: 'workflow', pages: ['sources', 'quality'], roles: ['admin', 'analitik'] },
@@ -29,8 +29,8 @@ var S = window.S = { role: store('role') || 'admin', page: 'dashboard', theme: s
 function me() { return ROLES[S.role]; }
 function groupOf(page) { return GROUPS_NAV.filter(function (g) { return g.pages.indexOf(page) >= 0; })[0]; }
 function allowed(page) { var g = groupOf(page); return g && g.roles.indexOf(S.role) >= 0; }
-// Rolning boshlang'ich sahifasi: Umumiy holat yopiq bo'lsa (tezkor xodim) — Ish stoli → Ish jildi yoki birinchi ruxsat etilgan sahifa
-function homePage() { if (allowed('dashboard')) return 'dashboard'; if (allowed('case')) return 'case'; var g = GROUPS_NAV.filter(function (x) { return x.roles.indexOf(S.role) >= 0; })[0]; return g ? g.pages[0] : 'guide'; }
+// Rolning boshlang'ich sahifasi: Umumiy holat yopiq bo'lsa (tezkor xodim) — Ish stoli (3D stol) yoki birinchi ruxsat etilgan sahifa
+function homePage() { if (allowed('dashboard')) return 'dashboard'; if (allowed('suspects')) return 'suspects'; var g = GROUPS_NAV.filter(function (x) { return x.roles.indexOf(S.role) >= 0; })[0]; return g ? g.pages[0] : 'guide'; }
 function go(page) { location.hash = '#/' + page; }
 function addAudit(act, obj) {
   var n = new Date(), t = D.dstr(n) + ' ' + D.tstr(n) + ':' + String(n.getSeconds()).padStart(2, '0');

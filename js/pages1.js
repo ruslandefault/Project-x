@@ -9,7 +9,8 @@ function regOpts(all) { return (all ? [['ALL', 'Respublika']] : []).concat(D.REG
 function exportBtns() { return '<button class="btn" data-act="export" data-f="Excel">' + icon('download', 16) + ' Excel</button><button class="btn btn-pri" data-act="export" data-f="PDF">' + icon('download', 16) + ' Eksport</button>'; }
 function crimeRow(c, hl) {
   var t = D.TY[c.type];
-  return '<tr class="' + (hl ? 'sel' : '') + '"><td><span class="mono">' + c.id + '</span></td><td class="nowrap">' + c.date + ' <b>' + c.time + '</b></td><td>' + esc(D.RG[c.region].short) + '<span class="muted small"> · ' + esc(c.district) + '</span></td>' +
+  var acc = crimeAccess(c);
+  return '<tr class="click' + (hl ? ' sel' : '') + (acc.ok ? '' : ' locked') + '" data-crime="' + c.id + '"' + (acc.ok ? ' data-tip="Ish jildini ochish"' : ' data-tip="' + esc(acc.why) + '"') + '><td><span class="mono">' + (acc.ok ? '' : icon('lock', 12) + ' ') + c.id + '</span></td><td class="nowrap">' + c.date + ' <b>' + c.time + '</b></td><td>' + esc(D.RG[c.region].short) + '<span class="muted small"> · ' + esc(c.district) + '</span></td>' +
     '<td><span class="row" style="gap:8px;flex-wrap:nowrap"><i style="width:8px;height:8px;border-radius:50%;background:' + t.color + ';flex:none"></i>' + esc(t.name) + ' <span class="muted small">' + t.art + '</span></span></td><td>' + pill(c.status, STATUS_TONE[c.status]) + '</td><td>' + pill(c.priv, PRIV_TONE[c.priv], true) + '</td><td class="muted small nowrap">' + esc(c.officer) + '</td></tr>';
 }
 var CRIME_COLS = [{ t: 'ID' }, { t: 'Sana / vaqt' }, { t: 'Hudud' }, { t: 'Jinoyat turi' }, { t: 'Holat' }, { t: 'Maxfiylik' }, { t: 'Xodim' }];
@@ -65,7 +66,7 @@ P.dashboard = {
     if (a === 'dashChip') { S.f.dashChip = +el.dataset.i; rerender(); return true; }
     if (a === 'seg' && el.closest('[data-seg]').dataset.seg === 'dashMetric') { S.f.dashMetric = el.dataset.v; rerender(); return true; }
   },
-  click: function (e) { var t = e.target.closest('[data-region]'); if (t) { S.selRegion = t.dataset.region; go('region-risk'); return true; } }
+  click: function (e) { var cr = e.target.closest('[data-crime]'); if (cr && !e.target.closest('button,a')) { if (allowed('case')) GA.crimeOpen(cr.dataset.crime); return true; } var t = e.target.closest('[data-region]'); if (t) { S.selRegion = t.dataset.region; go('region-risk'); return true; } }
 };
 
 /* ---------------- DASTLABKI MA'LUMOT KIRITISH ---------------- */
@@ -151,10 +152,10 @@ P.inquiry = {
   sub: "Jinoyat sodir etilgandan keyingi holatlar, dalillar, guvoh va jabrlanuvchilar ma'lumotlarini kiritish va kuzatish (TZ 4.2.1.4)",
   sections: [['stage', 'Holat'], ['basis', 'Asos va holatlar'], ['evid', 'Ashyoviy dalillar'], ['people', "Ko'rsatma beruvchilar"]],
   render: function () {
-    var id = S.inqCase || D.CASES[0].id, c = D.CASES.filter(function (x) { return x.id === id; })[0], q = inqState(id);
+    var id = S.inqCase || D.CASES[0].id, c = D.CASES.filter(function (x) { return x.id === id; })[0] || (window.XCASES && XCASES[id]); if (!c) { c = D.CASES[0]; id = c.id; } var q = inqState(id);
     var stages = ["Ro'yxatga olindi", 'Aniqlov', 'Tergovga uzatildi', 'Ochildi'];
     return pageHead(this, '<button class="btn" data-act="inqSave">' + icon('check', 16) + ' Saqlash</button><button class="btn btn-pri" data-act="inqNext"' + (q.stage >= 3 ? ' disabled' : '') + '>' + icon('chevR', 16) + ' ' + (q.stage === 1 ? 'Tergovga uzatish' : 'Ochildi deb belgilash') + '</button>') +
-      '<section class="card"><div class="filters">' + selBox('Jinoyat ishi', 'inqCase', D.CASES.map(function (x) { return [x.id, x.id + ' · ' + x.type]; }), id) + '<span class="pill p-gray nd">' + esc(c.art) + '</span><span class="muted small">' + esc(c.place) + ' · ' + c.time + '</span></div></section>' +
+      '<section class="card"><div class="filters">' + selBox('Jinoyat ishi', 'inqCase', (c.gen ? [c] : []).concat(D.CASES).map(function (x) { return [x.id, x.id + ' · ' + x.type]; }), id) + '<span class="pill p-gray nd">' + esc(c.art) + '</span><span class="muted small">' + esc(c.place) + ' · ' + c.time + '</span></div></section>' +
       card({ id: 'stage', ic: 'route', title: 'Ish holati', body: stepper(stages, q.stage) }) +
       '<div class="g g-11">' +
       card({ id: 'basis', ic: 'file', title: 'Asos va voqea joyidagi holatlar', body: '<div class="form"><div class="field"><label>Jinoyat ishi ID</label><input class="inp" readonly value="' + c.id + '"></div><div class="field"><label>Aniqlov boshlangan vaqt</label><input class="inp" type="datetime-local" value="' + q.start + '"></div>' +
@@ -189,13 +190,14 @@ P.crimes = {
   sections: [['list', "Ro'yxat"]],
   render: function () {
     var rows = crimeFilter();
-    return pageHead(this, '<button class="btn" data-act="export" data-f="Word">' + icon('download', 16) + ' Word</button>' + exportBtns() + '<button class="btn btn-dark" data-go="crime-new">' + icon('plus', 16) + ' Yangi hodisa</button>') +
+    return pageHead(this, '<button class="btn" data-act="export" data-f="Word">' + icon('download', 16) + ' Word</button>' + exportBtns() + '<button class="btn btn-pri" data-act="addCase">' + icon('plus', 16) + ' Ish jild qo&#39;shish</button>') +
       '<section class="card"><div class="filters"><div class="side-search" style="min-width:240px">' + icon('search', 16) + '<input id="cq" placeholder="ID, tuman, tur, xodim..." value="' + esc(S.f.cq || '') + '"></div>' +
       selBox('Hudud', 'cr', regOpts(true), S.f.cr || 'ALL') + selBox('Turi', 'ct', [['ALL', 'Barchasi']].concat(D.TYPES.map(function (t) { return [t.id, t.name]; })), S.f.ct || 'ALL') + selBox('Holat', 'cs', [['ALL', 'Barchasi']].concat(Object.keys(STATUS_TONE).map(function (s) { return [s, s]; })), S.f.cs || 'ALL') + '</div></section>' +
       card({ id: 'list', ic: 'file', title: 'Hodisalar', sub: '<span id="cCount">' + rows.length + '</span> ta topildi', flush: 1, body: '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + CRIME_COLS.map(function (c) { return '<th>' + c.t + '</th>'; }).join('') + '</tr></thead><tbody id="cBody">' + rows.map(function (c) { return crimeRow(c, c.id === S.hlCrime); }).join('') + '</tbody></table></div>' });
   },
   input: function (el) { if (el.id === 'cq') { S.f.cq = el.value; var r = crimeFilter(); document.getElementById('cBody').innerHTML = r.map(function (c) { return crimeRow(c); }).join('') || '<tr><td colspan="7" class="muted" style="text-align:center;padding:28px">Topilmadi</td></tr>'; document.getElementById('cCount').textContent = r.length; } },
-  change: function (el) { if (['cr', 'ct', 'cs'].indexOf(el.id) >= 0) { S.f[el.id] = el.value; rerender(); } }
+  change: function (el) { if (['cr', 'ct', 'cs'].indexOf(el.id) >= 0) { S.f[el.id] = el.value; rerender(); } },
+  click: function (e) { if (e.target.closest('button,a,input,select,[data-act]')) return; var r = e.target.closest('[data-crime]'); if (r) { GA.crimeOpen(r.dataset.crime); return true; } }
 };
 
 /* ---------------- KRIMINOGEN HOLAT MONITORINGI ---------------- */
@@ -313,3 +315,62 @@ P.factors = {
   },
   change: function (el) { if (el.id === 'wiReg') { S.f.wiReg = el.value; rerender(); } }
 };
+
+/* ---------------- "Ish jild qo'shish": Manual (Dastlabki ma'lumot) yoki Select (Aniqlov) ---------------- */
+var GA = window.GA = window.GA || {};
+GA.addCase = function () {
+  var pick = S.addMode || 'manual';
+  var opt = function (v, ic, t, d) { return '<button class="addc ' + (pick === v ? 'on' : '') + '" data-act="addMode" data-v="' + v + '"><span class="addc-ic">' + icon(ic, 22) + '</span><b>' + t + '</b><span>' + d + '</span><i class="addc-r"></i></button>'; };
+  openModal(modalHead("Ish jild qo&#39;shish", 'folder') +
+    '<div class="modal-b stack" style="gap:14px"><div class="addg">' +
+      opt('manual', 'clip', 'Manual', "Yangi hodisa: vaqt, joy, jinoyat turi va tavsifni qo&#39;lda kiritish — <b>Dastlabki ma&#39;lumot</b> shakli ochiladi") +
+      opt('select', 'list', 'Select', "Ro&#39;yxatga olingan hodisani tanlab, u bo&#39;yicha <b>Aniqlov</b> ma&#39;lumotlarini yuritish") + '</div>' +
+      (pick === 'select' ? '<div class="field"><label>Ro&#39;yxatga olingan hodisa</label><select class="inp" id="addSel">' + D.CASES.map(function (c) { return '<option value="' + c.id + '"' + (c.id === S.inqCase ? ' selected' : '') + '>' + c.id + ' · ' + esc(c.type) + ' · ' + esc(D.RG[c.region].short + ', ' + c.district) + ' · ' + c.time + '</option>'; }).join('') + '</select></div>' : '') +
+    '</div><div class="modal-f"><button class="btn" data-act="close">Bekor qilish</button><button class="btn btn-pri" data-act="addGo">' + icon('chevR', 16) + (pick === 'select' ? ' Aniqlovni ochish' : ' Dastlabki ma&#39;lumotni ochish') + '</button></div>');
+};
+GA.addMode = function (el) { S.addMode = el.dataset.v; GA.addCase(); };
+GA.addGo = function () {
+  var sel = document.getElementById('addSel');
+  if ((S.addMode || 'manual') === 'select') { S.inqCase = sel ? sel.value : D.CASES[0].id; closeOverlay(); addAudit('Ish jild qo\'shish (Select) — aniqlov ochildi', S.inqCase); go('inquiry'); }
+  else { S.draft = null; S.draftErr = null; closeOverlay(); addAudit('Ish jild qo\'shish (Manual) — dastlabki ma\'lumot shakli'); go('crime-new'); }
+};
+
+/* ---------------- Jinoyatlar ro'yxati → Ish jildi (ruxsat bo'lsa) ---------------- */
+var XCASES = window.XCASES = window.XCASES || {};
+// Ruxsat: rol Ish jildini ko'ra olishi kerak; "Maxfiy" — faqat Administrator, Rahbar yoki ishga mas'ul xodim
+function crimeAccess(c) {
+  if (typeof allowed === 'function' && !allowed('case')) return { ok: false, why: "Rolingiz uchun Ish jildi yopiq" };
+  if (c.priv === 'Maxfiy' && ['admin', 'rahbar'].indexOf(S.role) < 0) {
+    var u = (typeof me === 'function' && me().user) || '';
+    if (!u || c.officer.indexOf(u.split(' ').pop()) < 0) return { ok: false, why: "Maxfiy ish — faqat mas'ul xodim (" + c.officer + ") va rahbariyat uchun" };
+  }
+  return { ok: true };
+}
+function caseFromCrime(cr) {
+  if (XCASES[cr.id]) return XCASES[cr.id];
+  var t = D.TY[cr.type], R = prng(hashCode(cr.id)), ri = function (a, b) { return Math.floor(a + R() * (b - a + 1)); };
+  var streets = ["Amir Temur ko'chasi", "Bunyodkor shoh ko'chasi", "Mustaqillik ko'chasi", 'Navoiy ko\'chasi', "Bog'ishamol ko'chasi", 'Qatortol ko\'chasi', 'Farobiy ko\'chasi'];
+  var place = streets[ri(0, streets.length - 1)] + ', ' + ri(2, 120) + '-uy atrofi';
+  var hm = cr.time.split(':'), add = function (m) { var x = (+hm[0]) * 60 + (+hm[1]) + m; return String(Math.floor(x / 60) % 24).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
+  var c = { id: cr.id, gen: true, priv: cr.priv, officer: cr.officer, type: t.name, art: t.art, region: cr.region, district: cr.district, place: place, time: cr.date + ' ' + cr.time, status: cr.status,
+    cams: ri(0, 6), wit: ri(0, 3), appeals: 1, x: cr.x, y: cr.y, suspects: [],
+    desc: t.name + " bo'yicha xabar ro'yxatga olingan. Voqea joyiga tezkor guruh yuborildi, jabrlanuvchidan ariza qabul qilindi. Holatlar aniqlanmoqda.",
+    chrono: [[cr.time, "Hodisa haqida xabar (102 / ariza)"], [add(ri(4, 12)), "JXK ga ro'yxatga olindi"], [add(ri(15, 30)), 'Tezkor guruh voqea joyiga yetib keldi'], [add(ri(40, 90)), "Voqea joyi ko'zdan kechirildi, bayonnoma tuzildi"]] };
+  XCASES[cr.id] = c; return c;
+}
+GA.crimeOpen = function (id) {
+  var cr = D.crimes.filter(function (x) { return x.id === id; })[0]; if (!cr) return;
+  var acc = crimeAccess(cr);
+  if (!acc.ok) {
+    addAudit("Ish jildiga ruxsatsiz kirish urinishi", id);
+    openModal(modalHead('Ruxsat yo&#39;q', 'lock') + '<div class="modal-b stack" style="gap:12px"><div class="note warn">' + icon('lock', 18) + '<div><b>' + cr.id + '</b> · ' + esc(D.TY[cr.type].name) + '<br>' + esc(acc.why) + '.</div></div>' +
+      '<div class="small muted">Ruxsat so&#39;rovi rahbarga yuboriladi. Tasdiqlansa, ish jildi sizga ochiladi. Urinish audit jurnaliga yozildi.</div></div>' +
+      '<div class="modal-f"><button class="btn" data-act="close">Yopish</button><button class="btn btn-pri" data-act="crimeAsk" data-id="' + cr.id + '">' + icon('send', 15) + ' Ruxsat so&#39;rash</button></div>');
+    return;
+  }
+  var c = D.CASES.filter(function (x) { return x.id === id; })[0] || caseFromCrime(cr);
+  S.selCase = c.id; S.caseTab = 'overview'; S.hlCrime = id;
+  addAudit("Ish jildini ochdi (Jinoyatlar ro'yxatidan)", id);
+  go('case');
+};
+GA.crimeAsk = function (el) { addAudit("Ish jildiga ruxsat so'radi", el.dataset.id); closeOverlay(); toast("Ruxsat so'rovi rahbarga yuborildi"); };

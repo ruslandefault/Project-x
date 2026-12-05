@@ -8,7 +8,7 @@ function prng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 |
 var STREETS = ["Bunyodkor", "Qatortol", "Amir Temur", "Navoiy", "Mustaqillik", "Bog'ishamol", "Furqat", "Chilonzor", "Lutfiy", "Sharq", "Do'stlik", "Guliston"];
 var SRC_TAG = function (t) { return '<span class="tag">' + icon('db', 11) + esc(t) + '</span>'; };
 
-function caseOf(id) { return D.CASES.filter(function (c) { return c.id === id; })[0] || D.CASES[0]; }
+function caseOf(id) { return D.CASES.filter(function (c) { return c.id === id; })[0] || (window.XCASES && XCASES[id]) || D.CASES[0]; }
 function findSuspect(id) { var r; D.CASES.forEach(function (c) { c.suspects.forEach(function (s) { if (s.id === id) r = { s: s, c: c }; }); }); return r; }
 
 function profileOf(s, c) {
@@ -75,7 +75,7 @@ P['case'] = {
   sub: "Jinoyat ishi bo'yicha yagona jild: ish materiallari va har bir gumonlanuvchining to'liq profili (360°)",
   get sections() {
     var t = S.caseTab || 'overview';
-    if (t === 'overview') return [['cinfo', "Ish ma'lumotlari"], ['csus', 'Gumonlanuvchilar'], ['cev', 'Dalillar va guvohlar'], ['cchr', 'Xronologiya']];
+    if (t === 'overview') return [['cinfo', 'Jinoyat ishi'], ['cvic', 'Jabrlanuvchi va zarar'], ['cev', "Dalillar va so'rovlar"], ['cchr', 'Xronologiya va topshiriqlar'], ['csus', 'Gumonlanuvchilar']];
     if (t === 'cmp') return [['ccmp', 'Solishtirish jadvali']];
     return [['p-head', 'Profil'], ['p-id', 'Shaxsga oid'], ['p-law', 'Huquqiy tarix'], ['p-move', 'Harakatlar'], ['p-prop', 'Mulk va transport'], ['p-link', 'Aloqalar'], ['p-case', "Shu ishga bog'liqlik"], ['p-notes', 'Xodim yozuvlari'], ['p-med', 'Cheklangan ma\'lumotlar']];
   },
@@ -85,11 +85,11 @@ P['case'] = {
     if (tab !== 'overview' && tab !== 'cmp' && (!c.suspects.some(function (s) { return s.id === tab; }) || !(S.profAccess || {})[tab])) tab = S.caseTab = 'overview';
     var tabs = '<div class="tabs"><button class="tab ' + (tab === 'overview' ? 'on' : '') + '" data-act="caseTab" data-t="overview">' + icon('folder', 15) + ' Umumiy</button>' +
       c.suspects.map(function (s) { var open = (S.profAccess || {})[s.id]; return '<button class="tab ' + (tab === s.id ? 'on' : '') + '" data-act="caseTab" data-t="' + s.id + '">' + (open ? icon('user', 15) : icon('lock', 14)) + ' ' + esc(s.name.split(' ')[0]) + ' ' + esc((s.name.split(' ')[1] || '')[0] || '') + '. <span class="cnt" style="color:' + LVL[lvl(s.conf)].c + '">' + s.conf + '%</span></button>'; }).join('') +
-      '<button class="tab ' + (tab === 'cmp' ? 'on' : '') + '" data-act="caseTab" data-t="cmp">' + icon('layers', 15) + ' Solishtirish</button></div>';
-    var head = '<section class="card" id="sec-cinfo"><div class="card-b row" style="gap:16px"><div class="ph-ic" style="width:52px;height:52px">' + icon('folder', 24) + '</div><div><div class="row"><b class="mono" style="font-size:16px">' + c.id + '</b>' + pill(c.status, STATUS_TONE[c.status]) + '<span class="pill p-gray nd">' + esc(c.art) + '</span></div><div style="font-weight:700;margin-top:4px">' + esc(c.type) + '</div><div class="small muted">' + esc(D.RG[c.region].short + ', ' + c.district) + ' · ' + esc(c.place) + ' · ' + c.time + '</div></div><span class="sp"></span>' +
-      '<dl class="kv"><dt>Gumonlanuvchilar</dt><dd>' + c.suspects.length + ' nafar</dd><dt>Manbalar</dt><dd>' + c.cams + ' kamera · ' + c.wit + ' guvoh · ' + c.appeals + ' murojaat</dd><dt>Mas\'ul xodim</dt><dd>' + esc(D.OFFICERS[hashCode(c.id) % D.OFFICERS.length]) + '</dd></dl></div>' + tabs + '</section>';
+      (c.suspects.length ? '<button class="tab ' + (tab === 'cmp' ? 'on' : '') + '" data-act="caseTab" data-t="cmp">' + icon('layers', 15) + ' Solishtirish</button>' : '') + '</div>';
+    if (tab === 'cmp' && !c.suspects.length) tab = S.caseTab = 'overview';
+    var head = this.hero(c, tab, tabs);
     var body = tab === 'overview' ? this.overview(c) : tab === 'cmp' ? this.compare(c) : this.profile(c, c.suspects.filter(function (s) { return s.id === tab; })[0]);
-    return pageHead(this, '<button class="btn" data-go="suspects">' + icon('chevL', 16) + ' Ishlar ro\'yxati</button><select class="inp" id="caseSel" style="width:auto">' + D.CASES.map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + x.id + ' · ' + esc(x.type) + '</option>'; }).join('') + '</select><button class="btn btn-pri" data-act="export" data-f="PDF">' + icon('download', 16) + ' Jildni PDF</button>') + head + body;
+    return pageHead(this, (c.gen ? '<button class="btn" data-go="crimes">' + icon('chevL', 16) + ' Jinoyatlar ro\'yxati</button>' : '<button class="btn" data-go="suspects">' + icon('chevL', 16) + ' Ishlar ro\'yxati</button>') + '<select class="inp" id="caseSel" style="width:auto">' + (c.gen ? [c] : []).concat(D.CASES).map(function (x) { return '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + x.id + ' · ' + esc(x.type) + '</option>'; }).join('') + '</select><button class="btn btn-pri" data-act="export" data-f="PDF">' + icon('download', 16) + ' Jildni PDF</button>') + head + body;
   },
   overview: function (c) {
     var q = inqState(c.id);
@@ -171,3 +171,99 @@ P['case'] = {
   click: function (e) { if (e.target.closest('button,a,[data-act]')) return; var r = e.target.closest('[data-sus]'); if (r) { GA.suspectDrawer(r.dataset.sus); return true; } },
   change: function (el) { if (el.id === 'caseSel') { S.selCase = el.value; S.caseTab = 'overview'; renderShell(); } }
 };
+
+/* ==========================================================================
+   ISH JILDI — "Jinoyat ishi" asosiy bloki (hero) va kengaytirilgan Umumiy yorliq
+   ========================================================================== */
+var ART_TXT = {
+  '164': "Bosqinchilik — hayot yoki sog'liq uchun xavfli zo'rlik ishlatib yoki shunday zo'rlik bilan qo'rqitib, o'zganing mulkini egallash maqsadida hujum qilish",
+  '166': "Talonchilik — o'zganing mulkini ochiqdan-ochiq talon-toroj qilish",
+  '168': "Firibgarlik — aldash yoki ishonchni suiiste'mol qilish yo'li bilan o'zganing mulkini yoki mulkiy huquqini qo'lga kiritish",
+  '169': "O'g'rilik — o'zganing mulkini yashirin ravishda talon-toroj qilish"
+};
+var CASE_TPL = {
+  '166': { modus: "Kechki vaqtda bekat yaqinida yakka yurgan fuqaroga orqadan yaqinlashib, qo'lidagi mulkni tortib olib piyoda qochish", signs: "Erkak, 20–25 yosh, bo'yi ~175 sm, qora kurtka, kapyushon, qora sport shim", tool: "Qurol ishlatilmagan, jismoniy zo'rlik yo'q",
+    loss: [['Mobil telefon (iPhone 13, IMEI qayd etilgan)', 8200000], ['Ayollar sumkasi, ichida hujjatlar', 1400000]],
+    vic: [['Karimova Dilnoza', '34 yosh · o\'qituvchi', 'Jabrlanuvchi']], wit: [['Yusupov Bekzod', 'Bekatda kutib turgan', 'Guvoh'], ['Abdullayeva Malika', "Do'kon sotuvchisi", 'Guvoh']],
+    ev: [['Videoyozuv, kamera #TSH-0412', '"Xavfsiz shahar"', 'Olindi'], ['Videoyozuv, kamera #TSH-0398', '"Xavfsiz shahar"', 'Olindi'], ['Telefon qutisi (IMEI qayd etilgan)', 'Jabrlanuvchidan', 'Olindi'], ['Oyoq kiyimi izlari (foto)', 'Voqea joyi', 'Ekspertizada']],
+    req: [['Mobil operator — IMEI va biling ma\'lumotlari', 'Ruxsatnoma №4471', 'Javob olindi'], ['"Xavfsiz shahar" — kameralar arxivi', "So'rov №TSH-118", 'Javob olindi'], ['Lombardlar — telefon sotuvi monitoringi', 'Xat №0912', 'Kutilmoqda']],
+    tasks: [['Normatov Sh. ni aniqlash va tushuntirish olish', 'Bugun', 'Bajarilmoqda'], ["Jabrlanuvchiga fotojamlanma ko'rsatish", '06.12', 'Rejada'], ['IMEI bo\'yicha qurilma joylashuvini aniqlash', '07.12', 'Rejada']] },
+  '169': { modus: "Tungi vaqtda turar-joy hovlisidagi to'xtash joyidan signalizatsiyani o'chirib, avtomashinani olib ketish", signs: "Kamerada 2 shaxs, yuzlari aniq emas; kulrang Nexia hamrohlik qilgan", tool: "Signalizatsiya bloklagich (taxminan)",
+    loss: [['Chevrolet Cobalt, 2021-y., oq rang, DRN 01 A 777 BA', 142000000]],
+    vic: [['Hamidov Sardor', '41 yosh · tadbirkor', 'Jabrlanuvchi']], wit: [['Qo\'riqchi Ergashev T.', 'Turar-joy qo\'riqchisi', 'Guvoh']],
+    ev: [['Videoyozuv, kamera #TSH-0817 (DRN)', '"Xavfsiz shahar"', 'Olindi'], ["Hovli kamerasi yozuvi", 'Uy-joy shirkati', 'Olindi'], ['Barmoq izlari (eshik dastasi)', 'Voqea joyi', 'Ekspertizada']],
+    req: [['DYHXX — DRN qidiruvga qo\'yish', 'Orientirovka №2207', 'Faol'], ["Chegara postlari — avtomashina harakati", "So'rov №CH-311", 'Kutilmoqda'], ['Avtoehtiyot qismlar bozori monitoringi', 'Topshiriq №55', 'Bajarilmoqda']],
+    tasks: [["UJG-031 a'zolari bilan aloqalarni tekshirish", 'Bugun', 'Bajarilmoqda'], ["Halqa yo'li kameralarini ko'rib chiqish", '06.12', 'Rejada'], ['Boboyev F. alibisini tekshirish', '06.12', 'Rejada']] },
+  '168': { modus: "Bank xodimi nomidan qo'ng'iroq qilib, \"kartani himoyalash\" bahonasida SMS-kodni olish va mablag'ni boshqa kartaga o'tkazish", signs: "Qo'ng'iroq +998 9x xxx 47 12 raqamidan; ovoz — erkak, 20–30 yosh", tool: "Ijtimoiy muhandislik, 3 ta \"dropper\" karta",
+    loss: [["Bank kartasidan o'tkazma (asosiy murojaat)", 18400000], ["O'xshash 2 ta murojaat bo'yicha", 22800000]],
+    vic: [['Nazarova Gulnora', '58 yosh · nafaqada', 'Jabrlanuvchi'], ['Rasulov Anvar', '45 yosh · haydovchi', 'Jabrlanuvchi'], ['Mirzayeva Zarina', '37 yosh · shifokor', 'Jabrlanuvchi']], wit: [],
+    ev: [["Bank ko'chirmasi (o'tkazmalar zanjiri)", 'Tijorat banki', 'Olindi'], ["Qo'ng'iroqlar ro'yxati", 'Mobil operator', 'Olindi'], ['Bankomat kamerasi yozuvi', 'Tijorat banki', 'Olindi']],
+    req: [["Bank — qabul qiluvchi kartalar egalari", 'Ruxsatnoma №4502', 'Javob olindi'], ['Mobil operator — qo\'ng\'iroq qilgan raqam', 'Ruxsatnoma №4503', 'Javob olindi'], ['Kiberxavfsizlik markazi — IP manzillar', "So'rov №KX-77", 'Kutilmoqda']],
+    tasks: [["Hisob raqamlarni xatlash to'g'risida taqdimnoma", 'Bugun', 'Bajarilmoqda'], ["UJG-014 call-markaz bilan bog'liqlikni hujjatlash", '07.12', 'Rejada'], ['Jabrlanuvchilarni qo\'shimcha so\'roq qilish', '08.12', 'Rejada']] },
+  '164': { modus: "Kechki vaqtda do'konga ikki kishi niqob bilan kirib, sotuvchiga pichoq bilan tahdid qilib kassadagi pulni olish va mototsiklda qochish", signs: "2 erkak, 25–35 yosh, qora niqob; biri ~185 sm, oq krossovka", tool: "Pichoq (tahdid), mototsikl",
+    loss: [["Kassadagi naqd pul", 23700000], ['Sotuvchining mobil telefoni', 2100000]],
+    vic: [["Qodirova Mohira", '29 yosh · sotuvchi', 'Jabrlanuvchi'], ['"Baraka Savdo" MChJ', "do'kon egasi", 'Jabrlanuvchi (yuridik)']], wit: [['Tursunov Ilhom', 'Xaridor', 'Guvoh'], ['Ahmedova Sevinch', "Qo'shni do'kon sotuvchisi", 'Guvoh'], ['Ismoilov Jasur', "Yo'lovchi", 'Guvoh']],
+    ev: [['Videoyozuv, kamera #FAR-0231', '"Xavfsiz shahar"', 'Olindi'], ["Do'kon ichki kamerasi", "Do'kon egasi", 'Olindi'], ['Mototsikl izlari (foto)', 'Voqea joyi', 'Ekspertizada'], ['Kassa cheki va inventarizatsiya dalolatnomasi', "Do'kon egasi", 'Olindi']],
+    req: [["Yo'l harakati kameralari — mototsikl yo'nalishi", "So'rov №FAR-52", 'Javob olindi'], ['Mobil operator — hududdagi qurilmalar', 'Ruxsatnoma №4488', 'Kutilmoqda']],
+    tasks: [['Valiyev M. va Zokirov A. ni ushlash rejasi', 'Bugun', 'Bajarilmoqda'], ['Pichoq bo\'yicha qidiruv (yashash joyida tintuv)', '06.12', 'Rejada'], ['Guvohlarga tanib olish uchun ko\'rsatish', '07.12', 'Rejada']] }
+};
+function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm"; }
+function caseExtra(c) {
+  var code = (c.art.match(/^(\d+)/) || [])[1], T = c.gen ? caseGenTpl(c) : CASE_TPL[code] || caseGenTpl(c), h = hashCode(c.id), O = D.OFFICERS;
+  var m = /(\d+)\.(\d+)\.(\d+) (\d+):(\d+)/.exec(c.time), when = m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]) : D.NOW;
+  var reg = new Date(when.getTime() + (6 + h % 20) * 60000), inv = c.status === 'Tergovga uzatildi';
+  var days = inv ? 60 : 10, end = new Date(reg.getTime() + days * 864e5), left = Math.max(0, Math.ceil((end - D.NOW) / 864e5));
+  var p2 = function (n) { return String(n).padStart(2, '0'); }, dt = function (d) { return p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  return { T: T, artTxt: ART_TXT[code] || (c.type + ' — JK ' + c.art + ' bo\'yicha jinoyat'), reg: dt(reg), end: dt(end).slice(0, 10), days: days, left: left, inv: inv, kush: 'JXK №' + (1200 + h % 700),
+    officer: c.officer || O[h % O.length], investigator: O[(h + 3) % O.length], prosecutor: ['A. Qodirov', 'M. Rasulova', 'S. Ergashev', 'D. Yo\'ldoshev'][h % 4] + ', tuman prokurori yordamchisi',
+    loss: T.loss.reduce(function (a, x) { return a + x[1]; }, 0), steps: [dt(reg), inv ? dt(new Date(reg.getTime() + 2 * 864e5)) : '', '', ''] };
+}
+P['case'].hero = function (c, tab, tabs) {
+  var X = caseExtra(c), si = CASE_STEPS.indexOf(c.status), top = c.suspects[0], urg = c.gen ? c.priv === 'Maxfiy' : !!top && lvl(top.conf) === 'high';
+  var pct = Math.round((X.days - X.left) / X.days * 100), rc = X.left <= 2 ? '#E5484D' : X.left <= 5 ? '#E0A21B' : '#16A36A';
+  var steps = '<div class="chsteps">' + CASE_STEPS.map(function (x, i) { return '<div class="chstep ' + (i < si ? 'done' : i === si ? 'cur' : '') + '"><i>' + (i < si ? icon('check', 13) : i + 1) + '</i><b>' + esc(x) + '</b><span>' + (i === 0 ? X.steps[0] : i === si ? 'hozirgi bosqich' : i < si ? (X.steps[i] || 'bajarildi') : '—') + '</span></div>'; }).join('') + '</div>';
+  var headTop = '<div class="chero-top"><div class="chero-ic">' + icon('folder', 30) + '</div><div class="chero-main">' +
+    '<div class="row" style="gap:6px"><span class="mono b chero-id">' + c.id + '</span>' + pill(c.status, STATUS_TONE[c.status]) + '<span class="pill p-gray nd">JK ' + esc(c.art) + '</span>' + (urg ? pill(c.gen ? 'Maxfiy' : 'Ustuvor', 'p-red') : '') + (c.gen && c.priv !== 'Maxfiy' ? pill(c.priv, c.priv === 'Ochiq' ? 'p-green' : 'p-amber') : '') + '<span class="pill p-gray nd">' + esc(X.kush) + '</span></div>' +
+    '<h2 class="chero-t">' + esc(c.type) + '</h2><div class="chero-art">' + esc(X.artTxt) + '</div>' +
+    '<div class="chero-meta"><span>' + icon('pin', 14) + esc(D.RG[c.region].short + ', ' + c.district + ' · ' + c.place) + '</span><span>' + icon('clock', 14) + 'Sodir bo\'lgan: <b>' + c.time + '</b></span><span>' + icon('user', 14) + 'Mas\'ul: <b>' + esc(X.officer) + '</b></span></div></div>' +
+    '<div class="chero-dl" style="--c:' + rc + '"><div class="ring" style="--v:' + pct + ';--c:' + rc + ';width:92px;height:92px"><div style="width:72px;height:72px;flex-direction:column;line-height:1.05"><b style="font-size:22px">' + X.left + '</b><small style="font-size:10px;font-weight:600">kun qoldi</small></div></div><span>' + (X.inv ? 'Tergov' : 'Aniqlov') + ' muddati ' + X.days + ' sutka</span><small>tugashi ' + X.end + '</small></div></div>';
+  if (tab !== 'overview') return '<section class="card chero compact" id="sec-cinfo">' + headTop + tabs + '</section>';
+  var src = [['face', c.cams, 'kamera', '"Xavfsiz shahar"'], ['eye', c.wit, 'guvoh', "ko'rsatmalar"], ['inbox', c.appeals, 'murojaat', '102 / ariza'], ['users', c.suspects.length, 'gumonlanuvchi', 'SI reytingi'], ['layers', X.T.ev.length, 'ashyoviy dalil', 'olingan'], ['send', X.T.req.length, "so'rov", 'ruxsatnoma bilan']];
+  var facts = [["Ro'yxatga olingan", X.reg], ['Kvalifikatsiya', 'JK ' + c.art], ['Zarar miqdori', X.loss ? '<b style="color:var(--red,#E5484D)">' + money(X.loss) + '</b>' : '<span class="muted">aniqlanmoqda</span>'], ['Tezkor xodim', X.officer], ['Tergovchi / surishtiruvchi', X.investigator], ['Nazorat (prokuratura)', X.prosecutor]];
+  var map = c.x != null && !c.path ? cityMap({ scene: [c.x, c.y], sceneTip: c.place, routes: [] }) : c.gen ? '<div class="note">' + icon('info', 18) + '<div>Hodisa joyi koordinatalari kiritilmagan. Geolokatsiya Dastlabki ma&#39;lumot shaklida GPS orqali qo&#39;shiladi.</div></div>' : c.path ? cityMap({ scene: [c.x, c.y], sceneTip: c.place, routes: [{ pts: c.path, color: '#2F6BF0', tip: "Taxminiy harakat yo'nalishi" }] }) :
+    '<div class="chtrace">' + [['Jabrlanuvchiga qo\'ng\'iroq', 'phone', 'Mobil operator'], ["Kartadan o'tkazma", 'send', 'Bank'], ['"Dropper" kartalar (3)', 'layers', 'Bank'], ['Bankomatdan naqd yechish', 'face', 'Bankomat kamerasi']].map(function (x, i) { return '<div class="chtr"><i>' + icon(x[1], 15) + '</i><div><b>' + x[0] + '</b><small>' + x[2] + '</small></div></div>' + (i < 3 ? '<span class="chtr-a">' + icon('chevD', 14) + '</span>' : ''); }).join('') + '</div>';
+  return '<section class="card chero" id="sec-cinfo">' + headTop + steps +
+    '<div class="chero-grid"><div class="chero-col"><div class="chero-h">' + icon('file', 15) + ' Ish ma\'lumotlari</div><dl class="kv">' + facts.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('') + '</dl></div>' +
+    '<div class="chero-col"><div class="chero-h">' + icon('book', 15) + ' Hodisa fabulasi</div><p class="chero-fab">' + esc(c.desc) + '</p>' +
+      '<div class="chero-mini"><span>Usul</span><p>' + esc(X.T.modus) + '</p></div><div class="chero-mini"><span>Shaxs alomatlari</span><p>' + esc(X.T.signs) + '</p></div><div class="chero-mini"><span>Qurol / vosita</span><p>' + esc(X.T.tool) + '</p></div></div>' +
+    '<div class="chero-col chero-map"><div class="chero-h">' + icon(c.path || c.gen ? 'route' : 'zap', 15) + (c.path || c.gen ? ' Hodisa joyi va yo\'nalish' : ' Raqamli izlar zanjiri') + '</div>' + map + '</div></div>' +
+    '<div class="chero-src">' + src.map(function (x) { return '<div><i>' + icon(x[0], 16) + '</i><b>' + x[1] + '</b><span>' + x[2] + '<small>' + x[3] + '</small></span></div>'; }).join('') + '</div>' + tabs + '</section>';
+};
+P['case'].overview = function (c) {
+  var X = caseExtra(c), T = X.T, tone = function (s) { return /olindi|bajarildi/i.test(s) ? 'p-green' : /faol|bajarilmoqda/i.test(s) ? 'p-blue' : 'p-amber'; };
+  var people = T.vic.concat(T.wit);
+  return '<div class="g g-11" id="sec-cvic">' +
+    card({ ic: 'user', title: 'Jabrlanuvchi va zarar', sub: T.vic.length + ' nafar · jami ' + (X.loss ? money(X.loss) : 'aniqlanmoqda'), right: SRC_TAG('Ariza / 102') + SRC_TAG('Baholash'), body:
+      '<div class="stack" style="gap:8px">' + T.vic.map(function (v) { return '<div class="chperson">' + avatar(v[0], 36) + '<div class="grow"><b>' + esc(v[0]) + '</b><small>' + esc(v[1]) + '</small></div>' + pill(v[2], 'p-orange') + '</div>'; }).join('') + '</div>' +
+      (T.loss.length ? '<div class="chloss">' : '<div class="chloss" style="display:none">') + T.loss.map(function (l) { return '<div><span>' + esc(l[0]) + '</span><b>' + money(l[1]) + '</b></div>'; }).join('') + '<div class="tot"><span>Jami zarar</span><b>' + money(X.loss) + '</b></div></div>' }) +
+    card({ ic: 'users', title: "Ko'rsatma beruvchilar", sub: people.length + ' nafar', right: SRC_TAG("So'roq bayonnomalari"), flush: 1, body: people.length ? table([{ t: 'F.I.Sh.' }, { t: 'Izoh' }, { t: 'Maqomi' }], people.map(function (p) { return '<tr><td><div class="lbl">' + avatar(p[0], 28) + esc(p[0]) + '</div></td><td class="muted small">' + esc(p[1]) + '</td><td>' + pill(p[2], /Guvoh/.test(p[2]) ? 'p-blue' : 'p-orange') + '</td></tr>'; })) : '<div class="card-b muted">Guvohlar yo\'q — masofaviy jinoyat.</div>' }) +
+    '</div><div class="g g-11" id="sec-cev">' +
+    card({ ic: 'layers', title: 'Ashyoviy dalillar', sub: T.ev.length + ' ta', flush: 1, body: table([{ t: 'Dalil' }, { t: 'Manba' }, { t: 'Holat' }], T.ev.map(function (e) { return '<tr><td><b>' + esc(e[0]) + '</b></td><td class="muted">' + esc(e[1]) + '</td><td>' + pill(e[2], tone(e[2])) + '</td></tr>'; })) }) +
+    card({ ic: 'send', title: "So'rovlar va ruxsatnomalar", sub: T.req.length + ' ta · audit jurnalida', flush: 1, body: table([{ t: "So'rov" }, { t: 'Asos' }, { t: 'Holat' }], T.req.map(function (e) { return '<tr><td><b>' + esc(e[0]) + '</b></td><td class="muted mono small">' + esc(e[1]) + '</td><td>' + pill(e[2], tone(e[2])) + '</td></tr>'; })) }) +
+    '</div><div class="g g-11" id="sec-cchr">' +
+    card({ ic: 'clock', title: 'Ish xronologiyasi', sub: c.chrono.length + ' ta qayd', body: '<div class="timeline">' + c.chrono.map(function (t) { return '<div class="tl"><time>' + t[0] + '</time><span class="dot"></span><p>' + esc(t[1]) + '</p></div>'; }).join('') + '</div>' }) +
+    card({ ic: 'check', title: 'Keyingi topshiriqlar', sub: "mas'ul: " + X.officer, body: '<div class="stack" style="gap:8px">' + T.tasks.map(function (t, i) { return '<div class="chtask"><i>' + (i + 1) + '</i><div class="grow"><b>' + esc(t[0]) + '</b><small>' + icon('calendar', 12) + ' muddat: ' + esc(t[1]) + '</small></div>' + pill(t[2], tone(t[2])) + '</div>'; }).join('') + '</div>' }) +
+    '</div>' +
+    '<div class="note warn" id="sec-csus">' + icon('info', 18) + '<div>SI reytingi <b>ehtimoliy</b> (confidence score). Gumonlanuvchiga nisbatan har qanday chora faqat mas&#39;ul xodim qarori va qonunda belgilangan tartibda ko&#39;riladi.</div></div>' +
+    (!c.suspects.length ? card({ ic: 'users', title: 'Gumonlanuvchilar reytingi', sub: 'SI tahlili', body: '<div class="note">' + icon('sparkles', 18) + '<div>Gumonlanuvchilar reytingi hali shakllantirilmagan: kamera yozuvlari, guvoh ko&#39;rsatmalari va Aniqlov ma&#39;lumotlari to&#39;plangach SI nomzodlarni taklif qiladi. <a class="b" data-act="inqOpen" data-id="' + c.id + '" style="cursor:pointer">Aniqlov ma&#39;lumotlarini kiritish →</a></div></div>' }) : '') +
+    (!c.suspects.length ? '' : card({ ic: 'users', title: 'Gumonlanuvchilar reytingi', sub: 'SI tomonidan shakllantirilgan · profil asos bilan ochiladi', flush: 1, body: table([{ t: '#' }, { t: 'Shaxs' }, { t: 'Moslik', w: '16%' }, { t: 'Dalillar' }, { t: 'Holat' }, { t: 'Amal' }],
+      c.suspects.map(function (s, i) { var open = (S.profAccess || {})[s.id]; return '<tr class="click" data-sus="' + s.id + '"><td class="b muted">' + (i + 1) + '</td><td><div class="lbl">' + faceThumb(s, 40) + '<div>' + esc(s.name) + '<span class="sub2">' + s.age + ' yosh · ' + esc(s.note) + '</span></div></div></td><td>' + riskBar(s.conf) + '</td><td>' + susEv(s) + '</td><td>' + revPill(s.status) + '</td><td><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn btn-sm ' + (open ? 'btn-soft' : 'btn-dark') + '" data-act="caseTab" data-t="' + s.id + '">' + icon(open ? 'eye' : 'lock', 13) + (open ? ' Profil' : ' Asos bilan') + '</button>' + reviewBtns('suspect', s.id, s.status) + '</div></td></tr>'; })) }));
+};
+function caseGenTpl(c) {
+  return { modus: "Aniqlanmoqda — voqea joyi ko'zdan kechirilmoqda, ma'lumotlar to'planmoqda", signs: "Guvoh ko'rsatmalari va kamera yozuvlari asosida aniqlanadi", tool: "Ma'lumot yo'q",
+    loss: [], vic: [['Jabrlanuvchi', "shaxsi ariza bo'yicha aniqlangan", 'Jabrlanuvchi']], wit: [],
+    ev: [["Voqea joyini ko'zdan kechirish bayonnomasi", 'Tezkor guruh', 'Rasmiylashtirilmoqda'], ['Fotosuratlar (voqea joyi)', 'Tezkor guruh', 'Olindi']],
+    req: [['"Xavfsiz shahar" — hudud kameralari arxivi', "So'rov yuborildi", 'Kutilmoqda']],
+    tasks: [['Jabrlanuvchi va guvohlardan tushuntirish olish', 'Bugun', 'Bajarilmoqda'], ["Hudud kameralarini ko'rib chiqish", 'Ertaga', 'Rejada'], ["Aniqlov ma'lumotlarini tizimga kiritish", 'Ertaga', 'Rejada']] };
+}
+GA.inqOpen = function (el) { S.inqCase = el.dataset.id; go('inquiry'); };

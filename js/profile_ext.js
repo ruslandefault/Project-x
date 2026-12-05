@@ -194,7 +194,7 @@ function commCard(s, X) {
 Object.defineProperty(P['case'], 'sections', {
   configurable: true, get: function () {
     var t = S.caseTab || 'overview';
-    if (t === 'overview') return [['cinfo', "Ish ma'lumotlari"], ['csus', 'Gumonlanuvchilar'], ['cev', 'Dalillar va guvohlar'], ['cchr', 'Xronologiya']];
+    if (t === 'overview') return [['cinfo', 'Jinoyat ishi'], ['cvic', 'Jabrlanuvchi va zarar'], ['cev', "Dalillar va so'rovlar"], ['cchr', 'Xronologiya va topshiriqlar'], ['csus', 'Gumonlanuvchilar']];
     if (t === 'cmp') return [['ccmp', 'Solishtirish jadvali']];
     return [['p-head', 'Profil'], ['p-id', 'Shaxsga oid'], ['p-fam', "Oila a'zolari"], ['p-law', 'Huquqiy tarix'], ['p-move', 'Harakatlar'], ['p-comm', 'Telefon aloqalari'], ['p-trip', 'Chegara va safarlar'], ['p-kad', "Ko'chmas mulk"], ['p-biz', 'Bizneslar'], ['p-prop', 'Transport va qarzlar'], ['p-link', 'Aloqalar'], ['p-case', "Shu ishga bog'liqlik"], ['p-notes', 'Xodim yozuvlari'], ['p-med', 'Cheklangan']];
   }
