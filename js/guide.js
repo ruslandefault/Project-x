@@ -5,7 +5,7 @@
    ========================================================================== */
 var PAGE_INFO = {
   dashboard: {
-    who: ['Barcha rollar'], tz: '4.2.5.2',
+    who: ['Administrator', 'Rahbar', 'Analitik'], tz: '4.2.5.2',
     goal: "Tizimga kirgan zahoti umumiy vaziyatni bir qarashda ko'rsatadi.",
     data: ["Jinoyatlar bazasi (CDC orqali real vaqtda): 24 soatlik soni, 30 kunlik dinamika, o'tgan yil bilan solishtirish", "Ochilish darajasi va faol qidiruv ishlari soni", "SI modellari signallari: anomaliyalar, norozilik indeksi, uyushgan guruhlar, 'zakladka' obyektlari", "Integratsiya holati: 36 manbadan nechtasi onlayn", "14 hudud bo'yicha xavf indeksi, 100 ming aholiga jinoyat, ochilish foizi", "Jinoyat turlari taqsimoti (JK moddalari bo'yicha)"],
     flow: ["Davr va hududni tanlang (Respublika yoki viloyat)", "KPI kartochkalarini ko'ring; kartochka bosilsa tegishli modulga o'tadi", "SI ogohlantirishlari ro'yxatidan muhim signalni bosib, batafsil sahifaga o'ting", "Xaritada ko'rsatkichni almashtiring (xavf / 100 ming aholiga / ochilish %) va hududni bosing", "Kerak bo'lsa hisobotni Excel yoki PDF ga eksport qiling"],

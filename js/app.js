@@ -8,7 +8,7 @@ var ROLES = {
   tezkor: { name: 'Tezkor qidiruv xodimi', short: 'TQX', user: 'J. Nazarov', pos: 'Katta tezkor vakil', chips: ['Kiritish + qidiruv', 'Chilonzor t.'] }
 };
 var GROUPS_NAV = [
-  { id: 'home', label: 'Bosh sahifa', ic: 'grid', pages: ['dashboard'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
+  { id: 'home', label: 'Bosh sahifa', ic: 'grid', pages: ['dashboard'], roles: ['admin', 'rahbar', 'analitik'] },
   { id: 'input', label: 'Kiritish', ic: 'clip', pages: ['crime-new', 'inquiry', 'crimes'], roles: ['admin', 'rahbar', 'tezkor'] },
   { id: 'situation', label: 'Vaziyat', ic: 'activity', pages: ['monitoring', 'region-risk', 'protest', 'factors'], roles: ['admin', 'rahbar', 'analitik'] },
   { id: 'persons', label: 'Shaxslar', ic: 'users', pages: ['suspects', 'case', 'risk-list', 'watch'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
@@ -29,6 +29,8 @@ var S = window.S = { role: store('role') || 'admin', page: 'dashboard', theme: s
 function me() { return ROLES[S.role]; }
 function groupOf(page) { return GROUPS_NAV.filter(function (g) { return g.pages.indexOf(page) >= 0; })[0]; }
 function allowed(page) { var g = groupOf(page); return g && g.roles.indexOf(S.role) >= 0; }
+// Rolning boshlang'ich sahifasi: Bosh sahifa yopiq bo'lsa (tezkor xodim) — Jinoyatlar ro'yxati yoki birinchi ruxsat etilgan sahifa
+function homePage() { if (allowed('dashboard')) return 'dashboard'; if (allowed('crimes')) return 'crimes'; var g = GROUPS_NAV.filter(function (x) { return x.roles.indexOf(S.role) >= 0; })[0]; return g ? g.pages[0] : 'guide'; }
 function go(page) { location.hash = '#/' + page; }
 function addAudit(act, obj) {
   var n = new Date(), t = D.dstr(n) + ' ' + D.tstr(n) + ':' + String(n.getSeconds()).padStart(2, '0');
@@ -42,7 +44,7 @@ function renderShell() {
   var app = document.getElementById('app');
   if (!S.authed) { app.className = ''; app.innerHTML = loginView(); return; }
   var g = groupOf(S.page), p = P[S.page], R = me();
-  var rail = '<aside class="rail"><div class="logo" data-go="dashboard" style="cursor:pointer" data-tip="Vulqon">' + icon('volcano', 24) + '</div>' +
+  var rail = '<aside class="rail"><div class="logo" data-go="' + homePage() + '" style="cursor:pointer" data-tip="Vulqon">' + icon('volcano', 24) + '</div>' +
     GROUPS_NAV.filter(function (x) { return !x.bottom && x.roles.indexOf(S.role) >= 0; }).map(function (x) { return '<a class="rail-item ' + (x === g ? 'on' : '') + '" href="#/' + x.pages[0] + '"><span class="ic">' + icon(x.ic, 20) + '</span>' + x.label + '</a>'; }).join('') +
     '<div class="rail-sp"></div><a class="rail-item ' + (g.id === 'help' ? 'on' : '') + '" href="#/guide"><span class="ic">' + icon('help', 20) + '</span>Yordam</a></aside>';
   var q = (S.sideQ || '').toLowerCase();
@@ -99,7 +101,7 @@ function loginView() {
     '<div class="note warn" style="font-size:12px">' + icon('lock', 16) + '<div>Faqat ruxsat etilgan ishchi stansiyalardan. 3 marta noto\'g\'ri urinishdan so\'ng 15 daqiqaga bloklanadi. Barcha harakatlar jurnalga yoziladi.</div></div>' +
     '</form></div></div>';
 }
-function finishLogin() { S.authed = true; store('authed', '1'); addAudit((S.loginMode === 'token' ? 'Kirish (USB-token)' : 'Kirish (login/parol)'), 'Tizim'); renderShell(); toast('Xush kelibsiz, ' + esc(me().user) + '!'); }
+function finishLogin() { S.authed = true; store('authed', '1'); addAudit((S.loginMode === 'token' ? 'Kirish (USB-token)' : 'Kirish (login/parol)'), 'Tizim'); if (!allowed(S.page)) { go(homePage()); return toast('Xush kelibsiz, ' + esc(me().user) + '!'); } renderShell(); toast('Xush kelibsiz, ' + esc(me().user) + '!'); }
 
 /* ---------------- Global amallar ---------------- */
 GA.close = function () { closeOverlay(); };
@@ -114,7 +116,7 @@ GA.roleMenu = function () {
   openModal(modalHead('Rolni tanlang (demo)', 'users') + '<div class="modal-b stack" style="gap:10px"><p class="muted small">Har bir rol uchun menyu, ruxsatlar va tasdiqlash huquqlari o\'zgaradi (RBAC).</p>' +
     Object.keys(ROLES).map(function (k) { var r = ROLES[k]; return '<div class="role-opt ' + (k === S.role ? 'on' : '') + '" data-act="setRole" data-r="' + k + '"><div class="role-badge" style="background:var(--pri-grad);color:#fff">' + r.short + '</div><div><b>' + r.name + '</b><div class="small muted">' + r.user + ' · ' + r.chips.join(' · ') + '</div></div>' + (k === S.role ? '<span style="margin-left:auto" class="t-pri">' + icon('check', 18) + '</span>' : '') + '</div>'; }).join('') + '</div>');
 };
-GA.setRole = function (el) { S.role = el.dataset.r; store('role', S.role); closeOverlay(); addAudit('Rol almashtirildi (demo)', ROLES[S.role].name); if (!allowed(S.page)) { go('dashboard'); } renderShell(); toast('Rol: ' + ROLES[S.role].name); };
+GA.setRole = function (el) { S.role = el.dataset.r; store('role', S.role); closeOverlay(); addAudit('Rol almashtirildi (demo)', ROLES[S.role].name); if (!allowed(S.page)) { go(homePage()); } renderShell(); toast('Rol: ' + ROLES[S.role].name); };
 GA.bell = function () {
   var items = [{ t: pendingCount() + " ta xavf natijasi tasdiq kutmoqda", g: 'risk-list', c: 'amber', ic: 'users' }].concat(D.ANOMALIES.map(function (a) { return { t: a.where + ': ' + a.title, g: a.go, c: a.lvl, ic: 'alert' }; })).concat([{ t: "Majburiy ijro byurosi: ma'lumot kelmayapti", g: 'sources', c: 'red', ic: 'workflow' }]);
   openModal(modalHead('Bildirishnomalar', 'bell') + '<div class="modal-b"><div class="alerts">' + items.map(function (i) { return '<div class="alert" data-go="' + i.g + '"><div class="a-ic ' + i.c + '">' + icon(i.ic, 16) + '</div><div class="a-t"><b>' + esc(i.t) + '</b></div>' + icon('chevR', 16, 'muted') + '</div>'; }).join('') + '</div></div>', { top: 1 });
@@ -180,7 +182,7 @@ document.addEventListener('keydown', function (e) {
 function route() {
   var id = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0];
   if (!P[id]) id = 'dashboard';
-  if (S.authed && !allowed(id)) { toast("Bu sahifa sizning rolingiz uchun yopiq", 'err'); id = 'dashboard'; history.replaceState(null, '', '#/dashboard'); }
+  if (S.authed && !allowed(id)) { if (location.hash && id !== 'dashboard') toast("Bu sahifa sizning rolingiz uchun yopiq", 'err'); id = homePage(); history.replaceState(null, '', '#/' + id); }
   var changed = S.page !== id; S.page = id; S.sideQ = '';
   if (changed) closeOverlay();
   renderShell(); if (changed) window.scrollTo(0, 0);
