@@ -1,6 +1,6 @@
 /* ==========================================================================
    Qo'llanma: har bir sahifaning ma'lumotlari, ishlatish jarayoni va foydasi.
-   Har bir sahifadagi "Sahifa haqida" tugmasi va "Yordam → Qo'llanma" sahifasi
+   Har bir sahifadagi "Sahifa haqida" tugmasi va "Qo'llanma" sahifasi
    shu ma'lumotlardan foydalanadi.
    ========================================================================== */
 var PAGE_INFO = {

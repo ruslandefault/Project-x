@@ -8,19 +8,19 @@ var ROLES = {
   tezkor: { name: 'Tezkor qidiruv xodimi', short: 'TQX', user: 'J. Nazarov', pos: 'Katta tezkor vakil', chips: ['Kiritish + qidiruv', 'Chilonzor t.'] }
 };
 var GROUPS_NAV = [
-  { id: 'home', label: 'Bosh sahifa', ic: 'grid', pages: ['dashboard'], roles: ['admin', 'rahbar', 'analitik'] },
+  { id: 'home', label: 'Umumiy holat', ic: 'grid', pages: ['dashboard'], roles: ['admin', 'rahbar', 'analitik'] },
   { id: 'persons', label: 'Shaxslar', ic: 'users', pages: ['suspects', 'case', 'risk-list', 'watch'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
-  { id: 'input', label: 'Kiritish', ic: 'clip', pages: ['crime-new', 'inquiry', 'crimes'], roles: ['admin', 'rahbar', 'tezkor'] },
-  { id: 'situation', label: 'Vaziyat', ic: 'activity', pages: ['monitoring', 'region-risk', 'protest', 'factors'], roles: ['admin', 'rahbar', 'analitik'] },
-  { id: 'groups', label: 'Guruhlar', ic: 'share', pages: ['ocg', 'drugs'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
-  { id: 'integration', label: 'Integratsiya', ic: 'workflow', pages: ['sources', 'quality'], roles: ['admin', 'analitik'] },
+  { id: 'input', label: 'Jinoyatlar', ic: 'clip', pages: ['crime-new', 'inquiry', 'crimes'], roles: ['admin', 'rahbar', 'tezkor'] },
+  { id: 'situation', label: 'Tahlil', ic: 'activity', pages: ['monitoring', 'region-risk', 'protest', 'factors'], roles: ['admin', 'rahbar', 'analitik'] },
+  { id: 'groups', label: 'Tarmoqlar', ic: 'share', pages: ['ocg', 'drugs'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
+  { id: 'integration', label: 'Manbalar', ic: 'workflow', pages: ['sources', 'quality'], roles: ['admin', 'analitik'] },
   { id: 'docs', label: 'Hujjatlar', ic: 'file', pages: ['docs'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
-  { id: 'ai', label: 'AI Chat', ic: 'sparkles', pages: ['chat'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
+  { id: 'ai', label: 'SI yordamchi', ic: 'sparkles', pages: ['chat'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
   { id: 'admin', label: 'Boshqaruv', ic: 'sliders', pages: ['users', 'audit', 'refs', 'system', 'appearance'], roles: ['admin'] },
-  { id: 'help', label: 'Yordam', ic: 'help', pages: ['guide'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'], bottom: true }
+  { id: 'help', label: "Qo'llanma", ic: 'help', pages: ['guide'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'], bottom: true }
 ];
 P.guide.sections = GROUPS_NAV.filter(function (g) { return !g.bottom; }).map(function (g) { return [g.id, g.label]; });
-var GTITLE = { home: 'Umumiy holat', input: "Ma'lumot kiritish", situation: 'Kriminogen vaziyat', persons: 'Shaxslar', groups: 'Guruhlar va tarmoqlar', integration: 'Integratsiya', docs: 'Hujjat aylanishi', ai: 'SI yordamchi', admin: 'Tizim boshqaruvi', help: "Qo'llanma" };
+var GTITLE = { home: 'Umumiy holat', input: 'Jinoyatlar va hodisalar', situation: 'Kriminogen tahlil', persons: 'Shaxslar', groups: 'Jinoiy tarmoqlar', integration: "Ma'lumot manbalari", docs: 'Hujjat aylanishi', ai: 'SI yordamchi', admin: 'Tizim boshqaruvi', help: "Qo'llanma" };
 var PAGE_LBL = { dashboard: 'Umumiy holat', 'crime-new': 'Dastlabki ma\'lumot', inquiry: 'Aniqlov', crimes: "Jinoyatlar ro'yxati", monitoring: 'Monitoring', 'region-risk': 'Hudud xavfi', protest: 'Norozilik indeksi', factors: 'Omillar tahlili', suspects: 'Gumonlanuvchilar', case: 'Ish jildi', 'risk-list': "Xavf ro'yxatlari", watch: 'Kuzatuv va xulq-atvor', ocg: 'Uyushgan guruhlar', drugs: 'Zakladchiklar', sources: 'Manbalar monitoringi', quality: "Ma'lumot sifati", docs: 'Hujjat aylanishi', chat: 'SI yordamchi', users: 'Foydalanuvchilar', audit: 'Audit jurnali', refs: "Ma'lumotnomalar", system: 'Tizim holati', appearance: "Ko'rinish", guide: "Qo'llanma" };
 var PAGE_IC = { dashboard: 'grid', 'crime-new': 'plus', inquiry: 'search', crimes: 'list', monitoring: 'activity', 'region-risk': 'gauge', protest: 'megaphone', factors: 'scale', suspects: 'face', case: 'folder', 'risk-list': 'shield', watch: 'eye', ocg: 'share', drugs: 'pill', sources: 'workflow', quality: 'filter', docs: 'file', chat: 'sparkles', users: 'users', audit: 'book', refs: 'tree', system: 'server', appearance: 'sun', guide: 'book' };
 
@@ -46,7 +46,7 @@ function renderShell() {
   var g = groupOf(S.page), p = P[S.page], R = me();
   var rail = '<aside class="rail"><div class="logo" data-go="' + homePage() + '" style="cursor:pointer" data-tip="Vulqon">' + icon('volcano', 24) + '</div>' +
     GROUPS_NAV.filter(function (x) { return !x.bottom && x.roles.indexOf(S.role) >= 0; }).map(function (x) { return '<a class="rail-item ' + (x === g ? 'on' : '') + '" href="#/' + x.pages[0] + '"><span class="ic">' + icon(x.ic, 20) + '</span>' + x.label + '</a>'; }).join('') +
-    '<div class="rail-sp"></div><a class="rail-item ' + (g.id === 'help' ? 'on' : '') + '" href="#/guide"><span class="ic">' + icon('help', 20) + '</span>Yordam</a></aside>';
+    '<div class="rail-sp"></div><a class="rail-item ' + (g.id === 'help' ? 'on' : '') + '" href="#/guide"><span class="ic">' + icon('help', 20) + "</span>Qo'llanma</a></aside>";
   var q = (S.sideQ || '').toLowerCase();
   var side = '<aside class="side"><div class="brand"><div class="brand-top"><span class="b-ic">' + icon('shield', 15) + '</span>Vulqon · TQ maxsus AT<span class="dot-live" data-tip="Tizim ishlamoqda"></span></div>' +
     '<div class="role-card"><div class="role-badge">' + R.short + '</div><div style="min-width:0"><b>' + esc(R.name) + '</b><small>' + esc(R.user) + '</small></div><button class="role-sw" data-act="roleMenu" data-tip="Rolni almashtirish (demo)">' + icon('refresh', 15) + '</button></div>' +
@@ -59,7 +59,7 @@ function renderShell() {
   var top = '<header class="topbar"><button class="icon-btn" data-act="collapse" data-tip="Yon panel">' + icon('panel', 19) + '</button>' +
     '<div class="crumbs"><span class="c-ic">' + icon(g.ic, 16) + '</span><span class="cm">Vulqon</span><span class="sep">' + icon('chevR', 14) + '</span><span class="cm">' + esc(GTITLE[g.id]) + '</span><span class="sep">' + icon('chevR', 14) + '</span><b>' + esc(p.title) + '</b></div>' +
     '<div class="tb-right"><span class="badge-demo" data-tip="Barcha shaxslar va raqamlar to\'qima — faqat namoyish uchun">' + icon('info', 14) + "<span>Demo ma'lumotlar</span></span>" +
-    '<a class="btn-ai" href="#/chat">' + icon('sparkles', 15) + "<span>AI'dan so'rash</span></a>" +
+    '<a class="btn-ai" href="#/chat">' + icon('sparkles', 15) + "<span>SI'dan so'rash</span></a>" +
     '<button class="icon-btn" data-act="palette" data-tip="Qidiruv (/)">' + icon('search', 19) + '</button>' +
     '<button class="icon-btn" data-act="bell" data-tip="Bildirishnomalar">' + icon('bell', 19) + '<span class="notif">' + (pendingCount() + D.ANOMALIES.length) + '</span></button>' +
     '<button class="icon-btn" data-act="theme" data-tip="' + (S.theme === 'dark' ? 'Yorug\' rejim' : 'Tungi rejim') + '">' + icon(S.theme === 'dark' ? 'sun' : 'moon', 19) + '</button>' +

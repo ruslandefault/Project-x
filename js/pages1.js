@@ -16,7 +16,7 @@ var CRIME_COLS = [{ t: 'ID' }, { t: 'Sana / vaqt' }, { t: 'Hudud' }, { t: 'Jinoy
 
 /* ---------------- BOSH SAHIFA ---------------- */
 P.dashboard = {
-  g: 'home', title: 'Bosh sahifa', ic: 'grid',
+  g: 'home', title: 'Umumiy holat', ic: 'grid',
   sub: "Tezkor-qidiruv faoliyati bo'yicha umumiy holat, asosiy ko'rsatkichlar va SI ogohlantirishlari · real vaqtda yangilanadi",
   sections: [['kpi', 'Asosiy raqamlar'], ['dyn', 'Dinamika'], ['alerts', 'Ogohlantirishlar'], ['map', 'Hududlar xaritasi'], ['types', 'Jinoyat turlari'], ['feed', "So'nggi hodisalar"]],
   render: function () {
