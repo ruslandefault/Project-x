@@ -18,7 +18,7 @@ var UI_BG = {
   dots: { n: 'Nuqtalar', d: 'Yengil nuqtali naqsh' },
   girih: { n: 'Girih', d: 'Milliy geometrik naqsh' }
 };
-function uiGet() { var d = { pal: 'olov', font: 'm', bg: 'flat', atm: 'full', deskStart: '3d', dkOff: '' }; try { var s = JSON.parse(localStorage.getItem('vulqon.ui') || '{}'); Object.keys(d).forEach(function (k) { if (s[k]) d[k] = s[k]; }); } catch (e) { } return d; }
+function uiGet() { var d = { pal: 'olov', font: 'm', bg: 'flat', atm: 'full', deskStart: 'list', dkOff: 'pc,parallax' }; try { var s = JSON.parse(localStorage.getItem('vulqon.ui') || '{}'); Object.keys(d).forEach(function (k) { if (s[k]) d[k] = s[k]; }); } catch (e) { } return d; }
 function uiSet(k, v) { var u = uiGet(); u[k] = v; try { localStorage.setItem('vulqon.ui', JSON.stringify(u)); } catch (e) { } applyUI(); }
 function applyUI() {
   var u = uiGet(), P0 = UI_PAL[u.pal] || UI_PAL.olov, F = UI_FONT.filter(function (f) { return f[0] === u.font; })[0] || UI_FONT[1];

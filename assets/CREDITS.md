@@ -15,3 +15,10 @@ Ovozli xabar o'rnida ishlatilgan, o'zbek tilidagi Vikipediya maqolalarining ovoz
 | voice3.ogg | [File:Advanced Grammar in Use (uzwiki).ogg](https://commons.wikimedia.org/wiki/File:Advanced_Grammar_in_Use_(uzwiki).ogg) | Turg'unboyeva Sug'diyona | CC BY-SA 4.0 |
 
 Pleyer har bir faylning qisqa bo'lagini (media fragment `#t=boshi,oxiri`) ijro etadi. Yozuvlar mazmuni demo xabarlarga tegishli emas — faqat pleyerni ko'rsatish uchun.
+
+## Kompyuter monitori — `pc/`
+Ish stolidagi monitor fotosi (fonsiz PNG, 960 px nusxasi). Ekranidagi IIV qatlami ustidan CSS bilan chiziladi.
+
+| Fayl | Asl nomi | Muallif | Litsenziya |
+|---|---|---|---|
+| monitor.png | [File:Average Computer Monitor.png](https://commons.wikimedia.org/wiki/File:Average_Computer_Monitor.png) | IT Photography | CC BY-SA 4.0 |

@@ -132,7 +132,7 @@ function dkFlash() {
   setTimeout(function () { dk.classList.remove('flash'); }, 1100);
 }
 function dkFlashSchedule(ms) {
-  clearTimeout(_dkFlashT); if (dkLite() || !dkHas('flash')) return;
+  clearTimeout(_dkFlashT); if (dkLite() || !dkHas('flash') || !dkHas('win')) return;
   _dkFlashT = setTimeout(function () {
     var dk = document.getElementById('dk'); if (!dk || S.page !== 'suspects') return;
     if (!document.hidden) dkFlash();
@@ -175,7 +175,8 @@ function dkAtmStart() {
 /* ---------------- Ish stoli sozlamalari (Boshqaruv → Ko'rinish va stol sarlavhasidagi "Sozlash") ---------------- */
 var DK_PARTS = [
   ['win', "Deraza va yomg'ir", "Devordagi deraza, tungi shahar, yomg'ir va jalyuzi soyasi", 'map'],
-  ['flash', 'Chaqmoq', "Vaqti-vaqti bilan xona yorishadi", 'zap'],
+  ['pc', 'Kompyuter', "Stol ustidagi monitor, ekranda IIV logotipi; bosilsa SI yordamchi", 'cpu'],
+  ['flash', 'Chaqmoq', "Deraza yoqilganda: vaqti-vaqti bilan xona yorishadi", 'zap'],
   ['board', 'Probka doska', "Guruh a'zolari, qizil iplar → Tarmoqlar", 'share'],
   ['phone', 'Telefon va SI signallari', "Yangi trigger kelganda jiringlaydi", 'phone'],
   ['watch', 'Kuzatuvdagilar fotolari', 'Bosilsa kuzatuv kartasi ochiladi', 'eye'],
@@ -189,7 +190,7 @@ function dkOffList() { var v = (typeof uiGet === 'function' && uiGet().dkOff) ||
 function dkHas(k) { return dkOffList().indexOf(k) < 0; }
 function dkSettingsBody() {
   var u = uiGet(), off = dkOffList(), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var opt = function (k, v, ic, t, d) { return '<button class="fontc ' + ((u[k] || (k === 'atm' ? 'full' : '3d')) === v ? 'on' : '') + '" data-act="dkSet" data-k="' + k + '" data-v="' + v + '"><span class="fontc-aa">' + icon(ic, 22) + '</span><b>' + t + '</b><span>' + esc(d) + '</span></button>'; };
+  var opt = function (k, v, ic, t, d) { return '<button class="fontc ' + ((u[k] || (k === 'atm' ? 'full' : 'list')) === v ? 'on' : '') + '" data-act="dkSet" data-k="' + k + '" data-v="' + v + '"><span class="fontc-aa">' + icon(ic, 22) + '</span><b>' + t + '</b><span>' + esc(d) + '</span></button>'; };
   return '<div class="dkset">' +
     '<div class="dkset-h">' + icon('folder', 15) + ' Ish stoliga kirganda ochiladigan ko\'rinish</div>' +
     '<div class="dkset-g2">' + opt('deskStart', '3d', 'folder', 'Stol (3D)', 'Papkalar stol ustida, noir sahna') + opt('deskStart', 'list', 'list', 'Jadval', "Chapda ishlar ro'yxati, markazda ish tafsiloti") + '</div>' +
@@ -208,3 +209,28 @@ GA.dkSet = function (el) {
   var b = document.getElementById('dkSetB'); if (b) b.innerHTML = dkSettingsBody();
   if (S.page === 'suspects' || S.page === 'appearance') { S.dkCall = null; rerender(); }
 };
+
+/* ---------------- Devordagi kompyuter (monitor + IIV logotipi) ---------------- */
+// Rasmiy logotip fayli qo'yilsa (masalan assets/iiv_logo.png), shu yo'lni yozing — aks holda stillashtirilgan emblema chiziladi
+var DK_LOGO_URL = null;
+function dkEmblem(sz) {
+  if (DK_LOGO_URL) return '<img src="' + DK_LOGO_URL + '" alt="IIV" style="width:' + sz + 'px;height:' + sz + 'px;object-fit:contain">';
+  return '<svg viewBox="0 0 120 120" width="' + sz + '" height="' + sz + '"><defs>' +
+    '<linearGradient id="emG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F6D77A"/><stop offset="1" stop-color="#B88A2E"/></linearGradient>' +
+    '<linearGradient id="emS" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1F5FBF"/><stop offset=".55" stop-color="#123E82"/><stop offset="1" stop-color="#0B2A5C"/></linearGradient>' +
+    '<path id="emArc" d="M60 60 m-46 0 a46 46 0 1 1 92 0"/><path id="emArc2" d="M60 60 m-50 0 a50 50 0 0 0 100 0"/></defs>' +
+    '<circle cx="60" cy="60" r="57" fill="#0B1E3F" stroke="url(#emG)" stroke-width="3"/><circle cx="60" cy="60" r="40" fill="none" stroke="url(#emG)" stroke-width="1.2"/>' +
+    '<text font-size="8.2" font-weight="700" fill="#F6D77A" letter-spacing="1.2" font-family="Arial, sans-serif"><textPath href="#emArc" startOffset="50%" text-anchor="middle">ICHKI ISHLAR VAZIRLIGI</textPath></text>' +
+    '<text font-size="7" font-weight="700" fill="#F6D77A" letter-spacing="1" font-family="Arial, sans-serif"><textPath href="#emArc2" startOffset="50%" text-anchor="middle">O\'ZBEKISTON RESPUBLIKASI</textPath></text>' +
+    '<path d="M60 26 L84 34 L84 58 C84 74 73 86 60 92 C47 86 36 74 36 58 L36 34 Z" fill="url(#emS)" stroke="url(#emG)" stroke-width="2.2"/>' +
+    '<path d="M60 38 L63.5 47.5 L73.5 47.8 L65.6 54 L68.4 63.6 L60 58 L51.6 63.6 L54.4 54 L46.5 47.8 L56.5 47.5 Z" fill="url(#emG)"/>' +
+    '<text x="60" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#F6D77A" font-family="Arial, sans-serif" letter-spacing="1.5">IIV</text>' +
+    '</svg>';
+}
+function dkMonitor() {
+  // Real foto (assets/pc/monitor.png, CC BY-SA 4.0 — CREDITS.md); ekran ustiga IIV qatlami ekran chegarasiga moslab qo'yiladi
+  return '<button class="dk-pc" data-act="dkPc" data-tip="SI yordamchini ochish" aria-label="Kompyuter — SI yordamchi">' +
+    '<img class="dk-pcimg" src="assets/pc/monitor.png" alt="" draggable="false">' +
+    '<div class="dk-pcscr"><div class="dk-pcin">' + dkEmblem(70) + '<b>VULQON</b><span>Tezkor qidiruv maxsus axborot tizimi</span><i class="dk-pcbar"><u></u></i><small>' + esc(me().user) + ' · sessiya faol<em>_</em></small></div><div class="dk-pcscan"></div><i class="dk-pcgloss"></i></div></button>';
+}
+GA.dkPc = function () { if (allowed('chat')) go('chat'); };

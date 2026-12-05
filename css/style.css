@@ -1144,3 +1144,32 @@ body[data-bg]:not([data-bg="flat"]) .side { background: color-mix(in srgb, var(-
 .addc-r { position: absolute; right: 14px; top: 14px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line-2); }
 .addc.on .addc-r { border-color: var(--pri); box-shadow: inset 0 0 0 4px var(--card); background: var(--pri); }
 .tbl tr.locked td { opacity: .62; } .tbl tr.locked { cursor: not-allowed; } .tbl tr.locked .mono .i { color: var(--amber-t); }
+
+/* Stol ustidagi kompyuter (monitor + IIV logotipi) */
+/* Monitor — alohida tik qatlam (devor kabi --fit bilan masshtablanadi), oyog'i stolning orqa chetida */
+.dk-monl { position: absolute; left: 50%; top: 0; z-index: 4; width: 1040px; height: 260px; margin-left: -520px; transform-origin: 50% 0; transform: translate(calc(var(--px) * 11px), calc(var(--py) * 5px)) scale(var(--fit)); transition: transform .35s ease-out, opacity .6s, filter .6s; pointer-events: none; }
+.dk-pc { position: absolute; left: 298px; top: 30px; width: 364px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; font: inherit; filter: drop-shadow(0 16px 16px rgba(0, 0, 0, .6)); }
+.dk-pcimg { display: block; width: 100%; height: auto; pointer-events: auto; user-select: none; filter: brightness(.82) contrast(1.05); }
+.dk.lamp-off .dk-pcimg { filter: brightness(.6) contrast(1.05); }
+.dk-pcgloss { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, .09), transparent 38%, transparent 70%, rgba(255, 255, 255, .04)); pointer-events: none; }
+.dk-pcshadow { left: 330px; top: -10px; width: 330px; height: 46px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .6), transparent 70%); pointer-events: none; }
+.dk-pcpool { left: 250px; top: 0; width: 500px; height: 220px; border-radius: 50%; background: radial-gradient(ellipse at 50% 10%, rgba(70, 140, 255, .26), rgba(70, 140, 255, .07) 45%, transparent 70%); pointer-events: none; animation: dkPcGlow 4s ease-in-out infinite; }
+.dk.open .dk-monl { opacity: .12; } .dk.open .dk-pc, .dk.open .dk-pc * { pointer-events: none; }
+.dk.dosopen .dk-monl { filter: blur(2px) brightness(.55); }
+.dk.atm-lite .dk-monl, .dk.atm-off .dk-monl { transition: opacity .6s; }
+@keyframes dkPcGlow { 0%, 100% { opacity: 1; } 50% { opacity: .7; } }
+.dk.lamp-off .dk-pcpool { filter: brightness(1.5); }
+.dk.atm-lite .dk-pcpool, .dk.atm-off .dk-pcpool { animation: none; }
+.dk-pcscr { position: absolute; left: 11.15%; top: 10.23%; width: 75.62%; height: 59.46%; overflow: hidden; pointer-events: auto; clip-path: polygon(0 0, 100% 1.1%, 99.2% 99.1%, 1.2% 100%); background: radial-gradient(ellipse at 50% 42%, #133a73, #071631 70%, #040b1a); box-shadow: inset 0 0 24px rgba(0, 0, 0, .85); }
+.dk-pcin { transform: scale(1.15); }
+.dk-pcin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #CFE0FF; text-align: center; }
+.dk-pcin svg, .dk-pcin img { filter: drop-shadow(0 0 8px rgba(246, 215, 122, .35)); margin-top: -4px; }
+.dk-pcin b { font: 800 11px/1 'Segoe UI', Arial, sans-serif; letter-spacing: .32em; color: #F6D77A; margin-top: 3px; }
+.dk-pcin span { font: 600 7.5px/1.2 'Segoe UI', Arial, sans-serif; color: #9DB7E6; letter-spacing: .04em; }
+.dk-pcbar { display: block; width: 110px; height: 3px; border-radius: 2px; background: rgba(157, 183, 230, .2); overflow: hidden; margin-top: 4px; }
+.dk-pcbar u { display: block; height: 100%; width: 40%; background: #4D8DFF; animation: dkPcBar 2.4s ease-in-out infinite; }
+@keyframes dkPcBar { 0% { transform: translateX(-100%); } 100% { transform: translateX(280%); } }
+.dk-pcin small { font: 7px 'Courier New', monospace; color: #7F9AC9; margin-top: 2px; } .dk-pcin em { font-style: normal; animation: dkPl 1s steps(1) infinite; }
+.dk-pcscan { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px); pointer-events: none; }
+.dk-pc:hover .dk-pcscr { filter: brightness(1.18); } .dk-pc:hover .dk-pcimg { filter: brightness(.95) contrast(1.05); }
+.dk-hint { white-space: normal; max-width: 250px; line-height: 1.35; align-items: flex-start; border-radius: 12px; }

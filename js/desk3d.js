@@ -7,7 +7,7 @@ var DK_W = 1040, DK_H = 640, DK_SPREADS = 3;
 var DK_INK = { "Ro'yxatga olindi": '#1E3A8A', 'Aniqlov': '#A61B1B', 'Tergovga uzatildi': '#4C1D95', 'Ochildi': '#166534' };
 var DK_POS = [[70, 150, -8], [300, 95, 4], [520, 170, -3], [735, 105, 8], [180, 360, 6], [470, 380, -6]];
 
-function deskMode() { var m = null; try { m = sessionStorage.getItem('vulqon.desk'); } catch (e) { } return m || (typeof uiGet === 'function' && uiGet().deskStart) || '3d'; }
+function deskMode() { var m = null; try { m = sessionStorage.getItem('vulqon.desk'); } catch (e) { } return m || (typeof uiGet === 'function' && uiGet().deskStart) || 'list'; }
 function deskSetMode(v) { try { sessionStorage.setItem('vulqon.desk', v); } catch (e) { } }
 function deskToggle() {
   var m = deskMode();
@@ -68,7 +68,7 @@ function dkFolder(c, i) {
 function deskRender(pg) {
   var cases = D.CASES, watch = dkWatchList().slice(0, 5);
   var pend = [].concat.apply([], cases.map(function (c) { return c.suspects.filter(function (s) { return !s.status || s.status === 'pending'; }); })).length;
-  var dec = (dkHas('bulb') ? dkLantern() : '') + (dkHas('decor') ? '<div class="dk-dec dk-ring"></div><div class="dk-dec dk-ring r2"></div><div class="dk-dec dk-pen"></div><div class="dk-dec dk-mag"><i></i></div>' : '') + (dkHas('win') ? '<div class="dk-dec dk-blinds"></div>' : '') +
+  var dec = (dkHas('bulb') ? dkLantern() : '') + (dkHas('decor') ? '<div class="dk-dec dk-ring"></div><div class="dk-dec dk-ring r2"></div><div class="dk-dec dk-pen"></div><div class="dk-dec dk-mag"><i></i></div>' : '') + (dkHas('win') ? '<div class="dk-dec dk-blinds"></div>' : '') + (dkHas('pc') ? '<div class="dk-dec dk-pcpool"></div><div class="dk-dec dk-pcshadow"></div>' : '') +
     (!dkHas('notes') ? '' : '<button class="dk-dec dk-note" data-act="dkGo" data-to="pending" style="--r:-5deg"><b>Tasdiq kutmoqda</b><span>' + pend + ' ta natija</span><small>ro\'yxatda ko\'rish →</small></button>') +
     (allowed('risk-list') && dkHas('notes') ? '<button class="dk-dec dk-note pink" data-act="dkGo" data-to="risk-list" style="--r:4deg"><b>Xavf ro\'yxati</b><span>profilaktika</span><small>ochish →</small></button>' : '') +
     (allowed('watch') && dkHas('watch') ? '<div class="dk-dec dk-watch"><div class="dk-wt">Kuzatuvda · ' + dkWatchList().length + '</div>' + watch.map(function (p, i) { return '<button class="dk-pol" data-act="dkWatch" data-id="' + p.id + '" style="--r:' + [-7, 4, -2, 6, -4][i] + 'deg" title="' + esc(p.name) + ' — kuzatuv kartasi"><i class="dk-tape"></i><div class="dk-polimg">' + dkPFace(p) + '</div><span>' + esc(p.name.split(' ').slice(0, 2).join(' ')) + '</span></button>'; }).join('') + '</div>' : '') + (dkHas('phone') ? dkPhone() : '');
@@ -78,6 +78,7 @@ function deskRender(pg) {
       '<div class="dk-wall">' + (dkHas('win') ? '<div class="dk-moon"></div>' + dkWindow() : '') + (dkHas('board') ? dkBoard() : '') + '</div><div class="dk-vig"></div><div class="dk-flashov"></div>' +
       '<div class="dk-cap"><b>Inspektor ish stoli</b><span>' + cases.length + ' ta faol ish · ' + esc(me().user + ' · ' + me().pos) + '</span></div>' +
       (dkHas('bulb') ? dkBulb() : '') + '<div class="dk-fit"><div class="dk-desk" id="dkDesk">' + dec + cases.map(dkFolder).join('') + '</div></div>' +
+      (dkHas('pc') ? '<div class="dk-monl">' + dkMonitor() + '</div>' : '') +
       '<div class="dk-dos" id="dkDos"></div>' +
       '<div class="dk-hint" id="dkHint">' + icon('folder', 14) + ' Papkani tanlang — u ochiladi · ← → varaqlash · Esc — stolga qaytarish</div>' +
       (intro ? '<div class="dk-intro"><button class="btn btn-sm" data-act="dkIntroSkip">O&#39;tkazib yuborish ' + icon('chevR', 14) + '</button></div>' : '') +
