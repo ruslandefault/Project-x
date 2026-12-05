@@ -116,6 +116,6 @@ var _close1 = GA.close; GA.close = function (el) { S.afterProf = null; _close1(e
 var _revOk0 = GA.revOk;
 GA.revOk = function (el) { var pr = S.pendingRev; _revOk0(el); if (pr && pr.drawer && pr.kind === 'suspect' && !document.getElementById('revC') && !document.querySelector('.drawer-p')) GA.person({ dataset: { id: pr.id } }); };
 
-/* Gumonlanuvchilar sahifasi: qatorni bosish — yon oyna */
+/* Ishlar sahifasi (eski Gumonlanuvchilar) — qator bosish Ish jildida ishlaydi */
 var _susClick0 = P.suspects.click;
 P.suspects.click = function (e) { if (!e.target.closest('button')) { var r = e.target.closest('[data-sus]'); if (r) { GA.suspectDrawer(r.dataset.sus); return true; } } return _susClick0 ? _susClick0.call(this, e) : false; };

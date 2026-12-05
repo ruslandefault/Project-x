@@ -93,8 +93,9 @@ P['case'] = {
   },
   overview: function (c) {
     var q = inqState(c.id);
-    return card({ id: 'csus', ic: 'users', title: 'Gumonlanuvchilar', sub: 'profilni ochish uchun asos ko\'rsatiladi', flush: 1, body: table([{ t: 'Shaxs' }, { t: 'Moslik', w: '18%' }, { t: 'Asosiy dalil' }, { t: 'Holat' }, { t: 'Profil' }],
-        c.suspects.map(function (s) { var open = (S.profAccess || {})[s.id]; return '<tr><td><div class="lbl">' + faceThumb(s, 40) + '<div>' + esc(s.name) + '<span class="sub2">' + s.age + ' yosh</span></div></div></td><td>' + riskBar(s.conf) + '</td><td class="small">' + esc(s.note) + '</td><td>' + revPill(s.status) + '</td><td><button class="btn btn-sm ' + (open ? 'btn-soft' : 'btn-dark') + '" data-act="caseTab" data-t="' + s.id + '">' + icon(open ? 'eye' : 'lock', 13) + (open ? ' Ochish' : ' Asos bilan ochish') + '</button></td></tr>'; })) }) +
+    return '<div class="note warn">' + icon('info', 18) + '<div>SI reytingi <b>ehtimoliy</b> (confidence score). Gumonlanuvchiga nisbatan har qanday chora faqat mas&#39;ul xodim qarori va qonunda belgilangan tartibda ko&#39;riladi.</div></div>' +
+      card({ id: 'csus', ic: 'users', title: 'Gumonlanuvchilar reytingi', sub: 'SI tomonidan shakllantirilgan · profil asos bilan ochiladi', flush: 1, body: table([{ t: '#' }, { t: 'Shaxs' }, { t: 'Moslik', w: '16%' }, { t: 'Dalillar' }, { t: 'Holat' }, { t: 'Amal' }],
+        c.suspects.map(function (s, i) { var open = (S.profAccess || {})[s.id]; return '<tr class="click" data-sus="' + s.id + '"><td class="b muted">' + (i + 1) + '</td><td><div class="lbl">' + faceThumb(s, 40) + '<div>' + esc(s.name) + '<span class="sub2">' + s.age + ' yosh · ' + esc(s.note) + '</span></div></div></td><td>' + riskBar(s.conf) + '</td><td>' + susEv(s) + '</td><td>' + revPill(s.status) + '</td><td><div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn btn-sm ' + (open ? 'btn-soft' : 'btn-dark') + '" data-act="caseTab" data-t="' + s.id + '">' + icon(open ? 'eye' : 'lock', 13) + (open ? ' Profil' : ' Asos bilan') + '</button>' + reviewBtns('suspect', s.id, s.status) + '</div></td></tr>'; })) }) +
       '<div class="g g-11" id="sec-cev">' +
       card({ ic: 'layers', title: 'Ashyoviy dalillar', sub: q.evidence.length + ' ta', flush: 1, body: table([{ t: 'Dalil' }, { t: 'Manba' }, { t: 'Holat' }], q.evidence.map(function (e) { return '<tr><td><b>' + esc(e[0]) + '</b></td><td class="muted">' + esc(e[1]) + '</td><td>' + pill(e[2], e[2] === 'Olindi' ? 'p-green' : 'p-amber') + '</td></tr>'; })) }) +
       card({ ic: 'users', title: "Ko'rsatma beruvchilar", sub: q.people.length + ' ta', flush: 1, body: table([{ t: 'F.I.Sh.' }, { t: 'Maqomi' }], q.people.map(function (p) { return '<tr><td><div class="lbl">' + avatar(p[0], 28) + esc(p[0]) + '</div></td><td>' + pill(p[1], p[1] === 'Guvoh' ? 'p-blue' : 'p-orange') + '</td></tr>'; })) }) +
@@ -167,5 +168,6 @@ P['case'] = {
     if (a === 'noteAdd') { var v = document.getElementById('noteTxt').value.trim(); if (!v) return true; S.notes = S.notes || {}; var n = new Date(); (S.notes[el.dataset.id] = S.notes[el.dataset.id] || []).unshift([D.dstr(n) + ' ' + D.tstr(n), me().user, v]); addAudit("Profilga izoh qo'shdi", el.dataset.id); rerender(); return true; }
     if (a === 'medReq') { addAudit("Tibbiy ma'lumotga ruxsat so'radi", el.dataset.id); toast("So'rov rahbarga yuborildi. Ruxsat berilgunga qadar ma'lumot yopiq.", 'info'); return true; }
   },
+  click: function (e) { if (e.target.closest('button,a,[data-act]')) return; var r = e.target.closest('[data-sus]'); if (r) { GA.suspectDrawer(r.dataset.sus); return true; } },
   change: function (el) { if (el.id === 'caseSel') { S.selCase = el.value; S.caseTab = 'overview'; renderShell(); } }
 };

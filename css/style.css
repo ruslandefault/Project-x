@@ -799,3 +799,23 @@ body[data-bg]:not([data-bg="flat"]) .side { background: color-mix(in srgb, var(-
 .bgs-c { width: 46%; height: 34px; border-radius: 6px; background: var(--card); box-shadow: var(--shadow); border: 1px solid var(--line); } .bgs-c.s { height: 46px; }
 @media (max-width: 1400px) { .palg { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fontg { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bgg { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .palg, .bgg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Ishlar (Ish stoli kirish nuqtasi) ---------- */
+.icards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-top: 14px; }
+.icard { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); cursor: pointer; overflow: hidden; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.icard:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ic); }
+.icard:hover { border-color: var(--pri-soft-2); transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(15, 23, 42, .45); }
+.icard-h { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.icard-t { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.icard-sus { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 14px; background: var(--card-2); margin-top: 2px; }
+.fstack { display: flex; }
+.fstack > span { margin-left: -10px; border-radius: 10px; box-shadow: 0 0 0 2px var(--card-2); display: block; }
+.fstack > span:first-child { margin-left: 0; }
+.icard-src { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
+.icard-src span { display: inline-flex; align-items: center; gap: 4px; }
+.isteps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.isteps i { height: 5px; border-radius: 3px; background: var(--line); }
+.isteps i.done { background: var(--pri-soft-2); }
+.isteps i.cur { background: var(--pri); }
+.icard-f { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 2px; }
+.icard-f .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
