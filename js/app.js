@@ -9,9 +9,9 @@ var ROLES = {
 };
 var GROUPS_NAV = [
   { id: 'home', label: 'Bosh sahifa', ic: 'grid', pages: ['dashboard'], roles: ['admin', 'rahbar', 'analitik'] },
+  { id: 'persons', label: 'Shaxslar', ic: 'users', pages: ['suspects', 'case', 'risk-list', 'watch'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
   { id: 'input', label: 'Kiritish', ic: 'clip', pages: ['crime-new', 'inquiry', 'crimes'], roles: ['admin', 'rahbar', 'tezkor'] },
   { id: 'situation', label: 'Vaziyat', ic: 'activity', pages: ['monitoring', 'region-risk', 'protest', 'factors'], roles: ['admin', 'rahbar', 'analitik'] },
-  { id: 'persons', label: 'Shaxslar', ic: 'users', pages: ['suspects', 'case', 'risk-list', 'watch'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
   { id: 'groups', label: 'Guruhlar', ic: 'share', pages: ['ocg', 'drugs'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
   { id: 'integration', label: 'Integratsiya', ic: 'workflow', pages: ['sources', 'quality'], roles: ['admin', 'analitik'] },
   { id: 'docs', label: 'Hujjatlar', ic: 'file', pages: ['docs'], roles: ['admin', 'rahbar', 'analitik', 'tezkor'] },
