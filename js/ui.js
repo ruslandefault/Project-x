@@ -213,7 +213,8 @@ function toast(msg, kind) {
     if (!tip || !tip.classList.contains('on')) return;
     var x = e.clientX + 14, y = e.clientY + 14, r = tip.getBoundingClientRect();
     if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
-    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+    var z = parseFloat(document.documentElement.style.zoom) || 1; // shrift masshtabi (Ko'rinish sozlamalari)
+    tip.style.left = x / z + 'px'; tip.style.top = y / z + 'px';
   });
   document.addEventListener('scroll', function () { if (tip) tip.classList.remove('on'); }, true);
 })();
