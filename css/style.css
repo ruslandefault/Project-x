@@ -1173,3 +1173,10 @@ body[data-bg]:not([data-bg="flat"]) .side { background: color-mix(in srgb, var(-
 .dk-pcscan { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 3px); pointer-events: none; }
 .dk-pc:hover .dk-pcscr { filter: brightness(1.18); } .dk-pc:hover .dk-pcimg { filter: brightness(.95) contrast(1.05); }
 .dk-hint { white-space: normal; max-width: 250px; line-height: 1.35; align-items: flex-start; border-radius: 12px; }
+
+/* ---- Ish stoli: to'liq ekran rejimi ---- */
+.dk-fsbtn { position: absolute; right: 16px; top: 14px; z-index: 7; display: flex; align-items: center; gap: 7px; background: rgba(0, 0, 0, .5); color: #E9DCC4; border: 1px solid rgba(233, 220, 196, .22); border-radius: 999px; padding: 7px 13px; font-size: 12.5px; cursor: pointer; backdrop-filter: blur(4px); transition: background .2s, border-color .2s; }
+.dk-fsbtn:hover { background: rgba(0, 0, 0, .72); border-color: rgba(233, 220, 196, .5); }
+body.dk-fs { overflow: hidden; }
+body.dk-fs .dk { position: fixed; inset: 0; z-index: 50; border-radius: 0; min-height: 0; }
+body.dk-fs .fab { display: none; }

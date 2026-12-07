@@ -76,6 +76,7 @@ function deskRender(pg) {
   var html = pageHead(pg, deskToggle() + '<button class="btn btn-pri" data-act="export" data-f="PDF">' + icon('download', 16) + ' Hisobot (PDF)</button>') +
     '<div id="sec-dkw"></div><section class="dk atm-' + atm + (store('lamp') === 'off' && dkHas('bulb') ? ' lamp-off' : '') + (intro ? ' intro' : '') + '" id="dk">' +
       '<div class="dk-wall">' + (dkHas('win') ? '<div class="dk-moon"></div>' + dkWindow() : '') + (dkHas('board') ? dkBoard() : '') + '</div><div class="dk-vig"></div><div class="dk-flashov"></div>' +
+      '<button class="dk-fsbtn" data-act="dkFs" title="' + (dkFsOn() ? 'To&#39;liq ekrandan chiqish (Esc)' : 'To&#39;liq ekran (F)') + '" aria-label="To&#39;liq ekran">' + icon(dkFsOn() ? 'x' : 'layers', 15) + '<span>' + (dkFsOn() ? 'Chiqish' : 'To&#39;liq ekran') + '</span></button>' +
       '<div class="dk-cap"><b>Inspektor ish stoli</b><span>' + cases.length + ' ta faol ish · ' + esc(me().user + ' · ' + me().pos) + '</span></div>' +
       (dkHas('bulb') ? dkBulb() : '') + '<div class="dk-fit"><div class="dk-desk" id="dkDesk">' + dec + cases.map(dkFolder).join('') + '</div></div>' +
       (dkHas('pc') ? '<div class="dk-monl">' + dkMonitor() + '</div>' : '') +
@@ -84,19 +85,42 @@ function deskRender(pg) {
       (intro ? '<div class="dk-intro"><button class="btn btn-sm" data-act="dkIntroSkip">O&#39;tkazib yuborish ' + icon('chevR', 14) + '</button></div>' : '') +
       '<div class="dk-hud" id="dkHud"><button class="btn btn-sm" data-act="dkNav" data-d="-1" aria-label="Oldingi varaq">' + icon('chevL', 15) + '</button><span id="dkPg">1 / ' + DK_SPREADS + '</span><button class="btn btn-sm" data-act="dkNav" data-d="1" aria-label="Keyingi varaq">' + icon('chevR', 15) + '</button><i></i><button class="btn btn-sm btn-pri" data-act="dkFull">' + icon('folder', 14) + ' To\'liq jild</button><button class="btn btn-sm" data-act="dkClose">' + icon('x', 14) + ' Stolga qaytarish</button></div>' +
     '</section>';
-  setTimeout(function () { dkFit(); if (S.dkOpen != null) dkOpen(S.dkOpen, true); else if (S.dkW) dkWatchOpen(S.dkW, true); dkAtmStart(); }, 0);
+  setTimeout(function () { if (!S.dkFsAuto) { S.dkFsAuto = 1; if (uiGet().dkFs === 'full') dkFsSet(true); } dkFit(); if (S.dkOpen != null) dkOpen(S.dkOpen, true); else if (S.dkW) dkWatchOpen(S.dkW, true); dkAtmStart(); }, 0);
   return html;
 }
 
 /* ---------------- Boshqaruv ---------------- */
 function dkFit() {
   var el = document.getElementById('dk'); if (!el) return;
-  var f = Math.min(1.2, Math.max(.5, (el.clientWidth - 20) / (DK_W + 40)));
+  var fs = dkFsOn(), f = (el.clientWidth - 20) / (DK_W + 40);
+  if (fs) f = Math.min(f, (window.innerHeight - 40) / (DK_H + DK_WALL));
+  f = Math.min(fs ? 1.6 : 1.2, Math.max(.5, f));
   var wall = DK_WALL * f, h = DK_H * f + 40;
-  el.style.setProperty('--fit', f); el.style.height = Math.round(h + wall) + 'px';
+  el.style.setProperty('--fit', f); el.style.height = fs ? '' : Math.round(h + wall) + 'px';
   el.style.perspectiveOrigin = '50% ' + Math.round(wall + h * .2) + 'px';
 }
 window.addEventListener('resize', function () { if (S.page === 'suspects') dkFit(); });
+
+/* ---------------- To'liq ekran: faqat 3D stol (menyu va sarlavha yashiriladi) ---------------- */
+function dkFsOn() { return document.body.classList.contains('dk-fs'); }
+function dkFsBtn() {
+  var b = document.querySelector('.dk-fsbtn'), on = dkFsOn(); if (!b) return;
+  b.innerHTML = icon(on ? 'x' : 'layers', 15) + '<span>' + (on ? 'Chiqish' : "To'liq ekran") + '</span>';
+  b.title = on ? "To'liq ekrandan chiqish (Esc)" : "To'liq ekran (F)";
+}
+function dkFsSet(on) {
+  if (on === dkFsOn()) return;
+  document.body.classList.toggle('dk-fs', on);
+  var d = document, fe = d.fullscreenElement || d.webkitFullscreenElement;
+  try {
+    if (on && !fe) { var r = d.documentElement, q = r.requestFullscreen || r.webkitRequestFullscreen; if (q) { var pr = q.call(r); if (pr && pr.catch) pr.catch(function () { }); } }
+    if (!on && fe) { var x = d.exitFullscreen || d.webkitExitFullscreen; if (x) { var pr2 = x.call(d); if (pr2 && pr2.catch) pr2.catch(function () { }); } }
+  } catch (e) { }
+  dkFsBtn(); dkFit();
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+  document.addEventListener(ev, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement) && dkFsOn()) dkFsSet(false); else dkFit(); });
+});
 
 function dkEl(i) { return document.querySelector('.dk-f[data-dk="' + i + '"]'); }
 function dkOpen(i, instant) {
@@ -127,8 +151,10 @@ function dkClose() {
   var sec0 = P.suspects.sections;
   Object.defineProperty(P.suspects, 'sections', { configurable: true, get: function () { return deskMode() === '3d' ? [['dkw', 'Ish stoli (3D)']] : sec0; } });
   var r0 = P.suspects.render, a0 = P.suspects.act, c0 = P.suspects.click;
-  P.suspects.render = function () { return deskMode() === '3d' ? deskRender(this) : r0.call(this); };
+  P.suspects.render = function () { if (deskMode() === '3d') return deskRender(this); S.dkFsAuto = 0; dkFsSet(false); return r0.call(this); };
+  window.addEventListener('hashchange', function () { if (!/^#\/suspects($|[/?])/.test(location.hash)) { S.dkFsAuto = 0; dkFsSet(false); } });
   P.suspects.act = function (a, el, e) {
+    if (a === 'dkFs') { dkFsSet(!dkFsOn()); return true; }
     if (a === 'dkMode') { deskSetMode(el.dataset.v); S.dkOpen = null; S.dkSp = null; rerender(); return true; }
     if (a === 'dkWatch') { dkWatchOpen(el.dataset.id); return true; }
     if (a === 'dkWClose') { dkWatchClose(); return true; }
@@ -165,9 +191,10 @@ function dkClose() {
 document.addEventListener('keydown', function (e) {
   if (S.page !== 'suspects' || deskMode() !== '3d' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if (dkIntroEnd()) return;
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('#overlay.on')) { dkFsSet(!dkFsOn()); e.preventDefault(); return; }
   if (S.dkCall) { if (e.key === 'Escape') dkCallEnd(); return; }
   if (S.dkW) { if (e.key === 'Escape') dkWatchClose(); else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var b = document.querySelector('[data-act="dkWStep"][data-d="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]'); if (b) b.click(); e.preventDefault(); } return; }
-  if (S.dkOpen == null) { if (e.key === 'Enter' && document.activeElement.classList.contains('dk-f')) dkOpen(+document.activeElement.dataset.dk); return; }
+  if (S.dkOpen == null) { if (e.key === 'Escape' && dkFsOn()) { dkFsSet(false); return; } if (e.key === 'Enter' && document.activeElement.classList.contains('dk-f')) dkOpen(+document.activeElement.dataset.dk); return; }
   if (e.key === 'ArrowRight') { dkSpread(S.dkSp + 1); e.preventDefault(); }
   else if (e.key === 'ArrowLeft') { dkSpread(S.dkSp - 1); e.preventDefault(); }
   else if (e.key === 'Escape') dkClose();

@@ -194,6 +194,8 @@ function dkSettingsBody() {
   return '<div class="dkset">' +
     '<div class="dkset-h">' + icon('folder', 15) + ' Ish stoliga kirganda ochiladigan ko\'rinish</div>' +
     '<div class="dkset-g2">' + opt('deskStart', '3d', 'folder', 'Stol (3D)', 'Papkalar stol ustida, noir sahna') + opt('deskStart', 'list', 'list', 'Jadval', "Chapda ishlar ro'yxati, markazda ish tafsiloti") + '</div>' +
+    '<div class="dkset-h">' + icon('layers', 15) + ' 3D stol qanday ochilsin</div>' +
+    '<div class="dkset-g2">' + opt('dkFs', 'normal', 'panel', 'Oddiy', 'Menyu va yuqori panel bilan, sahifa ichida') + opt('dkFs', 'full', 'layers', "To'liq ekran", "Faqat 3D stol butun ekranda · Esc yoki F — chiqish") + '</div>' +
     '<div class="dkset-h">' + icon('volcano', 15) + ' Atmosfera' + (rm ? ' <span class="muted small">· tizimda "kamroq harakat" yoqilgan — yengil rejim avtomatik</span>' : '') + '</div>' +
     '<div class="dkset-g3">' + opt('atm', 'full', 'sparkles', "To'liq", 'Barcha animatsiyalar') + opt('atm', 'lite', 'gauge', 'Yengil', 'Harakatsiz, kuchsiz kompyuterlar uchun') + opt('atm', 'off', 'x', "O'chiq", "Yomg'ir, chaqmoq va qo'ng'iroqlarsiz") + '</div>' +
     '<div class="dkset-h">' + icon('grid', 15) + ' Stoldagi elementlar <span class="muted small">· ' + (DK_PARTS.length - off.length) + ' / ' + DK_PARTS.length + ' yoqilgan</span><span class="sp"></span><button class="btn btn-sm" data-act="dkSet" data-k="partsAll">Hammasini yoqish</button></div>' +
