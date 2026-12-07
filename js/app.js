@@ -177,6 +177,24 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && document.getElementById('palQ') === document.activeElement) { var first = document.querySelector('#palR .pal-item'); if (first) first.click(); return; }
   if (e.key === '/' && S.authed && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); GA.palette(); }
 });
+/* Hukumat iyerarxiyasi — katta modal ichida ierarxiya.html (iframe, ?embed=1). */
+GA.hierarchy = function () {
+  openModal(modalHead('Hukumat iyerarxiyasi', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1" title="Vazirlar Mahkamasidan vazirliklargacha: hukumat iyerarxiyasi"></iframe>', {});
+  var m = document.querySelector('#overlay .modal'); if (m) m.classList.add('xl');
+};
+/* Yashirin tugma: Ctrl ni bosib turib O ni 3 marta bosish → hukumat iyerarxiyasi modalda.
+   e.code — klaviatura tili (lotin/kirill) farq qilmaydi; brauzerning "Fayl ochish" oynasi bloklanadi. */
+(function () {
+  var n = 0, last = 0;
+  document.addEventListener('keydown', function (e) {
+    if (e.code !== 'KeyO' || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    e.preventDefault();
+    if (e.repeat) return;
+    var now = Date.now();
+    n = (now - last < 1500) ? n + 1 : 1; last = now;
+    if (n >= 3) { n = 0; GA.hierarchy(); }
+  }, true);
+})();
 
 /* ---------------- Router ---------------- */
 function route() {

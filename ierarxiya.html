@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hukumat iyerarxiyasi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
+<style>
+/* VOICE formal reference, calm
+   IDEA an official organisation chart of the Cabinet, people on a pale board joined by lines
+   PICTURE the chart itself, full width; a right-hand drawer opens on click, like Vulqon's side panels
+   COLOUR pale azure board, flag azure lines, sector colours as thin accents, flag-red for selection
+   TYPE Onest 800 titles, Onest text
+   LAYOUT title strip, chart fills the screen (scrolls sideways when narrow), drawer 520px from the right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b161b);--ink:light-dark(#0f1c22,#e4eff2);--mut:light-dark(#4d5f66,#9db2b9);--az:light-dark(#0090ad,#3cc3df);--azt:light-dark(#e6f5f8,#10303a);--gr:light-dark(#178f30,#4cd56a);--rd:light-dark(#ce1126,#ff5a6a);--ln:light-dark(#d5e1e5,#2a4048);--card:light-dark(#ffffff,#10212a);--lc:light-dark(#5fb8c9,#2f7f90)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+.flag{height:10px;background:linear-gradient(var(--az) 0 38%,var(--rd) 38% 44%,var(--bg) 44% 56%,var(--rd) 56% 62%,var(--gr) 62% 100%)}
+header{padding:22px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+h1{font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
+.lead{color:var(--mut);margin:6px 0 0;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);align-items:center}
+.st{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap}
+.st.h{color:var(--rd)}.st.m{color:var(--az)}.st.f{color:var(--gr)}.st.d{color:var(--mut)}
+main{padding:12px max(3vw,16px) 24px}
+.ocw{overflow-x:auto;background:var(--azt);border-radius:16px}
+.oc{min-width:1040px;padding:26px 22px 32px;display:grid;justify-items:center}
+.vl{width:2px;height:22px;background:var(--lc)}
+.pn{position:relative;z-index:1;display:grid;justify-items:center;width:116px;font:inherit;background:none;border:0;padding:4px 0 0;cursor:pointer;color:var(--ink);text-align:center}
+.pn .av{width:58px;height:58px;border-radius:50%;background:var(--card);transition:transform .15s}
+.pn:hover .av{transform:translateY(-2px)}
+.pn.lg{width:240px}
+.pn.lg .av{width:92px;height:92px}
+.pn b{font-size:14px;font-weight:600;margin-top:5px;line-height:1.2}
+.pn.lg b{font-size:19px;font-weight:800}
+.pn small{font-size:12px;color:var(--mut);line-height:1.3}
+.pn.sel .av{outline:3px solid var(--rd);outline-offset:2px}
+.pn.sel b{color:var(--rd)}
+button:focus-visible{outline:2px solid var(--rd);outline-offset:3px}
+.dep{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);width:100%}
+.tk{background:var(--lc)}
+.dh{display:flex;gap:14px;position:relative;padding-bottom:12px}
+.dh.l{justify-content:flex-end;padding-right:22px}
+.dh.r{padding-left:22px}
+.dh::before{content:"";position:absolute;top:33px;height:2px;width:340px;background:var(--lc)}
+.dh.l::before{right:0}
+.dh.r::before{left:0}
+.sr{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-top:24px;width:100%}
+.sr::before{content:"";position:absolute;top:0;left:calc((100% - 56px)/10);right:calc((100% - 56px)/10);height:2px;background:var(--lc)}
+.sc{position:relative;display:grid;gap:10px;align-content:start}
+.sc::before{content:"";position:absolute;top:-24px;left:50%;width:2px;height:24px;background:var(--lc)}
+.sh{font:inherit;font-weight:700;font-size:15px;line-height:1.25;background:var(--card);color:var(--ink);border:2px solid var(--gc);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:center}
+.sh small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.sh.sel{outline:3px solid var(--rd);outline-offset:2px}
+.ml{display:grid;gap:7px;margin-left:16px;padding-left:16px;border-left:2px solid var(--lc)}
+.mi{position:relative;display:flex;align-items:center;gap:8px;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:30px 10px 10px 30px;padding:3px 10px 3px 3px;cursor:pointer}
+.mi::before{content:"";position:absolute;left:-17px;top:50%;width:16px;height:2px;background:var(--lc)}
+.mi .av{width:42px;height:42px;flex:none;border-radius:50%;background:var(--azt)}
+.mi b{display:block;font-size:13px;font-weight:600;line-height:1.25}
+.mi small{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+.mi.me{border-color:var(--az);box-shadow:0 0 0 1px var(--az)}
+.mi.sel{outline:3px solid var(--rd);outline-offset:1px}
+.mi:hover,.sh:hover{border-color:var(--az)}
+.src{font-size:13px;color:var(--mut);margin:12px 0 0}
+#ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);display:none;justify-content:flex-end;z-index:60}
+#ov.on{display:flex}
+.dr{background:var(--card);width:min(520px,100vw);height:100%;overflow-y:auto;box-shadow:-20px 0 50px -20px rgba(0,0,0,.3);animation:slide .22s ease-out;display:flex;flex-direction:column}
+@keyframes slide{from{transform:translateX(40px)}}
+.dr-h{position:relative;padding:22px 22px 18px;background:var(--azt);border-bottom:3px solid var(--gc,var(--az));display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.dr-h .av{width:84px;height:84px;border-radius:50%;background:var(--card)}
+.dr-h .kind{font-size:13px;color:var(--mut)}
+.dr-h h2{font-size:22px;font-weight:800;line-height:1.15;margin:2px 0 4px;letter-spacing:-.01em;padding-right:36px}
+.dr-h p{margin:0;font-size:15px}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.dr-b{padding:18px 22px 26px;display:grid;gap:20px}
+.dr-b h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:8px 14px;margin:0}
+.kv dt{color:var(--mut);font-size:14px}
+.kv dd{margin:0;font-size:15px}
+.steps{list-style:none;margin:0;padding:0;display:grid}
+.steps li{position:relative;padding:0 0 14px 30px}
+.steps li::before{content:attr(data-n);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--gc,var(--az));color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.steps li::after{content:"";position:absolute;left:10px;top:24px;bottom:2px;width:2px;background:var(--ln)}
+.steps li:last-child::after{display:none}
+.steps b{display:block;font-weight:600;line-height:1.3}
+.steps span{font-size:14px;color:var(--mut)}
+.lst{display:grid;gap:8px}
+.lk{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:30px 10px 10px 30px;padding:3px 12px 3px 3px;cursor:pointer}
+.lk:hover{border-color:var(--az)}
+.lk .av{width:40px;height:40px;border-radius:50%;background:var(--azt);flex:none}
+.lk b{display:block;font-size:14px;font-weight:600}
+.lk small{display:block;font-size:13px;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);background:var(--azt);border-radius:10px;padding:10px 12px;margin:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gc);vertical-align:-1px;margin-right:6px}
+img.av{display:block;object-fit:cover;object-position:center top}
+.embed .flag,.embed h1{display:none}
+.embed header{padding-top:12px}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}.dr-h{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.dr{animation:none}.pn .av{transition:none}}
+</style>
+</head>
+<body>
+<div class="flag" aria-hidden="true"></div>
+<header>
+  <div>
+    <h1>Vazirlar Mahkamasidan vazirliklargacha: hukumat iyerarxiyasi</h1>
+    <p class="lead">Istalgan shaxs, yo‘nalish yoki vazirlikni bosing — ma’lumot yon oynada ochiladi.</p>
+  </div>
+  <div class="legend"><span class="st h">harbiy unvon</span><span class="st m">maxsus unvon</span><span class="st d">diplomatik daraja</span><span class="st f">fuqarolik xizmati</span></div>
+</header>
+<main>
+  <div class="ocw"><div class="oc" id="oc"></div></div>
+  <p class="src">Vazirlar va o‘rinbosarlar: gov.uz, «Vazirlar Mahkamasining tarkibi», 07.12.2026 holatiga. Hududiy bo‘g‘in nomlari umumlashtirilgan; aniq nomlar har bir vazirlik nizomida. Rasmlar: gov.uz rasmiy portretlari.</p>
+</main>
+<div id="ov" aria-hidden="true"></div>
+
+<script>
+{
+const EMB=new URLSearchParams(location.search).has('embed');
+if(EMB){document.documentElement.classList.add('embed');try{document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'light'}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dpm=[
+ ["Erkinjon Turdimov","Birinchi o‘rinbosar · Ta’lim va ilm-fan vaziri","Ta’lim va ilm-fan"],
+ ["Achilbay Ramatov","Bosh vazir o‘rinbosari","Atrof-muhit, hududiy rivojlanish"],
+ ["Djamshid Kuchkarov","Bosh vazir o‘rinbosari · Iqtisodiyot va moliya vaziri","Iqtisodiyot va moliya"],
+ ["Jamshid Xodjayev","Bosh vazir o‘rinbosari","Investitsiyalar, sanoat va savdo"],
+ ["G‘ofurjon Mirzayev","Bosh vazir o‘rinbosari · Mahallalar uyushmasi raisi","Mahalla tizimi"],
+ ["Dilnozaxon Kattaxanova","Bosh vazir o‘rinbosari · Oila va xotin-qizlar qo‘mitasi raisi","Ijtimoiy himoya va bandlik"]
+];
+const GEN="Hududiy boshqarmalar|Tuman (shahar) bo‘limlari";
+// [vazirlik, vazir, "hududiy|quyi", xizmat, izoh, Vulqon egasi, umumiy sxema, markaziy apparat]
+const grp=[
+ ["Xavfsizlik va huquq-tartibot","var(--rd)",[
+  ["Ichki ishlar vazirligi","Aziz Tashpulatov","Qoraqalpog‘iston IIV, viloyat IIB, Toshkent sh. IIBB|Tuman (shahar) IIO","m","Vulqon tizimining egasi",1,0,"masalan: Tezkor-qidiruv, Jamoat xavfsizligi, Tergov departamentlari"],
+  ["Mudofaa vazirligi","Botir Kudratxodjayev","Harbiy okruglar|Qo‘shilma va harbiy qismlar","h","Hududlarda: tuman (shahar) mudofaa ishlari bo‘limlari"],
+  ["Favqulodda vaziyatlar vazirligi","Azizbek Ikromov","Viloyat FV boshqarmalari|Tuman (shahar) FV bo‘limlari","m",""],
+  ["Adliya vazirligi","Akbar Tashkulov","Qoraqalpog‘iston Adliya vazirligi, viloyat adliya boshqarmalari|Tuman (shahar) adliya bo‘limlari","f",""]]],
+ ["Tashqi siyosat","var(--az)",[
+  ["Tashqi ishlar vazirligi","Baxtiyor Saidov","Xorijdagi muassasalar|Elchixonalar, bosh konsulliklar, doimiy vakolatxonalar","d",""]]],
+ ["Iqtisodiyot, sanoat va raqamlashtirish","var(--gr)",[
+  ["Iqtisodiyot va moliya vazirligi","Djamshid Kuchkarov","Viloyat iqtisodiyot va moliya boshqarmalari|Tuman (shahar) bo‘limlari","f","Huzurida: Soliq qo‘mitasi, Bojxona qo‘mitasi"],
+  ["Investitsiyalar, sanoat va savdo vazirligi","Laziz Qudratov",GEN,"f","",0,1],
+  ["Tog‘-kon sanoati va geologiya vazirligi","Bobir Islomov",GEN,"f","",0,1],
+  ["Energetika vazirligi","Sherzod Xodjayev",GEN,"f","",0,1],
+  ["Raqamli texnologiyalar vazirligi","Sherzod Shermatov",GEN,"f","Vulqon integratsiyasi uchun muhim: idoralararo ma’lumot almashuvi",0,1]]],
+ ["Infratuzilma, qishloq va suv xo‘jaligi","light-dark(#8a6d1f,#d9b85a)",[
+  ["Qurilish va uy-joy kommunal xo‘jaligi vazirligi","Sherzod Xidoyatov",GEN,"f","",0,1],
+  ["Transport vazirligi","Ilhom Mahkamov",GEN,"f","",0,1],
+  ["Qishloq xo‘jaligi vazirligi","Ibroxim Abdurahmonov",GEN,"f","",0,1],
+  ["Suv xo‘jaligi vazirligi","Shavkat Xamrayev","Havza irrigatsiya tizimlari boshqarmalari|Tuman irrigatsiya bo‘limlari","f",""]]],
+ ["Ijtimoiy soha","var(--az)",[
+  ["Ta’lim va ilm-fan vazirligi","Erkinjon Turdimov",GEN,"f","",0,1],
+  ["Sog‘liqni saqlash vazirligi","Eldor Adilov","Viloyat sog‘liqni saqlash boshqarmalari|Tuman (shahar) tibbiyot birlashmalari","f",""],
+  ["Kambag‘allikni qisqartirish va bandlik vazirligi","Botir Zohidov",GEN,"f","",0,1],
+  ["Madaniyat vazirligi","Ozodbek Nazarbekov",GEN,"f","",0,1],
+  ["Sport vazirligi","Adham Ikromov",GEN,"f","",0,1]]]
+];
+const ST={h:"harbiy unvon",m:"maxsus unvon",d:"diplomatik daraja",f:"fuqarolik xizmati"};
+const MIN=grp.flatMap((g,gi)=>g[2].map(m=>({m,gi})));
+const short=t=>t.replace(/ vazirligi$/,'');
+
+const AVC={j:['#0090ad','#1eb53a','#f08a24','#2f6f8f','#e05a47','#5f8f3a','#c2457a'],s:['#f2c7a5','#e8b48f','#d9a07a','#c98d66'],h:['#2b2118','#4a3424','#6b4a2f','#1c1c1c','#8a5a3b','#9a9a9a']};
+const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const fem=n=>/(ova|eva)$/.test(n.trim());
+const PH={"Abdulla Aripov":"aripov","Erkinjon Turdimov":"turdimov","Achilbay Ramatov":"ramatov","Djamshid Kuchkarov":"kuchkarov","Jamshid Xodjayev":"xodjayevj","G‘ofurjon Mirzayev":"mirzayev","Dilnozaxon Kattaxanova":"kattaxanova","Aziz Tashpulatov":"tashpulatov","Botir Kudratxodjayev":"kudratxodjayev","Azizbek Ikromov":"ikromovaz","Akbar Tashkulov":"tashkulov","Baxtiyor Saidov":"saidov","Laziz Qudratov":"kudratov","Bobir Islomov":"islomov","Sherzod Xodjayev":"xodjayevs","Sherzod Shermatov":"shermatov","Sherzod Xidoyatov":"xidoyatov","Ilhom Mahkamov":"mahkamov","Ibroxim Abdurahmonov":"abdurahmonov","Shavkat Xamrayev":"xamrayev","Eldor Adilov":"adilov","Botir Zohidov":"zohidov","Ozodbek Nazarbekov":"nazarbekov","Adham Ikromov":"ikramova"};
+const av=(seed,jk)=>{if(PH[seed])return `<img class="av" src="assets/gov/${PH[seed]}.jpg" alt="" loading="lazy">`;const f=fem(seed),h=hsh(seed),j=jk||AVC.j[h%7],s=AVC.s[(h>>>3)%4],hr=AVC.h[(h>>>6)%6],tie=AVC.j[((h>>>9)+3)%7];
+ return `<svg class="av" viewBox="0 0 64 64" aria-hidden="true">${f?`<path d="M18 28C17 12 25 7 32 7S47 12 46 28L47 45C40 45 38 39 38 31H26C26 39 24 45 17 45Z" fill="${hr}"/>`:''}<path d="M9 64C9 48 19 41 32 41S55 48 55 64Z" fill="${j}"/><path d="M26 41L32 53L38 41Z" fill="#fff"/>${f?`<circle cx="32" cy="47" r="1.6" fill="${tie}"/>`:`<path d="M30.5 43H33.5L34.5 53L32 57L29.5 53Z" fill="${tie}"/>`}<rect x="28" y="32" width="8" height="10" rx="3" fill="${s}"/><circle cx="32" cy="24" r="11" fill="${s}"/>${f?`<path d="M21 25C21 14 26 11 32 11S43 14 43 25C40 19 36 16 30 17C26 18 23 21 21 25Z" fill="${hr}"/>`:`<path d="M21 23C20 13 26 10 32 10C39 10 44 13 43 23C41 18 37 16 32 16C27 16 23 18 21 23Z" fill="${hr}"/>`}<circle cx="28" cy="25" r="1.3" fill="#2b2b2b"/><circle cx="36" cy="25" r="1.3" fill="#2b2b2b"/><path d="M29 29.5Q32 32 35 29.5" stroke="#8a4b3a" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`};
+const PMJ="#245a73";
+
+const oc=document.getElementById('oc'),ov=document.getElementById('ov');
+let selId='',lastFocus=null;
+
+const draw=()=>{
+ const P=(id,t,s,sz,jk,seed)=>`<button type="button" class="pn ${sz||''}${id===selId?' sel':''}" data-id="${id}">${av(seed||t,jk)}<b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</button>`;
+ const D=(d,i)=>P('d'+i,d[0],"Bosh vazir o‘rinbosari","","",d[0]);
+ oc.innerHTML=`${P('pm',"Bosh vazir","Abdulla Aripov · Vazirlar Mahkamasi","lg",PMJ,"Abdulla Aripov")}
+ <div class="vl"></div>
+ <div class="dep"><div class="dh l">${dpm.slice(0,3).map((d,i)=>D(d,i)).join('')}</div><div class="tk"></div><div class="dh r">${dpm.slice(3).map((d,i)=>D(d,i+3)).join('')}</div></div>
+ <div class="vl"></div>
+ <div class="sr">${grp.map((g,gi)=>`<div class="sc" style="--gc:${g[1]}"><button type="button" class="sh${'s'+gi===selId?' sel':''}" data-id="s${gi}">${esc(g[0])}<small>${g[2].length} ta vazirlik</small></button><div class="ml">${g[2].map(m=>{const id='m'+MIN.findIndex(x=>x.m===m);return `<button type="button" class="mi${id===selId?' sel':''}${m[5]?' me':''}" data-id="${id}">${av(m[1])}<span><b>${esc(short(m[0]))}</b><small>${esc(m[1])}</small></span></button>`}).join('')}</div></div>`).join('')}</div>`;
+};
+
+const lk=(id,seed,t,s)=>`<button type="button" class="lk" data-id="${id}">${av(seed)}<span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`;
+const minLk=x=>lk('m'+MIN.indexOf(x),x.m[1],x.m[0],"Vazir: "+x.m[1]);
+const head=(o)=>`<div class="dr-h" style="--gc:${o.col||'var(--az)'}">${o.av||''}<div><div class="kind">${esc(o.kind)}</div><h2 id="drT">${esc(o.t)}</h2>${o.s?`<p>${o.s}</p>`:''}</div><button type="button" class="x" data-x aria-label="Yopish">×</button></div>`;
+
+const body=id=>{const k=id[0],i=+id.slice(1);
+ if(id==='pm')return head({kind:"Vazirlar Mahkamasi",t:"Bosh vazir",s:"Abdulla Aripov",av:av("Abdulla Aripov",PMJ)})+`<div class="dr-b">
+  <section><h3>Hukumat tarkibi</h3><dl class="kv"><dt>Bosh vazir</dt><dd>Abdulla Aripov</dd><dt>O‘rinbosarlar</dt><dd>6 nafar</dd><dt>Vazirlar</dt><dd>19 nafar, 5 yo‘nalishda</dd><dt>O‘z lavozimi bo‘yicha a’zo</dt><dd>Qoraqalpog‘iston Vazirlar Kengashi Raisi — Farxod Ermanov</dd><dt>Hisobdorlik</dt><dd>Prezident va Oliy Majlis oldida</dd></dl></section>
+  <section><h3>Bosh vazir o‘rinbosarlari</h3><div class="lst">${dpm.map((d,j)=>lk('d'+j,d[0],d[0],d[2])).join('')}</div></section>
+  <section><h3>Yo‘nalishlar</h3><div class="lst">${grp.map((g,j)=>`<button type="button" class="lk" data-id="s${j}" style="--gc:${g[1]}"><span><b><i class="sw"></i>${esc(g[0])}</b><small>${g[2].length} ta vazirlik</small></span></button>`).join('')}</div></section></div>`;
+ if(k==='d'){const d=dpm[i],own=MIN.filter(x=>x.m[1]===d[0]);return head({kind:"Bosh vazir o‘rinbosari",t:d[0],s:esc(d[1]),av:av(d[0]),col:'var(--gr)'})+`<div class="dr-b">
+  <section><h3>Ma’lumot</h3><dl class="kv"><dt>Lavozim</dt><dd>${esc(d[1])}</dd><dt>Yo‘nalish</dt><dd>${esc(d[2])}</dd><dt>Bo‘ysunadi</dt><dd>Bosh vazirga</dd></dl></section>
+  ${own.length?`<section><h3>Rahbarlik qiladigan vazirlik</h3><div class="lst">${own.map(minLk).join('')}</div></section>`:''}
+  <section><h3>Yuqori bo‘g‘in</h3><div class="lst">${lk('pm',"Abdulla Aripov","Bosh vazir","Abdulla Aripov")}</div></section></div>`}
+ if(k==='s'){const g=grp[i];return head({kind:"Yo‘nalish",t:g[0],s:g[2].length+" ta vazirlik",col:g[1]})+`<div class="dr-b"><section><h3>Vazirliklar</h3><div class="lst">${MIN.filter(x=>x.gi===i).map(minLk).join('')}</div></section></div>`}
+ if(k==='m'){const x=MIN[i],m=x.m,g=grp[x.gi],p=m[2].split('|');return head({kind:"Vazirlik · "+g[0],t:m[0],s:`Vazir: ${esc(m[1])} &nbsp;<span class="st ${m[3]}">${ST[m[3]]}</span>`,av:av(m[1]),col:g[1]})+`<div class="dr-b" style="--gc:${g[1]}">
+  <section><h3>Vazirlik ichidagi zinapoya</h3><ol class="steps">
+   <li data-n="1"><b>Vazir</b><span>${esc(m[1])}</span></li>
+   <li data-n="2"><b>Birinchi o‘rinbosar va o‘rinbosarlar</b><span>yo‘nalishlar bo‘yicha mas’ul</span></li>
+   <li data-n="3"><b>Markaziy apparat</b><span>${esc(m[7]||"departamentlar, boshqarmalar, bo‘limlar")}</span></li>
+   <li data-n="4"><b>${esc(p[0])}</b><span>hududiy bo‘g‘in</span></li>
+   <li data-n="5"><b>${esc(p[1])}</b><span>quyi bo‘g‘in</span></li></ol></section>
+  <section><h3>Ma’lumot</h3><dl class="kv"><dt>Yo‘nalish</dt><dd>${esc(g[0])}</dd><dt>Xizmat turi</dt><dd>${ST[m[3]]}</dd><dt>Bo‘ysunadi</dt><dd>Vazirlar Mahkamasiga</dd>${m[4]?`<dt>Izoh</dt><dd>${esc(m[4])}</dd>`:''}</dl></section>
+  ${m[6]?`<p class="note">Hududiy bo‘g‘inlar umumiy sxema bo‘yicha ko‘rsatilgan; aniq nomlari vazirlik nizomida.</p>`:''}
+  <section><h3>Shu yo‘nalishdagi boshqa vazirliklar</h3><div class="lst">${MIN.filter(y=>y.gi===x.gi&&y!==x).map(minLk).join('')||'<p class="note">Bu yo‘nalishda boshqa vazirlik yo‘q.</p>'}</div></section></div>`}
+ return '';
+};
+
+const open=id=>{if(!ov.classList.contains('on'))lastFocus=document.activeElement;selId=id;draw();ov.innerHTML=`<div class="dr" role="dialog" aria-modal="true" aria-labelledby="drT">${body(id)}</div>`;ov.classList.add('on');ov.setAttribute('aria-hidden','false');ov.querySelector('.x').focus()};
+const close=()=>{ov.classList.remove('on');ov.setAttribute('aria-hidden','true');ov.innerHTML='';const id=selId;selId='';draw();(oc.querySelector(`[data-id="${id}"]`)||lastFocus)?.focus?.()};
+
+oc.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)open(b.dataset.id)});
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]')){close();return}const b=e.target.closest('button[data-id]');if(b)open(b.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ov.classList.contains('on'))close();else if(EMB)try{parent.closeOverlay()}catch(x){}});
+draw();
+}
+</script>
+</body>
+</html>
