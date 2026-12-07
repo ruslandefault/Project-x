@@ -22,3 +22,24 @@ Ish stolidagi monitor fotosi (fonsiz PNG, 960 px nusxasi). Ekranidagi IIV qatlam
 | Fayl | Asl nomi | Muallif | Litsenziya |
 |---|---|---|---|
 | monitor.png | [File:Average Computer Monitor.png](https://commons.wikimedia.org/wiki/File:Average_Computer_Monitor.png) | IT Photography | CC BY-SA 4.0 |
+
+## Aktyorlar — `cast/`
+Yashirin «Korleone oilasi» sxemasida (`ierarxiya.html`) personajni o'ynagan aktyorning fotosi. Faqat Wikimedia Commons'dagi erkin (Public domain / CC) fotolar; kvadrat kesilib, 300×300 ga kichraytirilgan. Film kadrlari ishlatilmagan. Erkin fotosi topilmagan personajlar (Rokko, Pauli, Fredo, Neri, Tattalya, Sollotstso) shartli SVG chizma bilan.
+
+| Fayl | Aktyor | Asl nomi | Muallif | Litsenziya |
+|---|---|---|---|---|
+| vito.jpg | Marlon Brando | [File:Marlon Brando publicity for One-Eyed Jacks.png](https://commons.wikimedia.org/wiki/File:Marlon_Brando_publicity_for_One-Eyed_Jacks.png) | Paramount Pictures (reklama fotosi) | Public domain |
+| tom.jpg | Robert Duvall | [File:Robert Duvall (actor, at home, New York City apartment, 1984) (cropped).jpg](https://commons.wikimedia.org/wiki/File:Robert_Duvall_(actor,_at_home,_New_York_City_apartment,_1984)_(cropped).jpg) | Bernard Gotfryd | Public domain |
+| sonny.jpg | James Caan | [File:James Caan - 1972.jpg](https://commons.wikimedia.org/wiki/File:James_Caan_-_1972.jpg) | noma'lum | Public domain (PD-US) |
+| clem.jpg | Richard Castellano | [File:The Super cast 1972 (cropped).JPG](https://commons.wikimedia.org/wiki/File:The_Super_cast_1972_(cropped).JPG) | ABC Television | Public domain |
+| tessio.jpg | Abe Vigoda | [File:Abe Vigoda 1975.jpg](https://commons.wikimedia.org/wiki/File:Abe_Vigoda_1975.jpg) | ABC Television | Public domain |
+| michael.jpg | Al Pacino | [File:Al Pacino - Killing Castro - Q&A - Tribeca 2026 - by @JJxFile-23 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Al_Pacino_-_Killing_Castro_-_Q%26A_-_Tribeca_2026_-_by_@JJxFile-23_(cropped).jpg) | Jorge Jaramillo | CC BY-SA 4.0 |
+| connie.jpg | Talia Shire | [File:Talia Shire 1977.jpg](https://commons.wikimedia.org/wiki/File:Talia_Shire_1977.jpg) | American Broadcasting Company | Public domain |
+| carlo.jpg | Gianni Russo | [File:Gianni Russo.jpg](https://commons.wikimedia.org/wiki/File:Gianni_Russo.jpg) | Mad Prodigy Productions | CC BY-SA 2.0 |
+| carmela.jpg | Morgana King | [File:Morgana King 1968.JPG](https://commons.wikimedia.org/wiki/File:Morgana_King_1968.JPG) | NBC Television | Public domain |
+| luca.jpg | Lenny Montana | [File:Lenny Montana, 1955 (crop).jpg](https://commons.wikimedia.org/wiki/File:Lenny_Montana,_1955_(crop).jpg) | noma'lum | Public domain |
+| johnny.jpg | Al Martino | [File:Al Martino.jpg](https://commons.wikimedia.org/wiki/File:Al_Martino.jpg) | Jdtv5 | Public domain |
+| barzini.jpg | Richard Conte | [File:RICHARDConte.jpg](https://commons.wikimedia.org/wiki/File:RICHARDConte.jpg) | Studio Publicity | Public domain |
+| mccluskey.jpg | Sterling Hayden | [File:Sterling Hayden 1953 Alt Edit.jpg](https://commons.wikimedia.org/wiki/File:Sterling_Hayden_1953_Alt_Edit.jpg) | Affiliated Magazines | Public domain |
+
+CC BY-SA fotolar (michael, carlo) kesilgan — o'zgartirilgan nusxa ham shu litsenziya ostida.

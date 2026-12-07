@@ -28,6 +28,7 @@ main{padding:12px max(3vw,16px) 24px}
 .oc{min-width:1040px;padding:26px 22px 32px;display:grid;justify-items:center}
 .vl{width:2px;height:22px;background:var(--lc)}
 .pn{position:relative;z-index:1;display:grid;justify-items:center;width:150px;font:inherit;background:none;border:0;padding:4px 0 0;cursor:pointer;color:var(--ink);text-align:center}
+img.av{display:block;object-fit:cover;object-position:center 20%;filter:grayscale(.15)}
 .pn .av{width:62px;height:62px;border-radius:50%;background:var(--card);transition:transform .15s}
 .pn:hover .av{transform:translateY(-2px)}
 .pn.lg{width:240px}
@@ -101,7 +102,7 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 </header>
 <main>
   <div class="ocw"><div class="oc" id="oc"></div></div>
-  <p class="src">«Cho‘qintirgan ota» (The Godfather, 1972) filmi personajlari asosida. Odamchalar shartli chizma, aktyorlarga o‘xshatilmagan.</p>
+  <p class="src">«Cho‘qintirgan ota» (The Godfather, 1972) filmi personajlari asosida. Aktyorlar fotosuratlari — Wikimedia Commons (erkin litsenziyalar, mualliflar: assets/CREDITS.md); erkin fotosi topilmaganlar shartli chizma bilan.</p>
 </main>
 <div id="ov" aria-hidden="true"></div>
 
@@ -145,9 +146,12 @@ const GR=[
 ];
 const groupOf=k=>GR.findIndex(g=>g[2].includes(k));
 
+const ACT={vito:"Marlon Brando",tom:"Robert Duvall",sonny:"James Caan",clem:"Richard Castellano",rocco:"Tom Rosqui",paulie:"John Martino",tessio:"Abe Vigoda",michael:"Al Pacino",fredo:"John Cazale",connie:"Talia Shire",carlo:"Gianni Russo",carmela:"Morgana King",luca:"Lenny Montana",neri:"Richard Bright",johnny:"Al Martino",barzini:"Richard Conte",tattaglia:"Victor Rendina",sollozzo:"Al Lettieri",mccluskey:"Sterling Hayden"};
+const PH=new Set(["vito","tom","sonny","clem","tessio","michael","connie","carlo","carmela","luca","johnny","barzini","mccluskey"]);
 const AV={j:['#2b2b2e','#3b3f4a','#4a3b2f','#2f3b4a','#5a4a3a','#1f2a33'],s:['#f0c9a8','#e3b08b','#d39c78','#c48a63'],h:['#1c1612','#2b2118','#3d2b1f','#151515'],t:['#7a1f1f','#2f4a6a','#5a5a2f','#3d3d3d','#6a3d1f']};
 const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
-const av=k=>{const p=BY[k],h=hsh(k),j=k==='vito'?'#141414':AV.j[h%6],s=AV.s[(h>>>3)%4],hr=p.grey?'#9b9690':AV.h[(h>>>6)%4],tie=k==='vito'?'#141414':AV.t[(h>>>9)%5],f=p.f;
+const av=k=>PH.has(k)?`<img class="av" src="assets/cast/${k}.jpg" alt="" loading="lazy" decoding="async">`:sv(k);
+const sv=k=>{const p=BY[k],h=hsh(k),j=k==='vito'?'#141414':AV.j[h%6],s=AV.s[(h>>>3)%4],hr=p.grey?'#9b9690':AV.h[(h>>>6)%4],tie=k==='vito'?'#141414':AV.t[(h>>>9)%5],f=p.f;
  const hat=p.hat?`<path d="M14 21C14 18 19 17 21 17L22 9C24 6 40 6 42 9L43 17C45 17 50 18 50 21C50 23 14 23 14 21Z" fill="#26211c"/><path d="M22 14H42L43 17H21Z" fill="#6b1d1d"/>`:'';
  const hair=f?`<path d="M21 25C21 14 26 11 32 11S43 14 43 25C40 19 36 16 30 17C26 18 23 21 21 25Z" fill="${hr}"/>`:(p.hat?'':`<path d="M21 23C20 13 26 10 32 10C39 10 44 13 43 23C41 18 37 16 32 16C27 16 23 18 21 23Z" fill="${hr}"/>`);
  const back=f?`<path d="M18 28C17 12 25 7 32 7S47 12 46 28L47 45C40 45 38 39 38 31H26C26 39 24 45 17 45Z" fill="${hr}"/>`:'';
@@ -175,7 +179,7 @@ const body=id=>{const [t,v]=id.split(':');
  const p=BY[v],rl=RL[p.role],gi=groupOf(v),subs=PP.filter(x=>x.boss===v);
  return head({kind:rl[0]+(gi>=0?' · '+GR[gi][0]:''),t:p.n,s:esc(p.r),av:av(v),col:rl[1]})+`<div class="dr-b">
   <section><h3>Qisqacha</h3><p>${esc(p.d)}</p></section>
-  <section><h3>Ma’lumot</h3><dl class="kv"><dt>Asl ismi</dt><dd>${esc(p.en)}</dd><dt>Rol</dt><dd>${esc(rl[0])}</dd><dt>Oila</dt><dd>${p.role==='riv'?'Raqib tomon':'Korleone'}</dd>${p.boss?`<dt>Bo‘ysunadi</dt><dd>${esc(BY[p.boss].n)}</dd>`:''}</dl></section>
+  <section><h3>Ma’lumot</h3><dl class="kv"><dt>Asl ismi</dt><dd>${esc(p.en)}</dd><dt>Aktyor</dt><dd>${esc(ACT[v])}${PH.has(v)?'':' <small>(erkin fotosi yo‘q)</small>'}</dd><dt>Rol</dt><dd>${esc(rl[0])}</dd><dt>Oila</dt><dd>${p.role==='riv'?'Raqib tomon':'Korleone'}</dd>${p.boss?`<dt>Bo‘ysunadi</dt><dd>${esc(BY[p.boss].n)}</dd>`:''}</dl></section>
   ${p.boss?`<section><h3>Yuqori bo‘g‘in</h3><div class="lst">${lk(p.boss)}</div></section>`:''}
   ${subs.length?`<section><h3>Quyi bo‘g‘in</h3><div class="lst">${subs.map(x=>lk(x.k)).join('')}</div></section>`:''}</div>`;
 };
