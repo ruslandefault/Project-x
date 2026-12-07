@@ -177,12 +177,12 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter' && document.getElementById('palQ') === document.activeElement) { var first = document.querySelector('#palR .pal-item'); if (first) first.click(); return; }
   if (e.key === '/' && S.authed && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); GA.palette(); }
 });
-/* Hukumat iyerarxiyasi — katta modal ichida ierarxiya.html (iframe, ?embed=1). */
+/* Yashirin «Korleone oilasi» iyerarxiyasi — katta modal ichida ierarxiya.html (iframe, ?embed=1). */
 GA.hierarchy = function () {
-  openModal(modalHead('Hukumat iyerarxiyasi', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1" title="Vazirlar Mahkamasidan vazirliklargacha: hukumat iyerarxiyasi"></iframe>', {});
+  openModal(modalHead('Korleone oilasi · «Cho‘qintirgan ota»', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1" title="Korleone oilasi iyerarxiyasi"></iframe>', {});
   var m = document.querySelector('#overlay .modal'); if (m) m.classList.add('xl');
 };
-/* Yashirin tugma: Ctrl ni bosib turib O ni 3 marta bosish → hukumat iyerarxiyasi modalda.
+/* Yashirin tugma: Ctrl ni bosib turib O ni 3 marta bosish → Korleone oilasi iyerarxiyasi modalda.
    e.code — klaviatura tili (lotin/kirill) farq qilmaydi; brauzerning "Fayl ochish" oynasi bloklanadi. */
 (function () {
   var n = 0, last = 0;

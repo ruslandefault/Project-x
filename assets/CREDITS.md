@@ -22,7 +22,3 @@ Ish stolidagi monitor fotosi (fonsiz PNG, 960 px nusxasi). Ekranidagi IIV qatlam
 | Fayl | Asl nomi | Muallif | Litsenziya |
 |---|---|---|---|
 | monitor.png | [File:Average Computer Monitor.png](https://commons.wikimedia.org/wiki/File:Average_Computer_Monitor.png) | IT Photography | CC BY-SA 4.0 |
-
-## Hukumat a'zolari portretlari — `gov/`
-Manba: O'zbekiston Respublikasi Hukumat portali, «Vazirlar Mahkamasining tarkibi» — https://gov.uz/oz/lists/guidance (07.12.2026 holatiga).
-Rasmiy portretlar; 320×320 px ga kesilgan. Faqat `ierarxiya.html` (hukumat iyerarxiyasi) uchun ishlatiladi. Litsenziya portal tomonidan ko'rsatilmagan.
