@@ -24,7 +24,7 @@ Ish stolidagi monitor fotosi (fonsiz PNG, 960 px nusxasi). Ekranidagi IIV qatlam
 | monitor.png | [File:Average Computer Monitor.png](https://commons.wikimedia.org/wiki/File:Average_Computer_Monitor.png) | IT Photography | CC BY-SA 4.0 |
 
 ## Aktyorlar — `cast/`
-Yashirin «Korleone oilasi» sxemasida (`ierarxiya.html`) personajni o'ynagan aktyorning fotosi. Faqat Wikimedia Commons'dagi erkin (Public domain / CC) fotolar; kvadrat kesilib, 300×300 ga kichraytirilgan. Film kadrlari ishlatilmagan. Erkin fotosi topilmagan personajlar (Rokko, Pauli, Fredo, Neri, Tattalya, Sollotstso) shartli SVG chizma bilan.
+Yashirin «Korleone oilasi» sxemasida (`ierarxiya.html`) personajni o'ynagan aktyorning fotosi. Faqat Wikimedia Commons'dagi erkin (Public domain / CC) fotolar; kvadrat kesilib, 300×300 ga kichraytirilgan. Film kadrlari ishlatilmagan. Erkin fotosi topilmagan personajlarga (Rokko, Pauli, Fredo, Neri, Tattalya, Sollotstso) `faces/` dagi SI yaratgan yuzlar qo'yilgan — ular aktyorlar EMAS: rocco ← gm16, paulie ← gm24, fredo ← gm15, neri ← gm08, tattaglia ← gm12, sollozzo ← gm21 (kvadrat kesilgan).
 
 | Fayl | Aktyor | Asl nomi | Muallif | Litsenziya |
 |---|---|---|---|---|
