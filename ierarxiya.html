@@ -3,140 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Korleone oilasi</title>
+<title>Ierarxiya doskalari</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&display=swap">
 <style>
 /* VOICE a quiet easter egg, dry and exact like a police org chart of a crime family
-   IDEA an investigator's board: the family drawn as an organisation chart on old paper
-   PICTURE the chart itself; people as drawn figures (no actor likenesses), joined by lines
-   COLOUR warm paper board, brown lines, wine red accent for the Don and selection
+   IDEA an investigator's set of boards: each board is an organisation chart on old paper, built by hand
+   PICTURE the chart itself; people as photos joined by lines; columns are the groups under the head
+   COLOUR warm paper board, brown lines, wine red accent for the head and selection
    TYPE Onest 800 titles, Onest text
-   LAYOUT title strip, chart full width (scrolls sideways when narrow), drawer from the right */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#100d0a);--ink:light-dark(#1d1712,#efe6da);--mut:light-dark(#6a5d50,#b3a594);--ac:light-dark(#7a1f1f,#e07a6a);--brd:light-dark(#f3ece0,#1d1813);--ln:light-dark(#e1d6c5,#3a3027);--card:light-dark(#ffffff,#1a1511);--lc:light-dark(#a8875e,#7a6142)}
+   LAYOUT board tabs, title + note + tools, chart full width (scrolls sideways), drawer from the right for every view and form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#100d0a);--ink:light-dark(#1d1712,#efe6da);--mut:light-dark(#6a5d50,#b3a594);--ac:light-dark(#7a1f1f,#e07a6a);--brd:light-dark(#f3ece0,#1d1813);--ln:light-dark(#e1d6c5,#3a3027);--card:light-dark(#ffffff,#1a1511);--lc:light-dark(#a8875e,#7a6142);--ok:light-dark(#2f6b3a,#8fcf98);--bad:light-dark(#a3142c,#ff7a8c)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
-header{padding:22px max(3vw,16px) 6px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+header{padding:16px max(3vw,16px) 4px;display:grid;gap:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;border-bottom:1px solid var(--ln)}
+.tab{font:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;padding:6px 12px 8px;cursor:pointer;display:flex;gap:6px;align-items:baseline}
+.tab small{font-weight:400;font-size:12px}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--ac)}
+.tab.add{color:var(--ac)}
+.bh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px}
+.ttl{font:inherit;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer}
 h1{font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.015em;margin:0;text-wrap:balance}
-.lead{color:var(--mut);margin:6px 0 0;font-size:15px}
+.ttl:hover h1{color:var(--ac)}
+.lead{color:var(--mut);margin:6px 0 0;font-size:15px;max-width:75ch;white-space:pre-line}
+.lead.empty{font-style:italic}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--ln);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--lc)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:light-dark(#fff,#1a1511)}
+.btn.danger{color:var(--bad)}
+.btn.danger:hover{border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
 .legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;align-items:center}
 .rb{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid currentColor;white-space:nowrap;color:var(--rc)}
 main{padding:12px max(3vw,16px) 24px}
 .ocw{overflow-x:auto;background:var(--brd);border-radius:16px}
-.oc{min-width:1040px;padding:26px 22px 32px;display:grid;justify-items:center}
+.oc{padding:26px 22px 32px;display:grid;justify-items:center}
 .vl{width:2px;height:22px;background:var(--lc)}
+.top{display:grid;justify-items:center;width:100%;border-radius:14px;padding:4px 0}
 .pn{position:relative;z-index:1;display:grid;justify-items:center;width:150px;font:inherit;background:none;border:0;padding:4px 0 0;cursor:pointer;color:var(--ink);text-align:center}
-img.av{display:block;object-fit:cover;object-position:center 20%;filter:grayscale(.15)}
-.pn .av{width:62px;height:62px;border-radius:50%;background:var(--card);transition:transform .15s}
+img.av,.av{display:block;object-fit:cover;object-position:center 20%;filter:grayscale(.15)}
+.av.ini{display:grid;place-items:center;font-weight:800;color:#fff;filter:none;background:var(--ic)!important}
+.pn .av{width:62px;height:62px;border-radius:50%;background:var(--card);transition:transform .15s;font-size:20px}
 .pn:hover .av{transform:translateY(-2px)}
 .pn.lg{width:240px}
-.pn.lg .av{width:96px;height:96px;box-shadow:0 0 0 3px var(--ac)}
+.pn.lg .av{width:96px;height:96px;box-shadow:0 0 0 3px var(--ac);font-size:30px}
 .pn b{font-size:15px;font-weight:600;margin-top:5px;line-height:1.2}
 .pn.lg b{font-size:20px;font-weight:800}
 .pn small{font-size:12px;color:var(--mut);line-height:1.3}
 .pn.sel .av{outline:3px solid var(--ac);outline-offset:3px}
 .pn.sel b{color:var(--ac)}
-button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .dep{display:grid;grid-template-columns:minmax(0,1fr) 2px minmax(0,1fr);width:100%}
 .tk{background:var(--lc)}
 .dh{display:flex;gap:14px;position:relative;padding-bottom:12px}
 .dh.l{justify-content:flex-end;padding-right:40px}
 .dh.r{padding-left:40px}
-.dh::before{content:"";position:absolute;top:35px;height:2px;width:115px;background:var(--lc)}
+.dh::before{content:"";position:absolute;top:35px;height:2px;width:40px;background:var(--lc)}
+.dh:empty::before{display:none}
 .dh.l::before{right:0}
 .dh.r::before{left:0}
-.sr{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-top:24px;width:100%}
-.sr::before{content:"";position:absolute;top:0;left:calc((100% - 56px)/10);right:calc((100% - 56px)/10);height:2px;background:var(--lc)}
-.sc{position:relative;display:grid;gap:10px;align-content:start}
+.sr{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;padding-top:24px;width:100%}
+.sr::before{content:"";position:absolute;top:0;left:calc((100% - (var(--n) - 1) * 14px) / (2 * var(--n)));right:calc((100% - (var(--n) - 1) * 14px) / (2 * var(--n)));height:2px;background:var(--lc)}
+.sc{position:relative;display:grid;gap:10px;align-content:start;border-radius:12px}
 .sc::before{content:"";position:absolute;top:-24px;left:50%;width:2px;height:24px;background:var(--lc)}
+.drop{background:light-dark(#e9dcc6,#2a221a);outline:2px dashed var(--lc);outline-offset:4px}
 .sh{font:inherit;font-weight:700;font-size:15px;line-height:1.25;background:var(--card);color:var(--ink);border:2px solid var(--gc);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:center}
 .sh small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .sh.sel{outline:3px solid var(--ac);outline-offset:2px}
 .ml{display:grid;gap:7px;margin-left:16px;padding-left:16px;border-left:2px solid var(--lc)}
 .mi{position:relative;display:flex;align-items:center;gap:8px;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:30px 10px 10px 30px;padding:3px 10px 3px 3px;cursor:pointer}
 .mi::before{content:"";position:absolute;left:-17px;top:50%;width:16px;height:2px;background:var(--lc)}
-.mi .av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--brd)}
+.mi .av{width:44px;height:44px;flex:none;border-radius:50%;background:var(--brd);font-size:15px}
 .mi b{display:block;font-size:13px;font-weight:600;line-height:1.25}
 .mi small{display:block;font-size:12px;color:var(--rc,var(--mut));line-height:1.3}
 .mi.sel{outline:3px solid var(--ac);outline-offset:1px}
 .mi:hover,.sh:hover{border-color:var(--lc)}
+.mi.add{border-style:dashed;background:none;color:var(--mut);font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px;justify-content:center}
+.mi.add:hover{color:var(--ac)}
+.mi[draggable=true],.pn[draggable=true]{cursor:grab}
+.dragging{opacity:.4}
+.ph{font:inherit;font-size:14px;font-weight:600;border:2px dashed var(--lc);background:none;color:var(--mut);border-radius:14px;padding:18px 26px;cursor:pointer}
+.ph:hover{color:var(--ac);border-color:var(--ac)}
 .src{font-size:13px;color:var(--mut);margin:12px 0 0}
 #ov{position:fixed;inset:0;background:rgba(20,14,10,.5);backdrop-filter:blur(2px);display:none;justify-content:flex-end;z-index:60}
 #ov.on{display:flex}
-.dr{background:var(--card);width:min(520px,100vw);height:100%;overflow-y:auto;box-shadow:-20px 0 50px -20px rgba(0,0,0,.35);animation:slide .22s ease-out;display:flex;flex-direction:column}
+.dr{background:var(--card);width:min(540px,100vw);height:100%;overflow-y:auto;box-shadow:-20px 0 50px -20px rgba(0,0,0,.35);animation:slide .22s ease-out;display:flex;flex-direction:column}
 @keyframes slide{from{transform:translateX(40px)}}
 .dr-h{position:relative;padding:22px 22px 18px;background:var(--brd);border-bottom:3px solid var(--gc,var(--ac));display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.dr-h .av{width:88px;height:88px;border-radius:50%;background:var(--card)}
+.dr-h .av{width:88px;height:88px;border-radius:50%;background:var(--card);font-size:28px}
 .dr-h .kind{font-size:13px;color:var(--mut)}
 .dr-h h2{font-size:22px;font-weight:800;line-height:1.15;margin:2px 0 4px;letter-spacing:-.01em;padding-right:36px}
 .dr-h p{margin:0;font-size:15px}
 .x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 .dr-b{padding:18px 22px 26px;display:grid;gap:20px}
 .dr-b h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
-.dr-b>section>p{margin:0;font-size:15px}
+.dr-b>section>p{margin:0;font-size:15px;white-space:pre-line}
 .kv{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 14px;margin:0}
 .kv dt{color:var(--mut);font-size:14px}
 .kv dd{margin:0;font-size:15px}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .lst{display:grid;gap:8px}
 .lk{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--ln);border-radius:30px 10px 10px 30px;padding:3px 12px 3px 3px;cursor:pointer}
 .lk:hover{border-color:var(--lc)}
-.lk .av{width:42px;height:42px;border-radius:50%;background:var(--brd);flex:none}
+.lk .av{width:42px;height:42px;border-radius:50%;background:var(--brd);flex:none;font-size:15px}
 .lk b{display:block;font-size:14px;font-weight:600}
 .lk small{display:block;font-size:13px;color:var(--mut)}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--gc);vertical-align:-1px;margin-right:6px}
-.embed h1{display:none}
-.embed header{padding-top:12px}
-@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}.dr-h{grid-template-columns:minmax(0,1fr)}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid var(--ln);padding-top:16px}
+.muted{color:var(--mut);font-size:14px;margin:0}
+/* forms */
+form{display:grid;gap:14px}
+.f{display:grid;gap:5px}
+.f>span{font-size:13px;font-weight:600;color:var(--mut)}
+.f>span i{font-style:normal;font-weight:400}
+.f input,.f select,.f textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:8px 11px;width:100%}
+.f textarea{min-height:84px;resize:vertical}
+.f input[type=file]{padding:6px}
+.f .hint{font-size:12px;color:var(--mut)}
+.f.err input{border-color:var(--bad)}
+.f .msg{font-size:13px;color:var(--bad)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.g3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+.qrow{display:flex;gap:8px}
+.qrow input{flex:1;font-size:18px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.seg{display:flex;border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px;background:var(--brd)}
+.seg button{flex:1;font:inherit;font-size:14px;font-weight:600;border:0;border-radius:9px;background:none;color:var(--mut);padding:7px 8px;cursor:pointer}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sw-l{display:flex;flex-wrap:wrap;gap:8px}
+.sw-l label{cursor:pointer}
+.sw-l input{position:absolute;opacity:0}
+.sw-l span{display:block;width:30px;height:30px;border-radius:8px;background:var(--gc);border:3px solid var(--card);box-shadow:0 0 0 1px var(--ln)}
+.sw-l input:checked+span{box-shadow:0 0 0 2px var(--ink)}
+.sw-l input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.rc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--ln);border-left:4px solid var(--ok);border-radius:12px;padding:12px}
+.rc .av{width:76px;height:76px;border-radius:12px;font-size:24px}
+.rc b{display:block;font-size:17px;line-height:1.25}
+.rc .kv{margin-top:8px;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:3px 10px}
+.rc .kv dt{font-size:13px}.rc .kv dd{font-size:14px}
+.chip{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;background:var(--brd);color:var(--mut)}
+.warn{border:1px solid var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--bad);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sep{height:1px;background:var(--ln);margin:2px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}.dr-h{grid-template-columns:minmax(0,1fr)}.g2,.g3{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.dr{animation:none}.pn .av{transition:none}}
 </style>
 </head>
 <body>
 <header>
-  <div>
-    <h1>Korleone oilasi: «Cho‘qintirgan ota» iyerarxiyasi</h1>
-    <p class="lead">Istalgan odam yoki guruhni bosing — ma’lumot yon oynada ochiladi.</p>
+  <nav class="tabs" id="tabs" aria-label="Doskalar"></nav>
+  <div class="bh">
+    <div>
+      <button type="button" class="ttl" data-act="board-edit" title="Nom va izohni tahrirlash"><h1 id="bt"></h1></button>
+      <p class="lead" id="bn"></p>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" data-act="board-edit">Doskani tahrirlash</button>
+      <button type="button" class="btn" data-act="col-new">+ Ustun</button>
+      <button type="button" class="btn pri" data-act="add">+ Odam qo‘shish</button>
+    </div>
   </div>
   <div class="legend" id="lg"></div>
 </header>
 <main>
   <div class="ocw"><div class="oc" id="oc"></div></div>
-  <p class="src">«Cho‘qintirgan ota» (The Godfather, 1972) filmi personajlari asosida. Aktyorlar fotosuratlari — Wikimedia Commons (erkin litsenziyalar, mualliflar: assets/CREDITS.md); erkin fotosi topilmagan 6 personajga SI yaratgan (real bo‘lmagan) yuzlar qo‘yilgan.</p>
+  <p class="src" id="src"></p>
 </main>
 <div id="ov" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
 const EMB=new URLSearchParams(location.search).has('embed');
 if(EMB){document.documentElement.classList.add('embed');try{document.documentElement.dataset.theme=parent.document.documentElement.dataset.theme||'light'}catch(e){}}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hsh=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const $=s=>document.querySelector(s);
 
+/* ---------- Ranglar ---------- */
+const PAL=[["Vino","var(--ac)"],["Binafsha","light-dark(#5b4a8a,#a99be0)"],["Oltin","light-dark(#8a6d1f,#d9b85a)"],["Kulrang","light-dark(#3d3d3d,#bdbdbd)"],["Qizil","light-dark(#a3142c,#ff7a8c)"],["Ko‘k","light-dark(#2f5d7a,#7fb3d5)"],["Yashil","light-dark(#4b5d3a,#9fbd7f)"],["Jigarrang","light-dark(#9a4a12,#e59a5c)"]];
+const INI=['#7a1f1f','#5b4a8a','#8a6d1f','#2f5d7a','#4b5d3a','#9a4a12','#3d3d3d','#a3142c'];
+
+/* ---------- «Korleone oilasi» boshlang‘ich doskasi ---------- */
 const RL={don:["Don","var(--ac)"],con:["Konsilyeri","light-dark(#2f5d7a,#7fb3d5)"],ub:["Andarbos","light-dark(#9a4a12,#e59a5c)"],cap:["Kaporejime","light-dark(#5b4a8a,#a99be0)"],sol:["Askar","light-dark(#4b5d3a,#9fbd7f)"],fam:["Oila","light-dark(#8a6d1f,#d9b85a)"],enf:["Ijrochi","light-dark(#3d3d3d,#bdbdbd)"],riv:["Raqib","light-dark(#a3142c,#ff7a8c)"]};
-// k, ism, asl ismi, lavozim, rol, kimga bo‘ysunadi, ayol, shlyapa, mo‘ylov, oq soch, qisqacha
+// k, ism, asl ismi, lavozim, rol, kimga bo‘ysunadi, qisqacha
 const PP=[
- ["vito","Vito Korleone","Vito Corleone","Don, oila boshlig‘i","don","",0,0,1,1,"Korleone oilasining asoschisi va boshlig‘i. Nyu-Yorkdagi besh oiladan birini boshqaradi, buyruqlarini maslahatchi va kaporejimelar orqali beradi."],
- ["tom","Tom Xeygen","Tom Hagen","Konsilyeri (maslahatchi)","con","vito",0,0,0,0,"Vitoning asrab olingan o‘g‘li, huquqshunos. Muzokaralar va huquqiy masalalarda Donning o‘ng qo‘li."],
- ["sonny","Sonni Korleone","Santino “Sonny” Corleone","Andarbos (Donning o‘rinbosari)","ub","vito",0,0,0,0,"Vitoning to‘ng‘ich o‘g‘li. Jahldor va shiddatli; Don yo‘qligida oilani boshqaradi."],
- ["clem","Piter Klemensa","Peter Clemenza","Kaporejime","cap","vito",0,1,0,0,"Vitoning eski safdoshi, o‘z rejimidagi askarlarga rahbarlik qiladi."],
- ["rocco","Rokko Lampone","Rocco Lampone","Askar, keyinchalik kaporejime","sol","clem",0,1,0,0,"Klemensa rejimidagi askar; keyinroq o‘zi ham rejim boshqaradi."],
- ["paulie","Pauli Gatto","Paulie Gatto","Askar, haydovchi","sol","clem",0,1,0,0,"Klemensa rejimidagi askar va Donning haydovchisi."],
- ["tessio","Salvatore Tessio","Salvatore Tessio","Kaporejime","cap","vito",0,1,0,1,"Vitoning eski safdoshi, Brooklindagi rejim boshlig‘i."],
- ["michael","Maykl Korleone","Michael Corleone","Kenja o‘g‘il, keyinchalik Don","fam","vito",0,0,0,0,"Urush qatnashchisi. Dastlab oila ishlaridan uzoq yuradi, keyinchalik oilani boshqaradi."],
- ["fredo","Fredo Korleone","Frederico “Fredo” Corleone","O‘rtancha o‘g‘il","fam","vito",0,0,0,0,"Vitoning o‘rtancha o‘g‘li; oilada yordamchi ishlarni bajaradi."],
- ["connie","Konni Korleone","Constanzia “Connie” Corleone","Yagona qizi","fam","vito",1,0,0,0,"Vitoning qizi. Film uning to‘yi bilan boshlanadi."],
- ["carlo","Karlo Ritstsi","Carlo Rizzi","Konnining eri","fam","vito",0,0,0,0,"Konnining eri; oila unga ishonib, kichik ishlarni topshiradi."],
- ["carmela","Karmela Korleone","Carmela Corleone","Vitoning rafiqasi","fam","vito",1,0,0,1,"Don Vitoning rafiqasi, oila onasi."],
- ["luca","Luka Brazi","Luca Brasi","Ijrochi, Donga bevosita bo‘ysunadi","enf","vito",0,0,0,0,"Qo‘rqinchli obro‘ga ega ijrochi; faqat Donning o‘ziga sodiq."],
- ["neri","Al Neri","Al Neri","Ijrochi (Maykl davrida)","enf","michael",0,1,0,0,"Sobiq politsiyachi; Maykl davrida oilaning asosiy ijrochisi."],
- ["johnny","Jonni Fonteyn","Johnny Fontane","Donning cho‘qintirgan o‘g‘li","enf","vito",0,0,0,0,"Mashhur qo‘shiqchi va aktyor; yordam so‘rab Donga murojaat qiladi."],
- ["barzini","Emilio Bartsini","Emilio Barzini","Bartsini oilasi boshlig‘i","riv","",0,1,0,1,"Besh oiladan biri boshlig‘i, Korleonelarning asosiy raqibi."],
- ["tattaglia","Filip Tattalya","Philip Tattaglia","Tattalya oilasi boshlig‘i","riv","barzini",0,0,1,1,"Tattalya oilasi boshlig‘i; Bartsini bilan ittifoqda."],
- ["sollozzo","Virjil Sollotstso","Virgil “The Turk” Sollozzo","«Turk», narkotik savdogari","riv","tattaglia",0,0,1,0,"Narkotik savdosi uchun Korleonelardan homiylik so‘raydi va rad javobini oladi."],
- ["mccluskey","Kapitan MakKlaski","Captain McCluskey","Politsiya kapitani","riv","sollozzo",0,0,0,1,"Sollotstsoga xizmat qiladigan korrupsiyalashgan politsiya kapitani."]
-].map(a=>({k:a[0],n:a[1],en:a[2],r:a[3],role:a[4],boss:a[5],f:a[6],hat:a[7],mus:a[8],grey:a[9],d:a[10]}));
-const BY=Object.fromEntries(PP.map(p=>[p.k,p]));
-const STAFF=["tom","sonny"];
+ ["vito","Vito Korleone","Vito Corleone","Don, oila boshlig‘i","don","","Korleone oilasining asoschisi va boshlig‘i. Nyu-Yorkdagi besh oiladan birini boshqaradi, buyruqlarini maslahatchi va kaporejimelar orqali beradi."],
+ ["tom","Tom Xeygen","Tom Hagen","Konsilyeri (maslahatchi)","con","vito","Vitoning asrab olingan o‘g‘li, huquqshunos. Muzokaralar va huquqiy masalalarda Donning o‘ng qo‘li."],
+ ["sonny","Sonni Korleone","Santino “Sonny” Corleone","Andarbos (Donning o‘rinbosari)","ub","vito","Vitoning to‘ng‘ich o‘g‘li. Jahldor va shiddatli; Don yo‘qligida oilani boshqaradi."],
+ ["clem","Piter Klemensa","Peter Clemenza","Kaporejime","cap","vito","Vitoning eski safdoshi, o‘z rejimidagi askarlarga rahbarlik qiladi."],
+ ["rocco","Rokko Lampone","Rocco Lampone","Askar, keyinchalik kaporejime","sol","clem","Klemensa rejimidagi askar; keyinroq o‘zi ham rejim boshqaradi."],
+ ["paulie","Pauli Gatto","Paulie Gatto","Askar, haydovchi","sol","clem","Klemensa rejimidagi askar va Donning haydovchisi."],
+ ["tessio","Salvatore Tessio","Salvatore Tessio","Kaporejime","cap","vito","Vitoning eski safdoshi, Brooklindagi rejim boshlig‘i."],
+ ["michael","Maykl Korleone","Michael Corleone","Kenja o‘g‘il, keyinchalik Don","fam","vito","Urush qatnashchisi. Dastlab oila ishlaridan uzoq yuradi, keyinchalik oilani boshqaradi."],
+ ["fredo","Fredo Korleone","Frederico “Fredo” Corleone","O‘rtancha o‘g‘il","fam","vito","Vitoning o‘rtancha o‘g‘li; oilada yordamchi ishlarni bajaradi."],
+ ["connie","Konni Korleone","Constanzia “Connie” Corleone","Yagona qizi","fam","vito","Vitoning qizi. Film uning to‘yi bilan boshlanadi."],
+ ["carlo","Karlo Ritstsi","Carlo Rizzi","Konnining eri","fam","vito","Konnining eri; oila unga ishonib, kichik ishlarni topshiradi."],
+ ["carmela","Karmela Korleone","Carmela Corleone","Vitoning rafiqasi","fam","vito","Don Vitoning rafiqasi, oila onasi."],
+ ["luca","Luka Brazi","Luca Brasi","Ijrochi, Donga bevosita bo‘ysunadi","enf","vito","Qo‘rqinchli obro‘ga ega ijrochi; faqat Donning o‘ziga sodiq."],
+ ["neri","Al Neri","Al Neri","Ijrochi (Maykl davrida)","enf","michael","Sobiq politsiyachi; Maykl davrida oilaning asosiy ijrochisi."],
+ ["johnny","Jonni Fonteyn","Johnny Fontane","Donning cho‘qintirgan o‘g‘li","enf","vito","Mashhur qo‘shiqchi va aktyor; yordam so‘rab Donga murojaat qiladi."],
+ ["barzini","Emilio Bartsini","Emilio Barzini","Bartsini oilasi boshlig‘i","riv","","Besh oiladan biri boshlig‘i, Korleonelarning asosiy raqibi."],
+ ["tattaglia","Filip Tattalya","Philip Tattaglia","Tattalya oilasi boshlig‘i","riv","barzini","Tattalya oilasi boshlig‘i; Bartsini bilan ittifoqda."],
+ ["sollozzo","Virjil Sollotstso","Virgil “The Turk” Sollozzo","«Turk», narkotik savdogari","riv","tattaglia","Narkotik savdosi uchun Korleonelardan homiylik so‘raydi va rad javobini oladi."],
+ ["mccluskey","Kapitan MakKlaski","Captain McCluskey","Politsiya kapitani","riv","sollozzo","Sollotstsoga xizmat qiladigan korrupsiyalashgan politsiya kapitani."]
+];
+const ACT={vito:"Marlon Brando",tom:"Robert Duvall",sonny:"James Caan",clem:"Richard Castellano",rocco:"Tom Rosqui",paulie:"John Martino",tessio:"Abe Vigoda",michael:"Al Pacino",fredo:"John Cazale",connie:"Talia Shire",carlo:"Gianni Russo",carmela:"Morgana King",luca:"Lenny Montana",neri:"Richard Bright",johnny:"Al Martino",barzini:"Richard Conte",tattaglia:"Victor Rendina",sollozzo:"Al Lettieri",mccluskey:"Sterling Hayden"};
+const AI=new Set(["rocco","paulie","fredo","neri","tattaglia","sollozzo"]);
 const GR=[
  ["Klemensa rejimi","light-dark(#5b4a8a,#a99be0)",["clem","rocco","paulie"]],
  ["Tessio rejimi","light-dark(#5b4a8a,#a99be0)",["tessio"]],
@@ -144,51 +222,236 @@ const GR=[
  ["Maxsus odamlar","light-dark(#3d3d3d,#bdbdbd)",["luca","neri","johnny"]],
  ["Raqib oilalar","light-dark(#a3142c,#ff7a8c)",["barzini","tattaglia","sollozzo","mccluskey"]]
 ];
-const groupOf=k=>GR.findIndex(g=>g[2].includes(k));
+const seedKorleone=()=>{
+ const people={};
+ PP.forEach(a=>{people[a[0]]={id:a[0],n:a[1],en:a[2],r:a[3],tag:RL[a[4]][0],tc:RL[a[4]][1],boss:a[5],d:a[6],ph:'assets/cast/'+a[0]+'.jpg',actor:ACT[a[0]],ai:AI.has(a[0]),via:'cast'}});
+ return {id:'korleone',seed:'korleone',title:'Korleone oilasi: «Cho‘qintirgan ota» iyerarxiyasi',note:'Istalgan odam yoki ustunni bosing — ma’lumot yon oynada ochiladi. Odamlarni sudrab boshqa ustunga ko‘chirish mumkin.',
+  top:['vito','tom','sonny'],cols:GR.map((g,i)=>({id:'g'+i,t:g[0],col:g[1],note:'',ids:g[2].slice()})),people};
+};
 
-const ACT={vito:"Marlon Brando",tom:"Robert Duvall",sonny:"James Caan",clem:"Richard Castellano",rocco:"Tom Rosqui",paulie:"John Martino",tessio:"Abe Vigoda",michael:"Al Pacino",fredo:"John Cazale",connie:"Talia Shire",carlo:"Gianni Russo",carmela:"Morgana King",luca:"Lenny Montana",neri:"Richard Bright",johnny:"Al Martino",barzini:"Richard Conte",tattaglia:"Victor Rendina",sollozzo:"Al Lettieri",mccluskey:"Sterling Hayden"};
-const AI=new Set(["rocco","paulie","fredo","neri","tattaglia","sollozzo"]);
-const AV={j:['#2b2b2e','#3b3f4a','#4a3b2f','#2f3b4a','#5a4a3a','#1f2a33'],s:['#f0c9a8','#e3b08b','#d39c78','#c48a63'],h:['#1c1612','#2b2118','#3d2b1f','#151515'],t:['#7a1f1f','#2f4a6a','#5a5a2f','#3d3d3d','#6a3d1f']};
-const hsh=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h};
-const av=k=>`<img class="av" src="assets/cast/${k}.jpg" alt="" loading="lazy" decoding="async">`;
-const sv=k=>{const p=BY[k],h=hsh(k),j=k==='vito'?'#141414':AV.j[h%6],s=AV.s[(h>>>3)%4],hr=p.grey?'#9b9690':AV.h[(h>>>6)%4],tie=k==='vito'?'#141414':AV.t[(h>>>9)%5],f=p.f;
- const hat=p.hat?`<path d="M14 21C14 18 19 17 21 17L22 9C24 6 40 6 42 9L43 17C45 17 50 18 50 21C50 23 14 23 14 21Z" fill="#26211c"/><path d="M22 14H42L43 17H21Z" fill="#6b1d1d"/>`:'';
- const hair=f?`<path d="M21 25C21 14 26 11 32 11S43 14 43 25C40 19 36 16 30 17C26 18 23 21 21 25Z" fill="${hr}"/>`:(p.hat?'':`<path d="M21 23C20 13 26 10 32 10C39 10 44 13 43 23C41 18 37 16 32 16C27 16 23 18 21 23Z" fill="${hr}"/>`);
- const back=f?`<path d="M18 28C17 12 25 7 32 7S47 12 46 28L47 45C40 45 38 39 38 31H26C26 39 24 45 17 45Z" fill="${hr}"/>`:'';
- const neck=f?`<circle cx="32" cy="47" r="1.6" fill="#c9a24a"/>`:(k==='vito'?`<path d="M28 43L32 46L36 43L36 47L32 45L28 47Z" fill="#141414"/><circle cx="40" cy="48" r="2.2" fill="#b3202a"/>`:`<path d="M30.5 43H33.5L34.5 53L32 57L29.5 53Z" fill="${tie}"/>`);
- const mus=p.mus?`<path d="M27.5 28.6Q32 26.8 36.5 28.6Q32 30.2 27.5 28.6Z" fill="${hr}"/>`:`<path d="M29 29.5Q32 31.5 35 29.5" stroke="#7a4636" stroke-width="1.3" fill="none" stroke-linecap="round"/>`;
- return `<svg class="av" viewBox="0 0 64 64" aria-hidden="true">${back}<path d="M9 64C9 48 19 41 32 41S55 48 55 64Z" fill="${j}"/><path d="M26 41L32 53L38 41Z" fill="#f4f1ea"/>${neck}<rect x="28" y="32" width="8" height="10" rx="3" fill="${s}"/><circle cx="32" cy="24" r="11" fill="${s}"/>${hair}<circle cx="28" cy="24.5" r="1.3" fill="#231d18"/><circle cx="36" cy="24.5" r="1.3" fill="#231d18"/>${mus}${hat}</svg>`};
+/* ---------- Saqlash ---------- */
+const KEY='vulqon.boards.v1';
+let ST;
+try{ST=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){ST=null}
+if(!ST||!Array.isArray(ST.boards)||!ST.boards.length)ST={cur:'korleone',boards:[seedKorleone()]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){toast('Saqlab bo‘lmadi: brauzer xotirasi to‘lgan (rasmlar hajmini kamaytiring)')}};
+const B=()=>ST.boards.find(b=>b.id===ST.cur)||ST.boards[0];
 
-document.getElementById('lg').innerHTML=Object.values(RL).map(r=>`<span class="rb" style="--rc:${r[1]}">${r[0]}</span>`).join('');
+/* ---------- To‘qima reestr (JShShIR / pasport bo‘yicha qidiruv) ---------- */
+const FN_M=['Akmal','Bekzod','Dilshod','Eldor','Farrux','G‘ayrat','Jasur','Jahongir','Laziz','Mirjalol','Nodir','Otabek','Rustam','Sardor','Sherzod','Temur','Ulug‘bek','Xurshid','Shoxrux','Botir','Anvar','Javlon','Islom','Muzaffar','Sanjar','Doniyor'];
+const FN_F=['Dilnoza','Gulnora','Madina','Nigora','Sevara','Zarina','Malika','Shahnoza','Feruza','Kamola'];
+const LN=['Karimov','Rahimov','Yusupov','Toshmatov','Qodirov','Normatov','Hamidov','Mirzayev','Abdullayev','Ismoilov','Xolmatov','Jo‘rayev','Saidov','Turg‘unov','Usmonov','Valiyev','Zokirov','Boboyev','Sharipov','Ortiqov','Nurmatov','Sobirov','Tojiyev','Aliyev'];
+const PLC=[["Toshkent sh.","Chilonzor"],["Toshkent sh.","Yunusobod"],["Toshkent sh.","Mirzo Ulug‘bek"],["Toshkent sh.","Sergeli"],["Toshkent vil.","Chirchiq sh."],["Samarqand vil.","Samarqand sh."],["Farg‘ona vil.","Qo‘qon sh."],["Andijon vil.","Andijon sh."],["Namangan vil.","Namangan sh."],["Buxoro vil.","Buxoro sh."],["Qashqadaryo vil.","Qarshi sh."],["Surxondaryo vil.","Termiz sh."],["Xorazm vil.","Urganch sh."],["Navoiy vil.","Navoiy sh."]];
+const STR=['Bunyodkor','Amir Temur','Navoiy','Mustaqillik','Bog‘ishamol','Qatortol','Furqat','Beruniy','Yangi hayot','Bobur'];
+const SER=['AA','AB','AC','AD','AE','FA'];
+const fpool=(g,h)=>{const m=[...Array(49)].map((_,i)=>'pm'+String(i+1).padStart(2,'0')).concat([...Array(26)].map((_,i)=>'gm'+String(i+1).padStart(2,'0')),[...Array(13)].map((_,i)=>'m'+String(i+1).padStart(2,'0')));const f=[...Array(18)].map((_,i)=>'pf'+String(i+1).padStart(2,'0')).concat([...Array(6)].map((_,i)=>'gf'+String(i+1).padStart(2,'0')),[...Array(20)].map((_,i)=>'w'+String(i+1).padStart(2,'0')));const a=g==='M'?m:f;return 'assets/faces/'+a[h%a.length]+'.jpg'};
+const dmy=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+// JShShIR: 1-raqam — jins va asr (3/4 — XX asr, 5/6 — XXI asr; toq — erkak), 2–7 — tug‘ilgan sana KKOOYY
+const pinflCheck=s=>{
+ if(!/^\d{14}$/.test(s))return 'JShShIR 14 ta raqamdan iborat bo‘lishi kerak';
+ const c=+s[0];if(c<3||c>6)return '1-raqam 3, 4, 5 yoki 6 bo‘lishi kerak (jins va asr)';
+ const dd=+s.slice(1,3),mm=+s.slice(3,5),yy=+s.slice(5,7),y=(c<5?1900:2000)+yy,d=new Date(y,mm-1,dd);
+ if(d.getFullYear()!==y||d.getMonth()!==mm-1||d.getDate()!==dd)return '2–7-raqamlar tug‘ilgan sanaga mos emas (KKOOYY)';
+ if(d>new Date())return 'Tug‘ilgan sana kelajakda bo‘lishi mumkin emas';
+ return '';
+};
+const passCheck=s=>/^[A-Z]{2}\d{7}$/.test(s)?'':'Pasport: 2 ta lotin harfi va 7 ta raqam (masalan, AB1234567)';
+const fromPinfl=(s,pass)=>{
+ const h=hsh(s),c=+s[0],g=c%2?'M':'F',y=(c<5?1900:2000)+ +s.slice(5,7),bd=new Date(y,+s.slice(3,5)-1,+s.slice(1,3));
+ const ln=LN[h%LN.length],fn=(g==='M'?FN_M:FN_F)[(h>>>4)%(g==='M'?FN_M.length:FN_F.length)],ot=FN_M[(h>>>9)%FN_M.length];
+ const pl=PLC[(h>>>13)%PLC.length],iy=Math.min(2026,Math.max(y+16,2016+(h>>>5)%10));
+ return {fam:g==='M'?ln:ln+'a',ism:fn,ota:ot+(g==='M'?' o‘g‘li':' qizi'),g,birth:dmy(bd),pinfl:s,
+  pass:pass||SER[(h>>>7)%SER.length]+String(1000000+(h%8999999)).padStart(7,'0'),
+  passInfo:'Berilgan: '+String(1+(h>>>3)%28).padStart(2,'0')+'.'+String(1+(h>>>11)%12).padStart(2,'0')+'.'+iy+' · IIV '+pl[1].replace(/ sh\.$/,'')+' bo‘limi',
+  addr:pl[0]+', '+pl[1]+', '+STR[(h>>>17)%STR.length]+' ko‘chasi, '+(1+(h>>>6)%90)+'-uy',ph:fpool(g,h>>>2)};
+};
+const pinflFromPass=p=>{const h=hsh(p),g=h%2?'M':'F',y=1962+(h>>>3)%44,c=y>=2000?(g==='M'?5:6):(g==='M'?3:4),d=new Date(y,(h>>>8)%12,1+(h>>>12)%28);
+ return c+String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+String(y%100).padStart(2,'0')+String(h%10000000).padStart(7,'0')};
 
-const oc=document.getElementById('oc'),ov=document.getElementById('ov');
-let selId='';
+/* ---------- Yordamchilar ---------- */
+const initials=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const av=p=>p&&p.ph?`<img class="av" src="${esc(p.ph)}" alt="" loading="lazy" decoding="async">`:`<span class="av ini" style="--ic:${INI[hsh(p?p.id:'x')%INI.length]}" aria-hidden="true">${esc(initials(p&&p.n))}</span>`;
+const colOf=(b,pid)=>b.cols.find(c=>c.ids.includes(pid));
+const where=(b,pid)=>b.top.includes(pid)?'top':(colOf(b,pid)||{}).id||'';
+const tagOf=(b,p)=>{const c=colOf(b,p.id);return {t:p.tag||(c?c.t:'Rahbariyat'),c:p.tc||(c?c.col:'var(--ac)')}};
+const detach=(b,pid)=>{b.top=b.top.filter(x=>x!==pid);b.cols.forEach(c=>c.ids=c.ids.filter(x=>x!==pid))};
+const place=(b,pid,to,before)=>{detach(b,pid);const arr=to==='top'?b.top:(b.cols.find(c=>c.id===to)||{}).ids;if(!arr)return;const i=before?arr.indexOf(before):-1;i>=0?arr.splice(i,0,pid):arr.push(pid)};
+const removePerson=(b,pid)=>{detach(b,pid);delete b.people[pid];Object.values(b.people).forEach(p=>{if(p.boss===pid)p.boss=''})};
+const count=b=>Object.keys(b.people).length;
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+const readPhoto=f=>new Promise(res=>{if(!f||!f.size||!/^image\//.test(f.type))return res('');const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const S=180,c=document.createElement('canvas');c.width=c.height=S;const k=Math.max(S/im.width,S/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(S-w)/2,(S-h)/2*0.6,w,h);res(c.toDataURL('image/jpeg',.82))};im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(f)});
+const VIA={cast:'Film personaji',pinfl:'Reestrdan JShShIR bo‘yicha',pass:'Reestrdan pasport bo‘yicha',man:'Qo‘lda kiritilgan'};
+
+/* ---------- Chizish ---------- */
+const oc=$('#oc'),ov=$('#ov');
+let selId='',drag='';
 const draw=()=>{
- const P=(k,sz)=>{const p=BY[k],id='p:'+k;return `<button type="button" class="pn ${sz||''}${id===selId?' sel':''}" data-id="${id}">${av(k)}<b>${esc(p.n)}</b><small>${esc(p.r)}</small></button>`};
- oc.innerHTML=`${P('vito','lg')}
- <div class="vl"></div>
- <div class="dep"><div class="dh l">${P(STAFF[0])}</div><div class="tk"></div><div class="dh r">${P(STAFF[1])}</div></div>
- <div class="vl"></div>
- <div class="sr">${GR.map((g,gi)=>`<div class="sc" style="--gc:${g[1]}"><button type="button" class="sh${'g:'+gi===selId?' sel':''}" data-id="g:${gi}">${esc(g[0])}<small>${g[2].length} kishi</small></button><div class="ml">${g[2].map(k=>{const p=BY[k],id='p:'+k;return `<button type="button" class="mi${id===selId?' sel':''}" data-id="${id}" style="--rc:${RL[p.role][1]}">${av(k)}<span><b>${esc(p.n)}</b><small>${esc(RL[p.role][0])}</small></span></button>`}).join('')}</div></div>`).join('')}</div>`;
+ const b=B();
+ $('#tabs').innerHTML=ST.boards.map(x=>`<button type="button" class="tab${x.id===b.id?' on':''}" data-board="${esc(x.id)}" ${x.id===b.id?'aria-current="page"':''}>${esc(x.title.length>42?x.title.slice(0,40)+'…':x.title)}<small>${count(x)}</small></button>`).join('')+`<button type="button" class="tab add" data-act="board-new">+ Yangi doska</button>`;
+ $('#bt').textContent=b.title||'Nomsiz doska';
+ const bn=$('#bn');bn.textContent=b.note||'Izoh yo‘q — «Doskani tahrirlash» orqali qo‘shing.';bn.classList.toggle('empty',!b.note);
+ const tags=new Map();Object.values(b.people).forEach(p=>{if(p.tag&&!tags.has(p.tag))tags.set(p.tag,p.tc||'var(--mut)')});
+ $('#lg').innerHTML=[...tags].map(([t,c])=>`<span class="rb" style="--rc:${c}">${esc(t)}</span>`).join('');
+ $('#src').textContent=b.seed==='korleone'?'«Cho‘qintirgan ota» (The Godfather, 1972) filmi personajlari asosida. Aktyorlar fotosuratlari — Wikimedia Commons (erkin litsenziyalar, mualliflar: assets/CREDITS.md); erkin fotosi topilmagan 6 personajga SI yaratgan (real bo‘lmagan) yuzlar qo‘yilgan.':'Reestr qidiruvi — prototip uchun to‘qima ma’lumot: JShShIR yoki pasport bo‘yicha shaxs avtomatik yaratiladi, real bazaga murojaat qilinmaydi. Doskalar shu brauzerda saqlanadi.';
+ const P=(id,sz)=>{const p=b.people[id];if(!p)return '';const k='p:'+id;return `<button type="button" class="pn ${sz||''}${k===selId?' sel':''}" data-open="${k}" data-pid="${esc(id)}" draggable="true">${av(p)}<b>${esc(p.n)}</b><small>${esc(p.r||tagOf(b,p).t)}</small></button>`};
+ const rest=b.top.slice(1);
+ let h=`<div class="top" data-drop="top">${b.top.length?P(b.top[0],'lg'):`<button type="button" class="ph" data-act="add" data-to="top">+ Rahbar (yuqori bo‘g‘in) qo‘shish</button>`}`;
+ if(rest.length)h+=`<div class="vl"></div><div class="dep"><div class="dh l">${rest.filter((_,i)=>i%2===0).map(x=>P(x)).join('')}</div><div class="tk"></div><div class="dh r">${rest.filter((_,i)=>i%2===1).map(x=>P(x)).join('')}</div></div>`;
+ h+=`</div>`;
+ const n=b.cols.length;
+ if(n){h+=`<div class="vl"></div><div class="sr" style="--n:${n}">${b.cols.map(c=>`<div class="sc" data-drop="${esc(c.id)}" style="--gc:${c.col}"><button type="button" class="sh${'g:'+c.id===selId?' sel':''}" data-open="g:${esc(c.id)}">${esc(c.t)}<small>${c.ids.length} kishi${c.note?' · izoh bor':''}</small></button><div class="ml">${c.ids.map(id=>{const p=b.people[id];if(!p)return '';const k='p:'+id,tg=tagOf(b,p);return `<button type="button" class="mi${k===selId?' sel':''}" data-open="${k}" data-pid="${esc(id)}" draggable="true" style="--rc:${tg.c}">${av(p)}<span><b>${esc(p.n)}</b><small>${esc(p.tag||p.r||tg.t)}</small></span></button>`}).join('')}<button type="button" class="mi add" data-act="add" data-to="${esc(c.id)}">+ Odam</button></div></div>`).join('')}</div>`}
+ else h+=`<div class="vl"></div><button type="button" class="ph" data-act="col-new">+ Birinchi ustunni yaratish</button>`;
+ oc.style.minWidth=Math.max(n*210+44,640)+'px';
+ oc.innerHTML=h;
 };
 
-const lk=k=>{const p=BY[k];return `<button type="button" class="lk" data-id="p:${k}">${av(k)}<span><b>${esc(p.n)}</b><small>${esc(p.r)}</small></span></button>`};
-const head=o=>`<div class="dr-h" style="--gc:${o.col||'var(--ac)'}">${o.av||''}<div><div class="kind">${esc(o.kind)}</div><h2 id="drT">${esc(o.t)}</h2>${o.s?`<p>${o.s}</p>`:''}</div><button type="button" class="x" data-x aria-label="Yopish">×</button></div>`;
-const body=id=>{const [t,v]=id.split(':');
- if(t==='g'){const g=GR[+v];return head({kind:"Guruh",t:g[0],s:g[2].length+" kishi",col:g[1]})+`<div class="dr-b"><section><h3>A’zolar</h3><div class="lst">${g[2].map(lk).join('')}</div></section></div>`}
- const p=BY[v],rl=RL[p.role],gi=groupOf(v),subs=PP.filter(x=>x.boss===v);
- return head({kind:rl[0]+(gi>=0?' · '+GR[gi][0]:''),t:p.n,s:esc(p.r),av:av(v),col:rl[1]})+`<div class="dr-b">
-  <section><h3>Qisqacha</h3><p>${esc(p.d)}</p></section>
-  <section><h3>Ma’lumot</h3><dl class="kv"><dt>Asl ismi</dt><dd>${esc(p.en)}</dd><dt>Aktyor</dt><dd>${esc(ACT[v])}${AI.has(v)?' <small>(erkin fotosi yo‘q — rasm SI yaratgan yuz, aktyor emas)</small>':''}</dd><dt>Rol</dt><dd>${esc(rl[0])}</dd><dt>Oila</dt><dd>${p.role==='riv'?'Raqib tomon':'Korleone'}</dd>${p.boss?`<dt>Bo‘ysunadi</dt><dd>${esc(BY[p.boss].n)}</dd>`:''}</dl></section>
-  ${p.boss?`<section><h3>Yuqori bo‘g‘in</h3><div class="lst">${lk(p.boss)}</div></section>`:''}
-  ${subs.length?`<section><h3>Quyi bo‘g‘in</h3><div class="lst">${subs.map(x=>lk(x.k)).join('')}</div></section>`:''}</div>`;
+/* ---------- Yon oyna ---------- */
+const head=o=>`<div class="dr-h" style="--gc:${o.col||'var(--ac)'}">${o.av||''}<div${o.av?'':' style="grid-column:1/-1"'}><div class="kind">${esc(o.kind)}</div><h2 id="drT">${esc(o.t)}</h2>${o.s?`<p>${o.s}</p>`:''}</div><button type="button" class="x" data-x aria-label="Yopish">×</button></div>`;
+const lk=(b,id)=>{const p=b.people[id];return p?`<button type="button" class="lk" data-open="p:${esc(id)}">${av(p)}<span><b>${esc(p.n)}</b><small>${esc(p.r||tagOf(b,p).t)}</small></span></button>`:''};
+const optsTo=(b,sel)=>`<option value="top"${sel==='top'?' selected':''}>Yuqori bo‘g‘in (rahbariyat)</option>`+b.cols.map(c=>`<option value="${esc(c.id)}"${sel===c.id?' selected':''}>${esc(c.t)}</option>`).join('');
+const optsBoss=(b,sel,self)=>`<option value="">— yo‘q —</option>`+Object.values(b.people).filter(p=>p.id!==self).map(p=>`<option value="${esc(p.id)}"${sel===p.id?' selected':''}>${esc(p.n)}</option>`).join('');
+const fld=(lbl,inner,hint)=>`<label class="f"><span>${lbl}</span>${inner}${hint?`<span class="hint">${hint}</span>`:''}</label>`;
+const inp=(name,val,extra)=>`<input name="${name}" value="${esc(val||'')}" ${extra||''}>`;
+const common=(b,p,to)=>`<div class="g2">${fld('Lavozim / roli',inp('r',p.r,'placeholder="masalan, tashkilotchi"'))}${fld('Belgi <i>(legendada)</i>',inp('tag',p.tag,'placeholder="ixtiyoriy"'))}</div>
+ <div class="g2">${fld('Joylashuv',`<select name="to">${optsTo(b,to)}</select>`)}${fld('Kimga bo‘ysunadi',`<select name="boss">${optsBoss(b,p.boss,p.id)}</select>`)}</div>
+ ${fld('Izoh',`<textarea name="d" placeholder="Shaxs haqida qisqacha: roli, aloqalari, manbalar">${esc(p.d||'')}</textarea>`)}`;
+const manFields=p=>`<div class="g3">${fld('Familiya *',inp('fam',p.fam,'required autocomplete="off"'))}${fld('Ism *',inp('ism',p.ism,'required autocomplete="off"'))}${fld('Otasining ismi',inp('ota',p.ota,'autocomplete="off"'))}</div>
+ <div class="g2">${fld('Tug‘ilgan sana',inp('birth',p.birth,'placeholder="KK.OO.YYYY" autocomplete="off"'))}${fld('Jinsi',`<select name="g"><option value="M"${p.g!=='F'?' selected':''}>Erkak</option><option value="F"${p.g==='F'?' selected':''}>Ayol</option></select>`)}</div>
+ <div class="g2">${fld('JShShIR <i>(ixtiyoriy)</i>',inp('pinfl',p.pinfl,'inputmode="numeric" maxlength="14" autocomplete="off" class="mono"'))}${fld('Pasport <i>(ixtiyoriy)</i>',inp('pass',p.pass,'maxlength="9" autocomplete="off" class="mono" style="text-transform:uppercase"'))}</div>
+ ${fld('Yashash manzili',inp('addr',p.addr,'autocomplete="off"'))}
+ ${fld('Fotosurat',`<input type="file" name="photo" accept="image/*">`,p.ph?'Yangi fayl tanlansa, joriy rasm almashtiriladi.':'Ixtiyoriy. Rasm bo‘lmasa, bosh harflar ko‘rsatiladi.')}`;
+
+let ADD={to:'',mode:'pinfl',found:null,err:'',q:''};
+const views={
+ p(id){const b=B(),p=b.people[id];if(!p)return '';const tg=tagOf(b,p),c=colOf(b,id),subs=Object.values(b.people).filter(x=>x.boss===id);
+  const rows=[['F.I.Sh.',p.fam?[p.fam,p.ism,p.ota].filter(Boolean).join(' '):''],['Tug‘ilgan sana',p.birth],['Jinsi',p.g?(p.g==='F'?'Ayol':'Erkak'):''],['JShShIR',p.pinfl,1],['Pasport',p.pass?(p.pass+(p.passInfo?'\n'+p.passInfo:'')):'',1],['Manzil',p.addr],['Asl ismi',p.en],['Aktyor',p.actor?(p.actor+(p.ai?' (erkin fotosi yo‘q — rasm SI yaratgan yuz)':'')):''],['Joylashuv',c?c.t:(b.top.includes(id)?'Yuqori bo‘g‘in':'')],['Bo‘ysunadi',p.boss&&b.people[p.boss]?b.people[p.boss].n:''],['Qo‘shilgan',(VIA[p.via]||'')+(p.at?' · '+p.at:'')]].filter(r=>r[1]);
+  return head({kind:tg.t+(c&&p.tag?' · '+c.t:''),t:p.n,s:esc(p.r||''),av:av(p),col:tg.c})+`<div class="dr-b">
+  ${p.d?`<section><h3>Izoh</h3><p>${esc(p.d)}</p></section>`:''}
+  <section><h3>Ma’lumot</h3><dl class="kv">${rows.map(r=>`<dt>${r[0]}</dt><dd${r[2]?' class="mono"':''} style="white-space:pre-line">${esc(r[1])}</dd>`).join('')}</dl></section>
+  ${p.boss&&b.people[p.boss]?`<section><h3>Yuqori bo‘g‘in</h3><div class="lst">${lk(b,p.boss)}</div></section>`:''}
+  ${subs.length?`<section><h3>Quyi bo‘g‘in</h3><div class="lst">${subs.map(x=>lk(b,x.id)).join('')}</div></section>`:''}
+  <div class="acts"><button type="button" class="btn pri" data-act="p-edit" data-id="${esc(id)}">Tahrirlash</button><button type="button" class="btn danger" data-act="p-del" data-id="${esc(id)}">Doskadan olib tashlash</button></div></div>`},
+ g(id){const b=B(),c=b.cols.find(x=>x.id===id);if(!c)return '';const i=b.cols.indexOf(c);
+  return head({kind:'Ustun · '+(i+1)+'/'+b.cols.length,t:c.t,s:c.ids.length+' kishi',col:c.col})+`<div class="dr-b">
+  ${c.note?`<section><h3>Izoh</h3><p>${esc(c.note)}</p></section>`:''}
+  <section><h3>A’zolar</h3>${c.ids.length?`<div class="lst">${c.ids.map(x=>lk(b,x)).join('')}</div>`:'<p class="muted">Ustun bo‘sh.</p>'}</section>
+  <div class="acts"><button type="button" class="btn pri" data-act="add" data-to="${esc(id)}">+ Odam qo‘shish</button><button type="button" class="btn" data-act="col-edit" data-id="${esc(id)}">Tahrirlash</button><button type="button" class="btn" data-act="col-move" data-id="${esc(id)}" data-d="-1"${i===0?' disabled':''}>← Chapga</button><button type="button" class="btn" data-act="col-move" data-id="${esc(id)}" data-d="1"${i===b.cols.length-1?' disabled':''}>O‘ngga →</button><button type="button" class="btn danger" data-act="col-del" data-id="${esc(id)}">O‘chirish</button></div></div>`},
+ colForm(id){const b=B(),c=id?b.cols.find(x=>x.id===id):{t:'',col:PAL[(b.cols.length+1)%PAL.length][1],note:''};if(!c)return '';
+  return head({kind:id?'Ustunni tahrirlash':'Yangi ustun',t:id?c.t:'Ustun yaratish',col:c.col})+`<div class="dr-b"><form data-form="col" data-id="${esc(id||'')}">
+  ${fld('Ustun nomi *',inp('t',c.t,'required placeholder="masalan, Moliyaviy bo‘g‘in" autocomplete="off"'))}
+  <div class="f"><span>Rang</span><div class="sw-l">${PAL.map(p=>`<label title="${p[0]}"><input type="radio" name="col" value="${esc(p[1])}"${p[1]===c.col?' checked':''}><span style="--gc:${p[1]}"></span></label>`).join('')}</div></div>
+  ${fld('Izoh',`<textarea name="note" placeholder="Ustun nimani bildiradi, kimlar kiradi">${esc(c.note)}</textarea>`)}
+  <div class="acts"><button class="btn pri">${id?'Saqlash':'Yaratish'}</button><button type="button" class="btn" data-${id?`open="g:${esc(id)}"`:'x'}>Bekor qilish</button></div></form></div>`},
+ boardForm(isNew){const b=isNew?{title:'',note:''}:B();
+  return head({kind:isNew?'Yangi doska':'Doska',t:isNew?'Doska yaratish':(b.title||'Nomsiz doska')})+`<div class="dr-b"><form data-form="${isNew?'board-new':'board'}">
+  ${fld('Sarlavha *',inp('title',b.title,'required placeholder="masalan, «Qora bozor» guruhi" autocomplete="off"'))}
+  ${fld('Izoh',`<textarea name="note" placeholder="Doska maqsadi, ish raqami, manbalar">${esc(b.note)}</textarea>`)}
+  ${isNew?fld('Shablon',`<select name="tpl"><option value="3">Bo‘sh doska, 3 ustun (Tashkilotchilar · Ijrochilar · Aloqalar)</option><option value="0">Butunlay bo‘sh</option><option value="copy">Joriy doskadan nusxa</option></select>`):''}
+  <div class="acts"><button class="btn pri">${isNew?'Yaratish':'Saqlash'}</button><button type="button" class="btn" data-x>Bekor qilish</button></div></form>
+  ${isNew?'':`<section><h3>Boshqa amallar</h3><div class="acts" style="border:0;padding:0"><button type="button" class="btn" data-act="board-dup">Nusxa olish</button>${b.seed?`<button type="button" class="btn" data-act="board-reset">Asl holiga qaytarish</button>`:''}<button type="button" class="btn danger" data-act="board-del"${ST.boards.length<2?' disabled title="Yagona doskani o‘chirib bo‘lmaydi"':''}>Doskani o‘chirish</button></div></section>`}</div>`},
+ add(){const b=B(),m=ADD.mode,f=ADD.found;
+  const seg=`<div class="seg" role="tablist">${[['pinfl','JShShIR bo‘yicha'],['pass','Pasport bo‘yicha'],['man','Qo‘lda']].map(x=>`<button type="button" role="tab" aria-selected="${m===x[0]}" class="${m===x[0]?'on':''}" data-act="add-mode" data-m="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  let body='';
+  if(m==='man')body=`<form data-form="add-man">${manFields({})}<div class="sep"></div>${common(b,{},ADD.to)}<div class="acts"><button class="btn pri">Doskaga qo‘shish</button><button type="button" class="btn" data-x>Bekor qilish</button></div></form>`;
+  else{
+   const isP=m==='pinfl';
+   body=`<form data-form="lookup"><div class="f${ADD.err?' err':''}"><span>${isP?'JShShIR (14 raqam)':'Pasport seriyasi va raqami'}</span><div class="qrow"><input name="q" value="${esc(ADD.q)}" ${isP?'inputmode="numeric" maxlength="14" placeholder="31503880170023"':'maxlength="9" placeholder="AB1234567" style="text-transform:uppercase"'} autocomplete="off" aria-describedby="qh"><button class="btn pri">Qidirish</button></div>
+   ${ADD.err?`<span class="msg">${esc(ADD.err)}</span>`:''}<span class="hint" id="qh">${isP?'1-raqam — jins va asr (3/4 — 1900-yillar, 5/6 — 2000-yillar), 2–7-raqamlar — tug‘ilgan sana KKOOYY.':'2 ta lotin harfi va 7 ta raqam.'} <button type="button" class="chip" style="border:0;cursor:pointer" data-act="sample">namuna</button></span></div></form>`;
+   if(f){const dup=Object.values(b.people).find(p=>(p.pinfl&&p.pinfl===f.pinfl)||(p.pass&&p.pass===f.pass));
+    body+=`<div class="rc"><img class="av" src="${esc(f.ph)}" alt=""><div><b>${esc(f.fam+' '+f.ism+' '+f.ota)}</b><span class="chip">Manba: YIDXP «Shaxs» reestri · to‘qima</span>
+    <dl class="kv"><dt>Tug‘ilgan</dt><dd>${esc(f.birth)} · ${f.g==='F'?'ayol':'erkak'}</dd><dt>JShShIR</dt><dd class="mono">${esc(f.pinfl)}</dd><dt>Pasport</dt><dd class="mono">${esc(f.pass)}</dd><dt>Manzil</dt><dd>${esc(f.addr)}</dd></dl></div></div>
+    ${dup?`<div class="warn">Bu shaxs doskada allaqachon bor: ${esc(dup.n)}<button type="button" class="btn" data-open="p:${esc(dup.id)}">Ochish</button></div>`:`<form data-form="add-reg">${common(b,{},ADD.to)}<div class="acts"><button class="btn pri">Doskaga qo‘shish</button><button type="button" class="btn" data-act="add-clear">Boshqa shaxs</button></div></form>`}`}
+   else body+=`<p class="muted">Ma’lumot reestrdan olinadi: F.I.Sh., tug‘ilgan sana, pasport, manzil va fotosurat. Shundan so‘ng lavozim, ustun va izohni kiritasiz.</p>`;
+  }
+  const tn=ADD.to==='top'?'Yuqori bo‘g‘in':(b.cols.find(c=>c.id===ADD.to)||{}).t||'';
+  return head({kind:'Yangi odam'+(tn?' · '+tn:''),t:'Odam qo‘shish'})+`<div class="dr-b">${seg}${body}</div>`},
+ pEdit(id){const b=B(),p=b.people[id];if(!p)return '';const man=p.via==='man';
+  return head({kind:'Tahrirlash',t:p.n,av:av(p),col:tagOf(b,p).c})+`<div class="dr-b"><form data-form="p-edit" data-id="${esc(id)}">
+  ${man?manFields(p):fld('Ko‘rsatiladigan ism',inp('n',p.n,'required autocomplete="off"'),p.via==='cast'?'':'Shaxsiy ma’lumotlar reestrdan olingan va bu yerda o‘zgartirilmaydi.')}
+  <div class="sep"></div>${common(b,p,where(b,id))}
+  <div class="acts"><button class="btn pri">Saqlash</button><button type="button" class="btn" data-open="p:${esc(id)}">Bekor qilish</button></div></form></div>`}
+};
+let cur='';
+const open=key=>{cur=key;const [t,...r]=key.split(':'),v=r.join(':');
+ const html=t==='p'?views.p(v):t==='g'?views.g(v):t==='col-new'?views.colForm(''):t==='col-edit'?views.colForm(v):t==='board-new'?views.boardForm(1):t==='board-edit'?views.boardForm(0):t==='add'?views.add():t==='p-edit'?views.pEdit(v):'';
+ if(!html){close();return}
+ selId=(t==='p'||t==='g'||t==='p-edit')?(t==='p-edit'?'p:'+v:key):'';draw();
+ const keep=ov.classList.contains('on');
+ ov.innerHTML=`<div class="dr" role="dialog" aria-modal="true" aria-labelledby="drT"${keep?' style="animation:none"':''}>${html}</div>`;ov.classList.add('on');ov.setAttribute('aria-hidden','false');
+ (ov.querySelector('form input:not([type=hidden]):not([type=radio]):not([type=file])')||ov.querySelector('.x')).focus();
+};
+const close=()=>{ov.classList.remove('on');ov.setAttribute('aria-hidden','true');ov.innerHTML='';const id=selId;selId='';cur='';draw();if(id)oc.querySelector(`[data-open="${CSS.escape(id)}"]`)?.focus()};
+const now=()=>{const d=new Date();return dmy(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+/* ---------- Amallar ---------- */
+const act=(a,d)=>{const b=B();
+ switch(a){
+  case 'board-new':open('board-new');break;
+  case 'board-edit':open('board-edit');break;
+  case 'board-dup':{const c=JSON.parse(JSON.stringify(b));c.id=uid('b');delete c.seed;c.title=b.title+' (nusxa)';ST.boards.push(c);ST.cur=c.id;save();close();toast('Doska nusxasi yaratildi');break}
+  case 'board-del':if(ST.boards.length<2)break;if(!confirm('«'+b.title+'» doskasi va undagi '+count(b)+' kishi o‘chiriladi. Davom etasizmi?'))break;ST.boards=ST.boards.filter(x=>x!==b);ST.cur=ST.boards[0].id;save();close();toast('Doska o‘chirildi');break;
+  case 'board-reset':if(!confirm('Doska boshlang‘ich holatiga qaytariladi, kiritilgan o‘zgarishlar yo‘qoladi. Davom etasizmi?'))break;Object.assign(b,seedKorleone());save();close();toast('Doska asl holiga qaytarildi');break;
+  case 'col-new':open('col-new');break;
+  case 'col-edit':open('col-edit:'+d.id);break;
+  case 'col-move':{const i=b.cols.findIndex(c=>c.id===d.id),j=i+ +d.d;if(i<0||j<0||j>=b.cols.length)break;const [c]=b.cols.splice(i,1);b.cols.splice(j,0,c);save();open('g:'+d.id);break}
+  case 'col-del':{const c=b.cols.find(x=>x.id===d.id);if(!c)break;if(c.ids.length&&!confirm('«'+c.t+'» ustuni va undagi '+c.ids.length+' kishi doskadan olib tashlanadi. Davom etasizmi?'))break;c.ids.slice().forEach(id=>removePerson(b,id));b.cols=b.cols.filter(x=>x!==c);save();close();toast('Ustun o‘chirildi');break}
+  case 'add':ADD={to:d.to||(b.cols[0]?b.cols[0].id:'top'),mode:ADD.mode||'pinfl',found:null,err:'',q:''};open('add');break;
+  case 'add-mode':ADD.mode=d.m;ADD.found=null;ADD.err='';ADD.q='';open('add');break;
+  case 'add-clear':ADD.found=null;ADD.q='';ADD.err='';open('add');break;
+  case 'sample':{const q=ov.querySelector('[name=q]');if(q){q.value=ADD.mode==='pinfl'?'3'+['150388','220791','040585','110102'][Math.random()*4|0]+String(Math.random()*1e7|0).padStart(7,'0'):SER[Math.random()*6|0]+String(Math.random()*1e7|0).padStart(7,'0');q.focus()}break}
+  case 'p-edit':open('p-edit:'+d.id);break;
+  case 'p-del':{const p=b.people[d.id];if(!p||!confirm('«'+p.n+'» doskadan olib tashlansinmi?'))break;removePerson(b,d.id);save();close();toast(p.n+' olib tashlandi');break}
+ }
+};
+const applyCommon=(b,p,fd)=>{p.r=(fd.r||'').trim();p.tag=(fd.tag||'').trim();if(!p.tag)delete p.tc;p.boss=fd.boss||'';p.d=(fd.d||'').trim();place(b,p.id,fd.to||'top')};
+const markErr=(f,name,msg)=>{const i=f.querySelector(`[name=${name}]`),w=i&&i.closest('.f');if(!w)return;w.classList.add('err');w.querySelector('.msg')?.remove();w.insertAdjacentHTML('beforeend',`<span class="msg">${esc(msg)}</span>`);i.focus()};
+const manVals=async(f,fd,p)=>{
+ const fam=(fd.fam||'').trim(),ism=(fd.ism||'').trim(),pin=(fd.pinfl||'').trim(),pas=(fd.pass||'').trim().toUpperCase().replace(/\s/g,'');
+ if(!fam){markErr(f,'fam','Familiyani kiriting');return null}
+ if(!ism){markErr(f,'ism','Ismni kiriting');return null}
+ if(pin){const e=pinflCheck(pin);if(e){markErr(f,'pinfl',e);return null}}
+ if(pas){const e=passCheck(pas);if(e){markErr(f,'pass',e);return null}}
+ const b=B(),dup=Object.values(b.people).find(x=>x.id!==p.id&&((pin&&x.pinfl===pin)||(pas&&x.pass===pas)));
+ if(dup){markErr(f,pin&&dup.pinfl===pin?'pinfl':'pass','Bu hujjat doskadagi «'+dup.n+'» shaxsiga tegishli');return null}
+ const ph=await readPhoto(f.querySelector('[name=photo]').files[0]);
+ Object.assign(p,{fam,ism,ota:(fd.ota||'').trim(),g:fd.g,birth:(fd.birth||'').trim(),pinfl:pin,pass:pas,addr:(fd.addr||'').trim(),n:fam+' '+ism});
+ if(ph)p.ph=ph;return p;
+};
+const submit=async(kind,fd,f)=>{const b=B();
+ if(kind==='board-new'){const t=(fd.title||'').trim();if(!t)return markErr(f,'title','Sarlavhani kiriting');
+  let nb;if(fd.tpl==='copy'){nb=JSON.parse(JSON.stringify(b));delete nb.seed}else nb={top:[],people:{},cols:fd.tpl==='3'?[['Tashkilotchilar',1],['Ijrochilar',3],['Aloqalar',5]].map(x=>({id:uid('c'),t:x[0],col:PAL[x[1]][1],note:'',ids:[]})):[]};
+  Object.assign(nb,{id:uid('b'),title:t,note:(fd.note||'').trim()});ST.boards.push(nb);ST.cur=nb.id;save();close();toast('«'+t+'» doskasi yaratildi');return}
+ if(kind==='board'){const t=(fd.title||'').trim();if(!t)return markErr(f,'title','Sarlavhani kiriting');b.title=t;b.note=(fd.note||'').trim();save();close();toast('Doska saqlandi');return}
+ if(kind==='col'){const t=(fd.t||'').trim();if(!t)return markErr(f,'t','Ustun nomini kiriting');
+  let c=f.dataset.id&&b.cols.find(x=>x.id===f.dataset.id);if(!c){c={id:uid('c'),ids:[]};b.cols.push(c)}
+  Object.assign(c,{t,col:fd.col||PAL[1][1],note:(fd.note||'').trim()});save();open('g:'+c.id);toast(f.dataset.id?'Ustun saqlandi':'Ustun yaratildi');return}
+ if(kind==='lookup'){const q=(fd.q||'').trim().toUpperCase().replace(/\s/g,'');ADD.q=q;ADD.found=null;
+  const e=ADD.mode==='pinfl'?pinflCheck(q):passCheck(q);if(e){ADD.err=e;open('add');return}
+  ADD.err='';ADD.found=ADD.mode==='pinfl'?fromPinfl(q):fromPinfl(pinflFromPass(q),q);open('add');return}
+ if(kind==='add-reg'){const r=ADD.found;if(!r)return;const p={...r,id:uid('p'),n:r.fam+' '+r.ism,via:ADD.mode,at:now()};b.people[p.id]=p;applyCommon(b,p,fd);save();toast(p.n+' doskaga qo‘shildi');open('p:'+p.id);return}
+ if(kind==='add-man'){const p={id:uid('p'),via:'man',at:now()};if(!await manVals(f,fd,p))return;b.people[p.id]=p;applyCommon(b,p,fd);save();toast(p.n+' doskaga qo‘shildi');open('p:'+p.id);return}
+ if(kind==='p-edit'){const p=b.people[f.dataset.id];if(!p)return;
+  if(p.via==='man'){if(!await manVals(f,fd,p))return}else{const n=(fd.n||'').trim();if(!n)return markErr(f,'n','Ismni kiriting');p.n=n}
+  if(fd.boss===p.id)fd.boss='';applyCommon(b,p,fd);save();toast('Saqlandi');open('p:'+p.id);return}
 };
 
-const open=id=>{selId=id;draw();ov.innerHTML=`<div class="dr" role="dialog" aria-modal="true" aria-labelledby="drT">${body(id)}</div>`;ov.classList.add('on');ov.setAttribute('aria-hidden','false');ov.querySelector('.x').focus()};
-const close=()=>{ov.classList.remove('on');ov.setAttribute('aria-hidden','true');ov.innerHTML='';const id=selId;selId='';draw();oc.querySelector(`[data-id="${id}"]`)?.focus()};
-oc.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)open(b.dataset.id)});
-ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-x]')){close();return}const b=e.target.closest('button[data-id]');if(b)open(b.dataset.id)});
+/* ---------- Hodisalar ---------- */
+document.addEventListener('click',e=>{
+ if(e.target===ov||e.target.closest('[data-x]')){close();return}
+ const a=e.target.closest('[data-act]');if(a){act(a.dataset.act,a.dataset);return}
+ const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);return}
+ const t=e.target.closest('[data-board]');if(t&&t.dataset.board!==ST.cur){ST.cur=t.dataset.board;save();if(ov.classList.contains('on'))close();else draw()}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;submit(f.dataset.form,Object.fromEntries(new FormData(f)),f)});
+document.addEventListener('input',e=>{const w=e.target.closest('.f.err');if(w){w.classList.remove('err');w.querySelector('.msg')?.remove()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ov.classList.contains('on'))close();else if(EMB)try{parent.closeOverlay()}catch(x){}});
+// Sudrab ko‘chirish: odamni boshqa ustunga yoki yuqori bo‘g‘inga
+oc.addEventListener('dragstart',e=>{const el=e.target.closest('[data-pid]');if(!el)return;drag=el.dataset.pid;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag)});
+oc.addEventListener('dragend',()=>{drag='';oc.querySelectorAll('.dragging,.drop').forEach(x=>x.classList.remove('dragging','drop'))});
+oc.addEventListener('dragover',e=>{if(!drag)return;const z=e.target.closest('[data-drop]');oc.querySelectorAll('.drop').forEach(x=>x!==z&&x.classList.remove('drop'));if(!z)return;e.preventDefault();z.classList.add('drop')});
+oc.addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(!drag||!z)return;e.preventDefault();const b=B(),bef=e.target.closest('[data-pid]');const before=bef&&bef.dataset.pid!==drag?bef.dataset.pid:'';
+ const from=where(b,drag);place(b,drag,z.dataset.drop,before);save();const p=b.people[drag];drag='';draw();
+ if(from!==z.dataset.drop)toast(p.n+' → '+(z.dataset.drop==='top'?'Yuqori bo‘g‘in':b.cols.find(c=>c.id===z.dataset.drop).t))});
 draw();
 }
 </script>
