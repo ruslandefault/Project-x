@@ -293,13 +293,13 @@ P.chat = {
   sub: "Yopiq tarmoq ichida ishlaydigan lokal til modeli: tabiiy tilda savol-javob, xulosa va hisobotlar (TZ 4.2.6.3)",
   sections: [['cs', 'Tavsiyalar'], ['cw', 'Suhbat']],
   render: function () {
-    S.chat = S.chat || [{ me: 0, h: "Assalomu alaykum, <b>" + esc(me().user) + "</b>! Men Vulqon tizimining ichki SI yordamchisiman. Kriminogen vaziyat, prognozlar, integratsiya holati va hisobotlar bo'yicha yordam beraman." }];
+    S.chat = S.chat || [{ me: 0, h: "Assalomu alaykum, <b>" + esc(me().user) + "</b>! Men Lava tizimining ichki SI yordamchisiman. Kriminogen vaziyat, prognozlar, integratsiya holati va hisobotlar bo'yicha yordam beraman." }];
     var sugg = ["Farg'onadagi norozilik indeksi qanday?", "Sergelidagi o'g'riliklar o'chog'i haqida", 'Haftalik xulosa tayyorla', 'Integratsiyada qaysi manbalar kechikyapti?', 'Uyushgan guruhlar bo\'yicha yangiliklar'];
     return pageHead(this, '<button class="btn" data-act="chatClear">' + icon('refresh', 16) + ' Yangi suhbat</button>') +
       '<div class="g g-12">' +
       '<div class="stack">' + card({ id: 'cs', ic: 'msg', title: 'Tez savollar', body: '<div class="sugg">' + sugg.map(function (s) { return '<button data-act="chatAsk" data-q="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' }) +
       '<div class="note">' + icon('lock', 18) + '<div>Model <b>ichki SI serverida</b> ishlaydi; Internet va tashqi messenjerlarga ulanmaydi. Barcha so\'rovlar audit jurnaliga yoziladi.</div></div></div>' +
-      '<section class="card chat" id="sec-cw"><div class="card-h tint"><div class="ch-ic">' + icon('sparkles', 17) + '</div><h3>Suhbat<span class="sub">Vulqon-LLM (lokal) · v0.9</span></h3><div class="right"><span class="pill p-green">faol</span></div></div>' +
+      '<section class="card chat" id="sec-cw"><div class="card-h tint"><div class="ch-ic">' + icon('sparkles', 17) + '</div><h3>Suhbat<span class="sub">Lava-LLM (lokal) · v0.9</span></h3><div class="right"><span class="pill p-green">faol</span></div></div>' +
       '<div class="msgs" id="msgs">' + S.chat.map(function (m) { return '<div class="msg ' + (m.me ? 'me' : 'bot') + '">' + m.h + '</div>'; }).join('') + '</div>' +
       '<form class="composer" id="chatForm"><input class="inp" id="chatInp" placeholder="Savolingizni yozing..." autocomplete="off"><button class="btn btn-pri" type="submit">' + icon('send', 16) + '</button></form></section></div>';
   },

@@ -73,3 +73,17 @@ function icon(n, s, cls) {
   s = s || 18;
   return '<svg class="i ' + (cls || '') + '" viewBox="0 0 24 24" style="width:' + s + 'px;height:' + s + 'px">' + (ICONS[n] || '') + '</svg>';
 }
+
+/* Lava logosi (loyiha uchun chizilgan, erkin): olov ichida lava tomchisi.
+   mode: 'mono' — oq olov, tomchi teshik (gradient fon ustida); 'color' — mustaqil rangli belgi */
+var LAVA_FLAME = 'M32 3C35 14 51 22 51 40c0 11.5-8.5 21-19 21S13 51.5 13 40c0-10 6-16.5 10.5-22.5 1 5.5 3 9 6.5 10.5C29 20 29.5 11 32 3z';
+var LAVA_DROP = 'M32 29c3.5 6 8.5 10 8.5 16.5 0 5-3.8 9-8.5 9s-8.5-4-8.5-9C23.5 39 28.5 35 32 29z';
+function lavaLogo(sz, mode) {
+  sz = sz || 24;
+  if (mode === 'color') {
+    var id = 'lvG' + Math.random().toString(36).slice(2, 7);
+    return '<svg class="lava-logo" viewBox="0 0 64 64" width="' + sz + '" height="' + sz + '" aria-label="Lava"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB547"/><stop offset=".45" stop-color="#FF6A2B"/><stop offset="1" stop-color="#E5304A"/></linearGradient></defs>' +
+      '<path d="' + LAVA_FLAME + '" fill="url(#' + id + ')"/><path d="' + LAVA_DROP + '" fill="#fff"/><circle cx="28.6" cy="45.5" r="2.2" fill="#FF8A3D" opacity=".55"/></svg>';
+  }
+  return '<svg class="lava-logo" viewBox="0 0 64 64" width="' + sz + '" height="' + sz + '" aria-label="Lava"><path fill="#fff" fill-rule="evenodd" d="' + LAVA_FLAME + LAVA_DROP + '"/><circle cx="28.6" cy="45.5" r="2.2" fill="#fff" opacity=".85"/></svg>';
+}

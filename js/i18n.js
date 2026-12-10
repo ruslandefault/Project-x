@@ -21,7 +21,7 @@
 
   /* ---------- Kirill yozuvida qoldirilmaydigan (lotincha qoladigan) so'zlar ---------- */
   var KEEP = {};
-  ('JPG JPEG PNG MP4 MP3 GIS TRC20 ERC20 SRC APP SEC AUC-ROC PDF USB KPI CDC IP IMEI IMSI OSINT SIEM API GPS SMS HUMO UZCARD UzCard ID OCR ETL CPU RAM GPU LLM RBAC ABAC CSV XLSX XLS DOCX DOC JSON XML HTML HTTP HTTPS REST URL SQL DB VPN NFC SSD HDD LAN WAN TLS SSL AES RSA SHA MD5 Wi-Fi WiFi Bluetooth Telegram WhatsApp Instagram Facebook TikTok YouTube Kafka Select Alert PostgreSQL ClickHouse Kubernetes Docker Linux Windows Excel Word Esc Ctrl Shift Alt Enter Tab F CCTV QR DNA DNK MAC SIM eSIM ANPR LPR AI ML BI GIS PWA SSO LDAP OAuth JWT Grafana Prometheus Elastic Elasticsearch Neo4j Redis MinIO Nginx NVIDIA A100 H100 Llama Qwen Mistral GPT BERT XGBoost Prophet ARIMA LSTM SHAP AUC ROC F1 RMSE MAE MAPE R2 Vulqon').split(' ').forEach(function (w) { KEEP[w] = 1; });
+  ('JPG JPEG PNG MP4 MP3 GIS TRC20 ERC20 SRC APP SEC AUC-ROC PDF USB KPI CDC IP IMEI IMSI OSINT SIEM API GPS SMS HUMO UZCARD UzCard ID OCR ETL CPU RAM GPU LLM RBAC ABAC CSV XLSX XLS DOCX DOC JSON XML HTML HTTP HTTPS REST URL SQL DB VPN NFC SSD HDD LAN WAN TLS SSL AES RSA SHA MD5 Wi-Fi WiFi Bluetooth Telegram WhatsApp Instagram Facebook TikTok YouTube Kafka Select Alert PostgreSQL ClickHouse Kubernetes Docker Linux Windows Excel Word Esc Ctrl Shift Alt Enter Tab F CCTV QR DNA DNK MAC SIM eSIM ANPR LPR AI ML BI GIS PWA SSO LDAP OAuth JWT Grafana Prometheus Elastic Elasticsearch Neo4j Redis MinIO Nginx NVIDIA A100 H100 Llama Qwen Mistral GPT BERT XGBoost Prophet ARIMA LSTM SHAP AUC ROC F1 RMSE MAE MAPE R2 Lava').split(' ').forEach(function (w) { KEEP[w] = 1; });
   var KEEP_RU = {};
 
   /* ---------- Transliteratsiya ---------- */

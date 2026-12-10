@@ -166,7 +166,7 @@
     if (document.getElementById('wall')) return;
     var lv = level(), w = document.createElement('div');
     w.id = 'wall'; w.className = 'wall'; w.setAttribute('data-theme', 'dark'); w.setAttribute('role', 'dialog');
-    w.innerHTML = '<header class="w-h"><span class="w-logo">' + icon('volcano', 22) + '</span><div><b>Vulqon · Vaziyat markazi</b><small>' + esc(stats().place) + '</small></div>' +
+    w.innerHTML = '<header class="w-h"><span class="w-logo">' + lavaLogo(26) + '</span><div><b>Lava · Vaziyat markazi</b><small>' + esc(stats().place) + '</small></div>' +
       '<span class="w-lv lv-' + lv[1] + '">' + icon(lv[2], 16) + ' Vaziyat: ' + lv[0] + '</span><span class="sp"></span>' +
       '<span class="dlive on"><i></i><b>JONLI</b></span><div class="w-clock"><b id="wClock">--:--:--</b><small>' + D.dstr(D.NOW) + '</small></div>' +
       '<button class="w-x" data-act="dashWallClose" data-tip="Chiqish (Esc)">' + icon('x', 20) + '</button></header>' +

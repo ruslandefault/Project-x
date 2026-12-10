@@ -43,3 +43,6 @@ Yashirin «Korleone oilasi» sxemasida (`ierarxiya.html`) personajni o'ynagan ak
 | mccluskey.jpg | Sterling Hayden | [File:Sterling Hayden 1953 Alt Edit.jpg](https://commons.wikimedia.org/wiki/File:Sterling_Hayden_1953_Alt_Edit.jpg) | Affiliated Magazines | Public domain |
 
 CC BY-SA fotolar (michael, carlo) kesilgan — o'zgartirilgan nusxa ham shu litsenziya ostida.
+
+## Logo
+- `assets/lava-logo.svg` va `js/icons.js` dagi `lavaLogo()` — "Lava" belgisi (olov ichida lava tomchisi), loyiha uchun noldan chizilgan SVG; tashqi manba yo'q.

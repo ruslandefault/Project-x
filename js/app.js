@@ -46,11 +46,11 @@ function renderShell() {
   var app = document.getElementById('app');
   if (!S.authed) { app.className = ''; app.innerHTML = loginView(); return; }
   var g = groupOf(S.page), p = P[S.page], R = me();
-  var rail = '<aside class="rail"><div class="logo" data-go="' + homePage() + '" style="cursor:pointer" data-tip="Vulqon">' + icon('volcano', 24) + '</div>' +
+  var rail = '<aside class="rail"><div class="logo" data-go="' + homePage() + '" style="cursor:pointer" data-tip="Lava">' + lavaLogo(28) + '</div>' +
     GROUPS_NAV.filter(function (x) { return !x.bottom && x.roles.indexOf(S.role) >= 0; }).map(function (x) { return '<a class="rail-item ' + (x === g ? 'on' : '') + '" href="#/' + x.pages[0] + '"><span class="ic">' + icon(x.ic, 20) + '</span>' + x.label + '</a>'; }).join('') +
     '<div class="rail-sp"></div><a class="rail-item ' + (g.id === 'help' ? 'on' : '') + '" href="#/guide"><span class="ic">' + icon('help', 20) + "</span>Qo'llanma</a></aside>";
   var q = (S.sideQ || '').toLowerCase();
-  var side = '<aside class="side"><div class="brand"><div class="brand-top"><span class="b-ic">' + icon('shield', 15) + '</span>Vulqon · TQ maxsus AT<span class="dot-live" data-tip="Tizim ishlamoqda"></span></div>' +
+  var side = '<aside class="side"><div class="brand"><div class="brand-top"><span class="b-ic">' + icon('shield', 15) + '</span>Lava · TQ maxsus AT<span class="dot-live" data-tip="Tizim ishlamoqda"></span></div>' +
     '<div class="role-card"><div class="role-badge">' + R.short + '</div><div style="min-width:0"><b>' + esc(R.name) + '</b><small>' + esc(R.user) + '</small></div><button class="role-sw" data-act="roleMenu" data-tip="Rolni almashtirish (demo)">' + icon('refresh', 15) + '</button></div>' +
     '<div class="brand-chips"><span class="bchip w">' + R.chips[0] + '</span><span class="bchip">' + R.chips[1] + '</span><span class="bchip">36 manba</span></div></div>' +
     '<div class="side-title"><div><h3>' + esc(GTITLE[g.id]) + '</h3><small>' + g.pages.length + ' sahifa · ' + (p.sections || []).length + " bo'lim</small></div><button class=\"sq-btn\" data-act=\"collapse\" data-tip=\"Panelni yig'ish\">" + icon('chevL', 16) + '</button></div>' +
@@ -59,7 +59,7 @@ function renderShell() {
     '<div class="side-label">BO\'LIMLAR</div><div id="anchors">' + (p.sections || []).filter(function (s) { return !q || (s[1] + ' ' + I18N.t(s[1])).toLowerCase().indexOf(q) >= 0; }).map(function (s, i) { return '<div class="anchor ' + (i === 0 ? 'on' : '') + '" data-anchor="' + s[0] + '">' + esc(s[1]) + '</div>'; }).join('') + '</div>' +
     '<div class="data-status"><h4>' + icon('clock', 15) + " Ma'lumotlar holati</h4><div class=\"ds-row\">Jinoyatlar (CDC)<b>01.12.2026 10:39</b></div><div class=\"ds-row\">\"Xavfsiz shahar\"<b>real vaqt · 1.8 s</b></div><div class=\"ds-row\">Integratsiya<b>" + D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length + ' / 36 manba</b></div><div class="ds-row">SI serveri<b class="t-green">● faol (ichki)</b></div></div></aside>';
   var top = '<header class="topbar"><button class="icon-btn" data-act="collapse" data-tip="Yon panel">' + icon('panel', 19) + '</button>' +
-    '<div class="crumbs"><span class="c-ic">' + icon(g.ic, 16) + '</span><span class="cm">Vulqon</span><span class="sep">' + icon('chevR', 14) + '</span><span class="cm">' + esc(GTITLE[g.id]) + '</span><span class="sep">' + icon('chevR', 14) + '</span><b>' + esc(p.title) + '</b></div>' +
+    '<div class="crumbs"><span class="c-ic">' + icon(g.ic, 16) + '</span><span class="cm">Lava</span><span class="sep">' + icon('chevR', 14) + '</span><span class="cm">' + esc(GTITLE[g.id]) + '</span><span class="sep">' + icon('chevR', 14) + '</span><b>' + esc(p.title) + '</b></div>' +
     '<div class="tb-right"><span class="badge-demo" data-tip="Barcha shaxslar va raqamlar to\'qima — faqat namoyish uchun">' + icon('info', 14) + "<span>Demo ma'lumotlar</span></span>" +
     '<a class="btn-ai" href="#/chat">' + icon('sparkles', 15) + "<span>SI'dan so'rash</span></a>" +
     '<button class="icon-btn" data-act="palette" data-tip="Qidiruv (/)">' + icon('search', 19) + '</button>' +
@@ -93,7 +93,7 @@ function observeAnchors() {
 /* ---------------- Kirish oynasi (A1 ssenariy) ---------------- */
 function loginView() {
   var tok = (S.loginMode || 'pw') === 'token';
-  return '<div class="login"><div class="login-l"><div class="row" style="position:relative;gap:12px"><div class="logo" style="margin:0;background:rgba(255,255,255,.2);box-shadow:none">' + icon('volcano', 24) + '</div><b style="font-size:18px">Vulqon</b><span class="bchip">DEMO</span></div>' +
+  return '<div class="login"><div class="login-l"><div class="row" style="position:relative;gap:12px"><div class="logo" style="margin:0;background:rgba(255,255,255,.2);box-shadow:none">' + lavaLogo(28) + '</div><b style="font-size:18px">Lava</b><span class="bchip">DEMO</span></div>' +
     '<div><h1>Tezkor qidiruv<br>maxsus axborot tizimi</h1><p>Kriminogen vaziyatni real vaqtda tahlil qilish, xavflarni oldindan aniqlash va qaror qabul qilishni qo\'llab-quvvatlovchi yagona platforma.</p></div>' +
     '<div class="login-feats">' + [['activity', 'Real vaqt monitoringi'], ['sparkles', 'SI tahlili va prognoz'], ['workflow', '36 ta manba integratsiyasi'], ['shield', 'Yopiq kontur va audit']].map(function (f) { return '<div>' + icon(f[0], 18) + f[1] + '</div>'; }).join('') + '</div></div>' +
     '<div class="login-r">' + langSwitch('login-lang') + '<form class="login-box" id="loginForm">' +
@@ -190,7 +190,7 @@ document.addEventListener('keydown', function (e) {
 });
 /* Yashirin «Korleone oilasi» iyerarxiyasi — katta modal ichida ierarxiya.html (iframe, ?embed=1). */
 GA.hierarchy = function () {
-  openModal(modalHead('Ierarxiya doskalari', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1&v=4" title="Ierarxiya doskalari"></iframe>', {});
+  openModal(modalHead('Ierarxiya doskalari', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1&v=6" title="Ierarxiya doskalari"></iframe>', {});
   var m = document.querySelector('#overlay .modal'); if (m) m.classList.add('xl');
 };
 /* Yashirin tugma: Ctrl ni bosib turib O ni 3 marta bosish → Korleone oilasi iyerarxiyasi modalda.

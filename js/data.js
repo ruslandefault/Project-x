@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vulqon — DEMO ma'lumotlar.
+   Lava — DEMO ma'lumotlar.
    Barcha shaxslar, hodisalar va raqamlar TO'QIMA (fiktiv) bo'lib, faqat
    prototipni namoyish qilish uchun deterministik generator orqali yaratilgan.
    ========================================================================== */

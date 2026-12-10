@@ -337,7 +337,7 @@
   function inpOf(cv) { return document.getElementById(cv === 'mini' ? 'aiDockInp' : 'chatInp'); }
 
   function seed() {
-    S.chat = [{ me: 0, A: { steps: [], blocks: [{ t: 'text', h: 'Assalomu alaykum, <b>' + esc(me().user) + "</b>! Men Vulqon tizimining ichki SI yordamchisiman. Javoblarim interaktiv: diagrammani bosib tafsilotni ko'rasiz, ko'rinishni almashtirasiz, natijani yuklab olasiz yoki mas'ulga yuborasiz. Masalan:" }, { t: 'chips', items: CHIPS0 }] } }];
+    S.chat = [{ me: 0, A: { steps: [], blocks: [{ t: 'text', h: 'Assalomu alaykum, <b>' + esc(me().user) + "</b>! Men Lava tizimining ichki SI yordamchisiman. Javoblarim interaktiv: diagrammani bosib tafsilotni ko'rasiz, ko'rinishni almashtirasiz, natijani yuklab olasiz yoki mas'ulga yuborasiz. Masalan:" }, { t: 'chips', items: CHIPS0 }] } }];
     CV.main.ctx = null; CV.main.last = null;
   }
 
@@ -496,7 +496,7 @@
         card({ id: 'cs', ic: 'msg', title: 'Tez savollar', body: SUGG.map(function (g) { return '<div class="ai-sg"><div class="ai-sg-h">' + icon(g[0], 13) + ' ' + g[1] + '</div><div class="sugg">' + g[2].map(function (s) { return '<button data-act="chatAsk" data-q="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div></div>'; }).join('') }) +
         card({ id: 'cx', ic: 'layers', title: 'Suhbat konteksti', sub: 'keyingi savollarda saqlanadi', body: '<div id="aiCtx">' + ctxHTML() + '</div>' }) +
         '<div class="note">' + icon('lock', 18) + '<div>Model <b>ichki SI serverida</b> ishlaydi; Internet va tashqi messenjerlarga ulanmaydi. Barcha so\'rovlar audit jurnaliga yoziladi.</div></div></div>' +
-        '<section class="card chat ai-chat" id="sec-cw"><div class="card-h tint"><div class="ch-ic">' + icon('sparkles', 17) + '</div><h3>Suhbat<span class="sub">Vulqon-LLM (lokal) · v1.0</span></h3><div class="right"><span class="pill p-green">faol</span></div></div>' +
+        '<section class="card chat ai-chat" id="sec-cw"><div class="card-h tint"><div class="ch-ic">' + icon('sparkles', 17) + '</div><h3>Suhbat<span class="sub">Lava-LLM (lokal) · v1.0</span></h3><div class="right"><span class="pill p-green">faol</span></div></div>' +
         '<div class="msgs ai-msgs" id="msgs">' + S.chat.map(function (m, k) { return m.me ? meMsg(m.t) : aiMsg(m.A, k, 'main'); }).join('') + '</div>' +
         '<form class="composer ai-comp" id="chatForm"><textarea class="inp" id="chatInp" rows="1" placeholder="Savolingizni yozing... (Enter — yuborish, Shift+Enter — yangi qator)" autocomplete="off"></textarea><button class="btn btn-pri" type="submit" data-tip="Yuborish">' + icon('send', 16) + '</button></form></section></div>';
     },

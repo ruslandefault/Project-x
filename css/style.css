@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Vulqon — dizayn tizimi ("E-moliyaviy monitoring" uslubi asosida)
+   Lava — dizayn tizimi ("E-moliyaviy monitoring" uslubi asosida)
    ========================================================================== */
 :root {
   --bg: #F3F4F7; --bg-side: #F3F4F7; --card: #FFFFFF; --card-2: #FAFAFB;
@@ -45,7 +45,7 @@ svg.i { stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: rou
 .app.collapsed .side { visibility: hidden; padding: 0; overflow: hidden; }
 
 .rail { position: sticky; top: 0; height: 100vh; background: var(--card); border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 2px; overflow-y: auto; z-index: 20; }
-.logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #FF7A45, #E8467C 55%, #8B5CF6); display: grid; place-items: center; color: #fff; box-shadow: 0 8px 18px -6px rgba(232, 70, 124, .55); margin-bottom: 16px; }
+.logo { width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #FF8A3D, #F04A3C 55%, #C81E4A); display: grid; place-items: center; color: #fff; box-shadow: 0 8px 18px -6px rgba(232, 70, 124, .55); margin-bottom: 16px; }
 .rail-item { width: 74px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: 12px; color: var(--text-2); font-size: 11px; font-weight: 500; text-align: center; line-height: 1.2; }
 .rail-item .ic { width: 40px; height: 36px; display: grid; place-items: center; border-radius: 11px; transition: background .15s; }
 .rail-item:hover .ic { background: var(--hover); }
@@ -1424,7 +1424,7 @@ body.wall-on { overflow: hidden; }
 body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .wall { position: fixed; inset: 0; z-index: 90; background: radial-gradient(1200px 600px at 10% -10%, rgba(238, 106, 31, .12), transparent 60%), radial-gradient(900px 500px at 110% 110%, rgba(139, 92, 246, .14), transparent 60%), var(--bg); color: var(--text); display: flex; flex-direction: column; padding: 18px 26px 0; gap: 12px; animation: pop .25s ease; }
 .w-h { display: flex; align-items: center; gap: 14px; }
-.w-logo { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--pri-grad); color: #fff; }
+.w-logo { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #FF8A3D, #F04A3C 55%, #C81E4A); color: #fff; }
 .w-h b { font-size: 20px; display: block; } .w-h small { color: var(--muted); font-size: 13px; }
 .w-h .sp, .w-dots .sp { flex: 1; }
 .w-lv { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 15px; padding: 7px 14px; border-radius: 22px; }

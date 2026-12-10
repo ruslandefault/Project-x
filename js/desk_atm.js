@@ -233,6 +233,6 @@ function dkMonitor() {
   // Real foto (assets/pc/monitor.png, CC BY-SA 4.0 — CREDITS.md); ekran ustiga IIV qatlami ekran chegarasiga moslab qo'yiladi
   return '<button class="dk-pc" data-act="dkPc" data-tip="SI yordamchini ochish" aria-label="Kompyuter — SI yordamchi">' +
     '<img class="dk-pcimg" src="assets/pc/monitor.png" alt="" draggable="false">' +
-    '<div class="dk-pcscr"><div class="dk-pcin">' + dkEmblem(70) + '<b>VULQON</b><span>Tezkor qidiruv maxsus axborot tizimi</span><i class="dk-pcbar"><u></u></i><small>' + esc(me().user) + ' · sessiya faol<em>_</em></small></div><div class="dk-pcscan"></div><i class="dk-pcgloss"></i></div></button>';
+    '<div class="dk-pcscr"><div class="dk-pcin">' + dkEmblem(70) + '<b>LAVA</b><span>Tezkor qidiruv maxsus axborot tizimi</span><i class="dk-pcbar"><u></u></i><small>' + esc(me().user) + ' · sessiya faol<em>_</em></small></div><div class="dk-pcscan"></div><i class="dk-pcgloss"></i></div></button>';
 }
 GA.dkPc = function () { if (allowed('chat')) go('chat'); };
