@@ -94,7 +94,7 @@ function observeAnchors() {
 function loginView() {
   var tok = (S.loginMode || 'pw') === 'token';
   return '<div class="login"><div class="login-l"><div class="row" style="position:relative;gap:12px"><div class="logo" style="margin:0;background:rgba(255,255,255,.2);box-shadow:none">' + lavaLogo(28) + '</div><b style="font-size:18px">Lava</b><span class="bchip">DEMO</span></div>' +
-    '<div><h1>Tezkor qidiruv<br>maxsus axborot tizimi</h1><p>Kriminogen vaziyatni real vaqtda tahlil qilish, xavflarni oldindan aniqlash va qaror qabul qilishni qo\'llab-quvvatlovchi yagona platforma.</p></div>' +
+    '<div><h1>Zudlik bilan izlash<br>maxsus axborot tizimi</h1><p>Kriminogen vaziyatni real vaqtda tahlil qilish, xavflarni oldindan aniqlash va qaror qabul qilishni qo\'llab-quvvatlovchi yagona platforma.</p></div>' +
     '<div class="login-feats">' + [['activity', 'Real vaqt monitoringi'], ['sparkles', 'SI tahlili va prognoz'], ['workflow', '36 ta manba integratsiyasi'], ['shield', 'Yopiq kontur va audit']].map(function (f) { return '<div>' + icon(f[0], 18) + f[1] + '</div>'; }).join('') + '</div></div>' +
     '<div class="login-r">' + langSwitch('login-lang') + '<form class="login-box" id="loginForm">' +
     '<div><h2>Tizimga kirish</h2><p class="muted">Administrator bergan login va parol yoki USB-token (ERI)</p></div>' + seg('loginMode', [['pw', 'Login / parol'], ['token', 'USB-token (ERI)']], tok ? 'token' : 'pw') +
