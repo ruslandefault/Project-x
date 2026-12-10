@@ -15,55 +15,106 @@ function crimeRow(c, hl) {
 }
 var CRIME_COLS = [{ t: 'ID' }, { t: 'Sana / vaqt' }, { t: 'Hudud' }, { t: 'Jinoyat turi' }, { t: 'Holat' }, { t: 'Maxfiylik' }, { t: 'Xodim' }];
 
+/* ---------------- BOSH SAHIFA: filtrlar (davr × hudud × yo'nalish) ---------------- */
+var DASH_PERIODS = [['d30', "So'nggi 30 kun", "so'nggi 30 kun"], ['d7', "So'nggi 7 kun", "so'nggi 7 kun"], ['y', '2026 yil', 'yil boshidan']];
+// Yo'nalish → jinoyat turlari (null — barchasi); ochilish darajasiga tuzatish (p.p.)
+var DASH_DIRS = [['Barchasi', null], ["Og'ir jinoyatlar", ['murder', 'assault', 'robbery', 'injury', 'traffic']], ['Uyushgan', ['bribe', 'drugs', 'assault', 'robbery', 'fraud']], ['Kiber', ['cyber', 'fraud']], ['Giyohvandlik', ['drugs']]];
+var DASH_CLR = [0, 6.4, -3.9, -14.6, 9.1];
+var DASH_ANOM_TY = ['theft', 'robbery', 'hool', 'drugs'];
+function dnoise(i, k) { var x = Math.sin(i * 12.9898 + k * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x); }
+function sumArr(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+function dashFilter() {
+  var reg = S.f.dashReg || 'ALL', R = reg === 'ALL' ? null : D.RG[reg], chip = S.f.dashChip || 0, period = S.f.dashPeriod || 'd30';
+  var P0 = DASH_PERIODS.filter(function (p) { return p[0] === period; })[0] || DASH_PERIODS[0]; period = P0[0];
+  var regs = R ? [R] : D.REGIONS, ri = R ? D.REGIONS.indexOf(R) : 99;
+  var types = DASH_DIRS[chip] ? DASH_DIRS[chip][1] : null; if (!DASH_DIRS[chip]) chip = 0;
+  var share = types ? sumArr(types.map(function (t) { return D.TY[t].w; })) / sumArr(D.TYPES.map(function (t) { return t.w; })) : 1;
+  var ytd = R ? R.ytd : D.totals.ytd, pop = sumArr(regs.map(function (r) { return r.ytd; }));
+  var yoy = sumArr(regs.map(function (r) { return r.yoy * r.ytd; })) / pop, clearRate = sumArr(regs.map(function (r) { return r.clear * r.ytd; })) / pop + DASH_CLR[chip];
+  var base, labels;
+  if (period === 'y') { labels = D.MLABELS.slice(1); base = labels.map(function (_, i) { return sumArr(regs.map(function (r) { return r.monthly[i + 1]; })); }); }
+  else { var days = period === 'd7' ? 7 : 30; labels = D.DAYLABELS.slice(-days); base = (R ? R.daily : D.totals.daily).slice(-days); }
+  var off = period === 'y' ? 40 : 30 - base.length;
+  var series = base.map(function (v, i) { return Math.max(0, Math.round(v * share * (chip ? 0.85 + 0.3 * dnoise(i + off, chip * 7 + ri) : 1))); });
+  var ly = series.map(function (v, i) { return Math.round(v / (1 + yoy / 100) * (0.92 + 0.16 * dnoise(i + off, 31 + chip + ri))); });
+  var clr = series.map(function (v, i) { return Math.round(v * clamp(clearRate, 20, 97) / 100 * (period === 'y' ? 0.98 + 0.04 * dnoise(i, 53 + ri) : 0.9 + 0.2 * dnoise(i + off, 53 + chip + ri))); });
+  // Jinoyat turlari: yil boshidagi taqsimot → tanlangan hudud, davr va yo'nalishga
+  // (turlar yig'indisi dinamika jami bilan bir xil bo'lishi uchun me'yorlanadi)
+  var raw = D.totals.byType.filter(function (t) { return !types || types.indexOf(t.id) >= 0; }).map(function (t, i) { return { id: t.id, name: t.name, color: t.color, w: t.n * (R ? 0.85 + 0.3 * dnoise(i, ri + 11) : 1) }; });
+  var target = sumArr(series), rawSum = sumArr(raw.map(function (t) { return t.w; })) || 1;
+  var byType = raw.map(function (t) { return { id: t.id, name: t.name, color: t.color, n: Math.round(t.w / rawSum * target) }; }).filter(function (t) { return t.n > 0; }).sort(function (a, b) { return b.n - a.n; });
+  if (byType.length) byType[0].n += target - sumArr(byType.map(function (t) { return t.n; })); // yaxlitlash qoldig'i
+  return { reg: reg, R: R, ri: ri, chip: chip, types: types, share: share, period: period, plabel: P0[2], labels: labels, xEvery: period === 'd30' ? 4 : 1, series: series, ly: ly, clr: clr, byType: byType, typeTotal: sumArr(byType.map(function (t) { return t.n; })), ytd: ytd };
+}
+
 /* ---------------- BOSH SAHIFA ---------------- */
 P.dashboard = {
   g: 'home', title: 'Umumiy holat', ic: 'grid',
   sub: "Tezkor-qidiruv faoliyati bo'yicha umumiy holat, asosiy ko'rsatkichlar va SI ogohlantirishlari · real vaqtda yangilanadi",
   sections: [['kpi', 'Asosiy raqamlar'], ['dyn', 'Dinamika'], ['alerts', 'Ogohlantirishlar'], ['map', 'Hududlar xaritasi'], ['types', 'Jinoyat turlari'], ['feed', "So'nggi hodisalar"]],
   render: function () {
-    var T = D.totals, reg = S.f.dashReg || 'ALL', R = reg === 'ALL' ? null : D.RG[reg];
-    var daily = R ? R.daily : T.daily, ly = R ? R.daily.map(function (v, i) { return Math.round(v * T.dailyLY[i] / T.daily[i]); }) : T.dailyLY, clr = R ? R.daily.map(function (v, i) { return Math.round(v * T.dailyClr[i] / T.daily[i]); }) : T.dailyClr;
-    var today = daily[29], dlt = (today - mean(daily.slice(0, 29))) / mean(daily.slice(0, 29)) * 100;
-    var pend = D.persons.filter(function (p) { return p.status === 'pending' && p.score >= 60; }).length;
+    var F = dashFilter(), R = F.R, reg = F.reg, chip = F.chip;
+    var pend = D.persons.filter(function (p) { return p.status === 'pending' && p.score >= 60 && (!R || p.region === reg); }).length;
+    var anom = D.ANOMALIES.filter(function (a, i) { return (!R || reg === 'TSH') && (!F.types || F.types.indexOf(DASH_ANOM_TY[i]) >= 0); });
     var okSrc = D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length;
     var metric = S.f.dashMetric || 'risk';
+    var mapVal = D.REGIONS.map(function (r, i) {
+      var j = F.chip ? 0.86 + 0.28 * dnoise(i, chip) : 1;
+      return metric === 'risk' ? clamp(Math.round(r.risk * j), 5, 99) : metric === 'rate' ? Math.round(r.rate * F.share * j) : +clamp(r.clear + DASH_CLR[chip] + (j - 1) * 10, 30, 98).toFixed(1);
+    });
+    var mvMin = Math.min.apply(0, mapVal), mvMax = Math.max.apply(0, mapVal), mv = function (r) { return mapVal[D.REGIONS.indexOf(r)]; }, mnorm = function (v) { return (v - mvMin) / (mvMax - mvMin || 1) * 100; };
     var mapOpt = {
-      risk: { v: function (r) { return r.risk; }, c: null, tip: function (r) { return 'Xavf indeksi: ' + r.risk + ' / 100\nUstuvorlik: ' + r.priority; } },
-      rate: { v: function (r) { return r.rate; }, c: function (v) { return heatColor((v - 200) / 200 * 100); }, tip: function (r) { return '100 ming aholiga: ' + r.rate + ' ta jinoyat (yillik)'; } },
-      clear: { v: function (r) { return Math.round(r.clear); }, c: function (v) { return heatColor(100 - (v - 62) / 26 * 100); }, tip: function (r) { return 'Ochilish darajasi: ' + r.clear + '%'; }, f: function (v) { return v + '%'; } }
+      risk: { v: mv, c: null, tip: function (r) { return 'Xavf indeksi: ' + mv(r) + ' / 100\nUstuvorlik: ' + r.priority; } },
+      rate: { v: mv, c: function (v) { return heatColor(mnorm(v)); }, tip: function (r) { return '100 ming aholiga: ' + mv(r) + ' ta jinoyat (yillik)'; } },
+      clear: { v: mv, c: function (v) { return heatColor(100 - mnorm(v)); }, tip: function (r) { return 'Ochilish darajasi: ' + mv(r) + '%'; }, f: function (v) { return v + '%'; } }
     }[metric];
-    var last = D.crimes.filter(function (c) { return reg === 'ALL' || c.region === reg; }).slice(0, 8);
+    var last = D.crimes.filter(function (c) { return (!R || c.region === reg) && (!F.types || F.types.indexOf(c.type) >= 0); }).slice(0, 8);
+    var ujg = D.GROUPS.filter(function (g) { return g.id === 'UJG-022'; })[0];
     var alerts = [
-      { ic: 'megaphone', c: 'red', t: "Farg'ona v.: norozilik indeksi " + D.RG.FAR.protest + ' (chegara 65)', d: "Qo'qon sh.da gaz ta'minotidagi uzilish, ijtimoiy tarmoqlarda tez tarqalish", time: '07:30', go: 'protest' },
-      { ic: 'flame', c: 'red', t: D.ANOMALIES[0].where + ': ' + D.ANOMALIES[0].title, d: D.ANOMALIES[0].desc, time: D.ANOMALIES[0].t, go: 'monitoring' },
-      { ic: 'users', c: 'amber', t: pend + ' ta yuqori xavf natijasi tasdiqlashni kutmoqda', d: "TZ 4.1.14: har bir natija mas'ul xodim tomonidan ko'rib chiqiladi", time: '10:15', go: 'risk-list' },
-      { ic: 'share', c: 'purple', t: 'UJG-022: 3 ta yangi aloqa aniqlandi', d: "Moliyaviy o'tkazma orqali UJG-014 bilan bog'lanish", time: '09:02', go: 'ocg' },
-      { ic: 'pill', c: 'amber', t: D.DOBJ[0].id + ": 'zakladka' ehtimoli " + D.DOBJ[0].idx, d: D.DOBJ[0].zone + ', tungi faollik ' + D.DOBJ[0].night + '%', time: '08:44', go: 'drugs' },
-      { ic: 'workflow', c: 'blue', t: "Majburiy ijro byurosi: ma'lumot 3 soatdan beri kelmadi", d: 'Avtomatik qayta urinish 4/5 · mas\'ul xodimga xabar yuborildi', time: '07:55', go: 'sources' }
-    ];
+      { reg: 'FAR', dir: [], ic: 'megaphone', c: 'red', t: "Farg'ona v.: norozilik indeksi " + D.RG.FAR.protest + ' (chegara 65)', d: "Qo'qon sh.da gaz ta'minotidagi uzilish, ijtimoiy tarmoqlarda tez tarqalish", time: '07:30', go: 'protest' },
+      { reg: 'TSH', dir: [DASH_ANOM_TY[0]], ic: 'flame', c: 'red', t: D.ANOMALIES[0].where + ': ' + D.ANOMALIES[0].title, d: D.ANOMALIES[0].desc, time: D.ANOMALIES[0].t, go: 'monitoring' },
+      { reg: 'TSH', dir: [DASH_ANOM_TY[1]], ic: 'flame', c: 'red', t: D.ANOMALIES[1].where + ': ' + D.ANOMALIES[1].title, d: D.ANOMALIES[1].desc, time: D.ANOMALIES[1].t, go: 'monitoring' },
+      { reg: null, dir: null, ic: 'users', c: 'amber', t: pend + ' ta yuqori xavf natijasi tasdiqlashni kutmoqda', d: "TZ 4.1.14: har bir natija mas'ul xodim tomonidan ko'rib chiqiladi", time: '10:15', go: 'risk-list' },
+      { reg: ujg ? ujg.region : 'TSH', dir: ['drugs', 'bribe', 'assault'], ic: 'share', c: 'purple', t: 'UJG-022: 3 ta yangi aloqa aniqlandi', d: "Moliyaviy o'tkazma orqali UJG-014 bilan bog'lanish", time: '09:02', go: 'ocg' },
+      { reg: 'TSH', dir: ['drugs'], ic: 'pill', c: 'amber', t: D.DOBJ[0].id + ": 'zakladka' ehtimoli " + D.DOBJ[0].idx, d: D.DOBJ[0].zone + ', tungi faollik ' + D.DOBJ[0].night + '%', time: '08:44', go: 'drugs' },
+      { reg: null, dir: null, ic: 'workflow', c: 'blue', t: "Majburiy ijro byurosi: ma'lumot 3 soatdan beri kelmadi", d: 'Avtomatik qayta urinish 4/5 · mas\'ul xodimga xabar yuborildi', time: '07:55', go: 'sources' }
+    ].filter(function (a) {
+      return (!a.reg || !R || a.reg === reg) && (!a.dir || !F.types || a.dir.some(function (t) { return F.types.indexOf(t) >= 0; }));
+    });
+    var place = R ? R.short : 'Respublika', ctx = place + ' · ' + F.plabel + (chip ? ' · ' + DASH_DIRS[chip][0] : '');
+    var dirty = F.period !== 'd30' || reg !== 'ALL' || chip !== 0;
+    var sumS = sumArr(F.series), sumLY = sumArr(F.ly), sumC = sumArr(F.clr), dlt = (sumS - sumLY) / (sumLY || 1) * 100;
+    var clrNow = sumS ? sumC / sumS * 100 : 0, clrPP = 1.2 + 2.6 * dnoise(F.ri, chip + 3);
+    var active = Math.round((R ? R.active : D.totals.active) * F.share * (chip ? 0.9 + 0.2 * dnoise(F.ri, chip) : 1));
+    var actD = -(1.2 + 4 * dnoise(F.ri + 5, chip));
     return pageHead(this, exportBtns()) +
-      '<section class="card"><div class="filters">' + selBox('Davr', 'f-period', ["So'nggi 30 kun", "So'nggi 7 kun", '2026 yil'], "So'nggi 30 kun") + selBox('Hudud', 'dashReg', regOpts(true), reg) +
-      '<span class="fl-label">Yo\'nalish:</span>' + ['Barchasi', "Og'ir jinoyatlar", 'Uyushgan', 'Kiber', 'Giyohvandlik'].map(function (c, i) { return '<button class="chip ' + ((S.f.dashChip || 0) === i ? 'on' : '') + '" data-act="dashChip" data-i="' + i + '">' + c + '</button>'; }).join('') + '</div></section>' +
+      '<section class="card"><div class="filters">' + selBox('Davr', 'dashPeriod', DASH_PERIODS.map(function (p) { return [p[0], p[1]]; }), F.period) + selBox('Hudud', 'dashReg', regOpts(true), reg) +
+      '<span class="fl-label">Yo\'nalish:</span>' + DASH_DIRS.map(function (c, i) { return '<button class="chip ' + (chip === i ? 'on' : '') + '" data-act="dashChip" data-i="' + i + '">' + c[0] + '</button>'; }).join('') +
+      (dirty ? '<span class="sp" style="flex:1"></span><button class="btn btn-sm" data-act="dashReset">' + icon('refresh', 14) + ' Filtrlarni tozalash</button>' : '') + '</div></section>' +
       '<div class="kpis" id="sec-kpi">' +
-      kpi({ color: 'blue', ic: 'file', v: fmt(today), label: "Ro'yxatga olingan jinoyatlar · 24 soat", delta: sgn(dlt) + '%', deltaUp: dlt > 0, spark: daily, go: 'crimes' }) +
-      kpi({ color: 'green', ic: 'check', v: (R ? R.clear : T.clear), unit: '%', label: 'Ochilish darajasi · yil boshidan', delta: '+2.3 p.p.', deltaUp: true, spark: (R || D.RG.TSH).monthly.map(function (v, i) { return 70 + i * 0.6 + (v % 7); }) }) +
-      kpi({ color: 'purple', ic: 'search', v: fmt(R ? R.active : T.active), label: 'Faol qidiruv ishlari', delta: '−3.8%', deltaUp: false, spark: (R || D.RG.SAM).monthly }) +
-      kpi({ color: 'orange', ic: 'alert', v: pend + D.ANOMALIES.length, label: 'Yuqori xavf signallari · kutilmoqda', delta: '+5', deltaUp: true, spark: [4, 6, 5, 8, 7, 9, 11, 10, 12, 14, 13, 16], go: 'risk-list' }) +
+      kpi({ color: 'blue', ic: 'file', v: fmt(sumS), label: "Ro'yxatga olingan jinoyatlar · " + F.plabel, delta: sgn(dlt) + '%', deltaUp: dlt > 0, spark: F.series, go: 'crimes' }) +
+      kpi({ color: 'green', ic: 'check', v: clrNow.toFixed(1), unit: '%', label: 'Ochilish darajasi · ' + F.plabel, delta: sgn(clrPP) + ' p.p.', deltaUp: true, spark: F.clr.map(function (v, i) { return F.series[i] ? v / F.series[i] * 100 : 0; }) }) +
+      kpi({ color: 'purple', ic: 'search', v: fmt(active), label: 'Faol qidiruv ishlari', delta: sgn(actD) + '%', deltaUp: false, spark: (R || D.RG.SAM).monthly.map(function (v, i) { return v * F.share * (0.9 + 0.2 * dnoise(i, chip)); }) }) +
+      kpi({ color: 'orange', ic: 'alert', v: pend + anom.length, label: 'Yuqori xavf signallari · kutilmoqda', delta: '+' + Math.max(1, Math.round((pend + anom.length) / 4)), deltaUp: true, spark: [4, 6, 5, 8, 7, 9, 11, 10, 12, 14, 13, 16], go: 'risk-list' }) +
       kpi({ color: 'navy', ic: 'workflow', v: okSrc + '<small>/ 36</small>', label: 'Integratsiya manbalari · onlayn', delta: '2 kechikish', deltaUp: false, spark: [36, 36, 35, 36, 34, 36, 35, 36, 35, 34, 34, 33], go: 'sources' }) +
       '</div>' +
       '<div class="g g-21">' +
-      card({ id: 'dyn', ic: 'activity', title: 'Jinoyatlar dinamikasi', sub: (R ? R.short : 'Respublika') + " · so'nggi 30 kun", right: legend([{ c: '#EE6A1F', t: '2026', line: 1 }, { c: '#94A3B8', t: "2025 (shu davr)", line: 1 }, { c: '#16A36A', t: 'Ochilgan', line: 1 }]), body: lineChart({ labels: D.DAYLABELS, xEvery: 4, h: 280, series: [{ name: '2026', values: daily, color: '#EE6A1F' }, { name: '2025', values: ly, color: '#94A3B8', dash: '5 5', width: 2 }, { name: 'Ochilgan', values: clr, color: '#16A36A', width: 2 }] }) }) +
-      card({ id: 'alerts', ic: 'bell', title: 'SI ogohlantirishlari', sub: 'bugun', right: '<span class="pill p-red">' + alerts.length + ' ta yangi</span>', body: '<div class="alerts">' + alerts.map(function (a) { return '<div class="alert" data-go="' + a.go + '"><div class="a-ic ' + a.c + '">' + icon(a.ic, 17) + '</div><div class="a-t"><b>' + esc(a.t) + '</b><p>' + esc(a.d) + '</p></div><time>' + a.time + '</time></div>'; }).join('') + '</div>' }) +
+      card({ id: 'dyn', ic: 'activity', title: 'Jinoyatlar dinamikasi', sub: ctx, right: legend([{ c: '#EE6A1F', t: '2026', line: 1 }, { c: '#94A3B8', t: "2025 (shu davr)", line: 1 }, { c: '#16A36A', t: 'Ochilgan', line: 1 }]), body: lineChart({ labels: F.labels, xEvery: F.xEvery, h: 280, series: [{ name: '2026', values: F.series, color: '#EE6A1F', dots: F.period !== 'd30' }, { name: '2025', values: F.ly, color: '#94A3B8', dash: '5 5', width: 2 }, { name: 'Ochilgan', values: F.clr, color: '#16A36A', width: 2 }] }) }) +
+      card({ id: 'alerts', ic: 'bell', title: 'SI ogohlantirishlari', sub: 'bugun', right: '<span class="pill ' + (alerts.length ? 'p-red' : 'p-gray') + '">' + alerts.length + ' ta yangi</span>', body: alerts.length ? '<div class="alerts">' + alerts.map(function (a) { return '<div class="alert" data-go="' + a.go + '"><div class="a-ic ' + a.c + '">' + icon(a.ic, 17) + '</div><div class="a-t"><b>' + esc(a.t) + '</b><p>' + esc(a.d) + '</p></div><time>' + a.time + '</time></div>'; }).join('') + '</div>' : '<div class="muted" style="text-align:center;padding:28px">Tanlangan filtr bo\'yicha ogohlantirish yo\'q</div>' }) +
       '</div>' +
       '<div class="g g-21">' +
-      card({ id: 'map', ic: 'map', title: 'Hududlar kesimida', sub: "plitkali xarita · hududni bosing", right: seg('dashMetric', [['risk', 'Xavf indeksi'], ['rate', '100 ming aholiga'], ['clear', 'Ochilish %']], metric), body: tileMap(mapOpt.v, { color: mapOpt.c, tip: mapOpt.tip, fv: mapOpt.f, small: function (r) { return r.priority; } }), foot: '<div class="scale">Past <span class="grad"></span> Yuqori</div><span class="sp"></span>Manba: IIV jinoyatlar bazasi (CDC), "Xavfsiz shahar"' }) +
-      card({ id: 'types', ic: 'layers', title: 'Jinoyat turlari', sub: 'yil boshidan', body: '<div style="display:flex;justify-content:center;margin-bottom:16px">' + donut(D.totals.byType.slice(0, 6).map(function (t) { return { label: t.name, v: t.n, color: t.color }; }), { center: fmt(D.totals.ytd), sub: 'jami jinoyat' }) + '</div>' + hbars(D.totals.byType.slice(0, 7).map(function (t) { return { k: t.name, v: t.n, color: t.color, dot: 1, sub: (t.n / D.totals.ytd * 100).toFixed(1) + '%' }; })) }) +
+      card({ id: 'map', ic: 'map', title: 'Hududlar kesimida', sub: (chip ? DASH_DIRS[chip][0] + ' · ' : '') + "plitkali xarita · hududni bosing", right: seg('dashMetric', [['risk', 'Xavf indeksi'], ['rate', '100 ming aholiga'], ['clear', 'Ochilish %']], metric), body: tileMap(mapOpt.v, { color: mapOpt.c, tip: mapOpt.tip, fv: mapOpt.f, sel: R ? reg : null, small: function (r) { return r.priority; } }), foot: '<div class="scale">Past <span class="grad"></span> Yuqori</div><span class="sp"></span>Manba: IIV jinoyatlar bazasi (CDC), "Xavfsiz shahar"' }) +
+      card({ id: 'types', ic: 'layers', title: 'Jinoyat turlari', sub: ctx, body: F.byType.length ? '<div style="display:flex;justify-content:center;margin-bottom:16px">' + donut(F.byType.slice(0, 6).map(function (t) { return { label: t.name, v: t.n, color: t.color }; }), { center: fmt(F.typeTotal), sub: 'jami jinoyat' }) + '</div>' + hbars(F.byType.slice(0, 7).map(function (t) { return { k: t.name, v: t.n, color: t.color, dot: 1, sub: (t.n / (F.typeTotal || 1) * 100).toFixed(1) + '%' }; })) : '<div class="muted">Ma\'lumot topilmadi</div>' }) +
       '</div>' +
-      card({ id: 'feed', ic: 'clock', title: "So'nggi hodisalar", sub: 'real vaqt', right: '<button class="btn btn-sm" data-go="crimes">Barchasi ' + icon('chevR', 14) + '</button>', flush: 1, body: table(CRIME_COLS, last.map(function (c) { return crimeRow(c); })) });
+      card({ id: 'feed', ic: 'clock', title: "So'nggi hodisalar", sub: 'real vaqt · ' + place + (chip ? ' · ' + DASH_DIRS[chip][0] : ''), right: '<button class="btn btn-sm" data-go="crimes">Barchasi ' + icon('chevR', 14) + '</button>', flush: 1, body: table(CRIME_COLS, last.map(function (c) { return crimeRow(c); })) });
   },
-  change: function (el) { if (el.id === 'dashReg') { S.f.dashReg = el.value; rerender(); } },
+  change: function (el) {
+    if (el.id === 'dashReg') { S.f.dashReg = el.value; rerender(); }
+    else if (el.id === 'dashPeriod') { S.f.dashPeriod = el.value; rerender(); }
+  },
   act: function (a, el) {
     if (a === 'dashChip') { S.f.dashChip = +el.dataset.i; rerender(); return true; }
+    if (a === 'dashReset') { S.f.dashChip = 0; S.f.dashReg = 'ALL'; S.f.dashPeriod = 'd30'; rerender(); return true; }
     if (a === 'seg' && el.closest('[data-seg]').dataset.seg === 'dashMetric') { S.f.dashMetric = el.dataset.v; rerender(); return true; }
   },
   click: function (e) { var cr = e.target.closest('[data-crime]'); if (cr && !e.target.closest('button,a')) { if (allowed('case')) GA.crimeOpen(cr.dataset.crime); return true; } var t = e.target.closest('[data-region]'); if (t) { S.selRegion = t.dataset.region; go('region-risk'); return true; } }

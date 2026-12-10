@@ -1,6 +1,10 @@
 /* Rus tili lug'ati — js/i18n.js ishlatadi. Kalit: o'zbekcha (lotin) matn yoki uning bo'lagi, qiymat: ruscha.
    Yangi matn qo'shilsa shu yerga juftlik qo'shing (kalitni ilovadagi matn bilan bir xil yozing). */
-window.I18N_RU = {"! Men Vulqon tizimining ichki SI yordamchisiman. Kriminogen vaziyat, prognozlar, integratsiya holati va hisobotlar bo'yicha yordam beraman":"! Я внутренний ИИ-помощник системы Vulqon. Помогаю по криминогенной обстановке, прогнозам, состоянию интеграции и отчётам",
+window.I18N_RU = {"Filtrlarni tozalash":"Сбросить фильтры",
+"Tanlangan filtr bo'yicha ogohlantirish yo'q":"По выбранному фильтру предупреждений нет",
+"Qidirish...":"Поиск...",
+"Ro'yxatga olingan jinoyatlar":"Зарегистрированные преступления",
+"! Men Vulqon tizimining ichki SI yordamchisiman. Kriminogen vaziyat, prognozlar, integratsiya holati va hisobotlar bo'yicha yordam beraman":"! Я внутренний ИИ-помощник системы Vulqon. Помогаю по криминогенной обстановке, прогнозам, состоянию интеграции и отчётам",
 "'Agar shunday bo'lsa?' bo'limida hududni tanlab, omil slayderlarini o'zgartiring":"'Что если?' — в разделе выберите регион и измените ползунки факторов",
 "'Atribut cheklovlari'da hudud va vaqt cheklovlarini sozlang":"'Ограничения атрибутов' — настройте ограничения по региону и времени",
 "'Devonxona' — jurnallar va arxiv":"'Канцелярия' — журналы и архив",

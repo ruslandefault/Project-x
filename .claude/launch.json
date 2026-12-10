@@ -4,8 +4,22 @@
     {
       "name": "vulqon",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["-m", "http.server", "5178"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5178"
+      ],
       "port": 5178
+    },
+    {
+      "name": "vulqon-2",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5179"
+      ],
+      "port": 5179
     }
   ]
 }

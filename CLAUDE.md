@@ -18,6 +18,7 @@ js/i18n_ru.js       # rus lug'ati: window.I18N_RU (ibora → tarjima) + I18N_RU_
 js/icons.js         # icon(name, size) — SVG ikonlar
 js/data.js          # window.D — deterministik demo ma'lumot (seed), NOW = 01.12.2026
 js/ui.js            # umumiy komponentlar, SVG grafiklar, esc()
+js/select.js        # barcha <select> larni uslubli ochiluvchi ro'yxatga aylantiradi (asl select yashirin qoladi; o'chirish: data-native)
 js/pages1.js, pages2.js  # asosiy sahifalar: global P obyektiga P.<id> = { title, sections, render, ... }
 js/*_ext.js, case.js, unify.js, portrait.js  # keyingi qo'shimchalar: P.<id> ni qayta aniqlaydi yoki kengaytiradi
 js/guide.js         # Qo'llanma (har sahifa: ma'lumot / jarayon / foyda)

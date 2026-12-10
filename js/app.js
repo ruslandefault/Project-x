@@ -188,7 +188,7 @@ document.addEventListener('keydown', function (e) {
 });
 /* Yashirin «Korleone oilasi» iyerarxiyasi — katta modal ichida ierarxiya.html (iframe, ?embed=1). */
 GA.hierarchy = function () {
-  openModal(modalHead('Ierarxiya doskalari', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1&v=3" title="Ierarxiya doskalari"></iframe>', {});
+  openModal(modalHead('Ierarxiya doskalari', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1&v=4" title="Ierarxiya doskalari"></iframe>', {});
   var m = document.querySelector('#overlay .modal'); if (m) m.classList.add('xl');
 };
 /* Yashirin tugma: Ctrl ni bosib turib O ni 3 marta bosish → Korleone oilasi iyerarxiyasi modalda.
