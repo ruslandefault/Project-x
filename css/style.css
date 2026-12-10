@@ -1369,3 +1369,35 @@ svg.chart .ai-fc-t, .ai-fc-t { fill: var(--purple); color: var(--purple); }
 .ai-dock-c textarea { flex: 1; resize: none; min-height: 40px; max-height: 120px; line-height: 1.45; font-family: inherit; }
 body.ai-dock-on .fab { background: var(--navy); box-shadow: none; }
 @media (max-width: 720px) { .ai-dock { right: 8px; left: 8px; width: auto; bottom: 140px; height: calc(100vh - 170px); } }
+
+/* ---------------- Hisoblar: foydalanuvchi qo'shish, kirish, ERI (js/accounts_ext.js) ---------------- */
+.acc-sec { margin-top: 16px; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--card-2); display: flex; flex-direction: column; gap: 12px; }
+.acc-sec-h { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13.5px; color: var(--text); }
+.acc-sec-h svg { color: var(--pri); }
+.acc-pw { display: flex; gap: 4px; align-items: center; }
+.acc-pw .inp { flex: 1; min-width: 0; }
+.acc-pw .icon-btn { border: 1px solid var(--line-2); background: var(--card); color: var(--muted); }
+.acc-pw .icon-btn:hover, .acc-pw .icon-btn.on { color: var(--pri-text); border-color: var(--pri); }
+.acc-m { display: flex; flex-direction: column; gap: 5px; }
+.acc-meter { display: flex; align-items: center; gap: 8px; font-size: 11.5px; min-height: 16px; }
+.acc-bars { display: flex; gap: 3px; flex: 1; }
+.acc-bars i { flex: 1; height: 4px; border-radius: 3px; background: var(--track); }
+.acc-bars i.on { background: currentColor; }
+.acc-rules { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; color: var(--muted); }
+.acc-rules span { display: inline-flex; align-items: center; gap: 3px; }
+.acc-rules span.ok { color: var(--green); }
+.acc-err { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--red); font-weight: 600; }
+.acc-must { width: fit-content; opacity: .9; }
+.acc-cert { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; background: var(--card); animation: pop .2s ease; }
+.acc-cert-h { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; font-size: 13.5px; }
+.acc-cert-h svg { color: var(--blue); }
+.acc-cert-h .pill { margin-left: auto; }
+.acc-cert.compact { padding: 10px 12px; }
+.acc-cert.compact .kv { font-size: 12px; gap: 4px 12px; }
+.acc-steps { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-2); }
+.acc-steps:empty { display: none; }
+.acc-steps > div { display: flex; align-items: center; gap: 8px; animation: pop .2s ease; }
+.acc-steps > div.bad { color: var(--red); font-weight: 600; }
+.acc-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.5; }
+.acc-lgerr { animation: pop .2s ease; }
+.login-box .acc-pw .icon-btn { width: 40px; height: 40px; }

@@ -26,7 +26,9 @@ var PAGE_IC = { dashboard: 'grid', 'crime-new': 'plus', inquiry: 'search', crime
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem('vulqon.' + k); localStorage.setItem('vulqon.' + k, v); } catch (e) { return null; } }
 var S = window.S = { role: store('role') || 'admin', page: 'dashboard', theme: store('theme') || 'light', collapsed: false, f: {}, authed: store('authed') === '1' };
-function me() { return ROLES[S.role]; }
+try { S.acct = JSON.parse(store('acct') || 'null'); } catch (e) { S.acct = null; }
+/* Joriy foydalanuvchi: demo rol yoki administrator yaratgan hisob (js/accounts_ext.js) */
+function me() { var r = ROLES[S.role]; if (!S.acct || S.acct.role !== S.role) return r; var o = {}; for (var k in r) o[k] = r[k]; o.user = S.acct.name; o.pos = S.acct.pos || r.pos; return o; }
 function groupOf(page) { return GROUPS_NAV.filter(function (g) { return g.pages.indexOf(page) >= 0; })[0]; }
 function allowed(page) { var g = groupOf(page); return g && g.roles.indexOf(S.role) >= 0; }
 // Rolning boshlang'ich sahifasi: Umumiy holat yopiq bo'lsa (tezkor xodim) — Ish stoli (3D stol) yoki birinchi ruxsat etilgan sahifa
@@ -96,7 +98,7 @@ function loginView() {
     '<div class="login-feats">' + [['activity', 'Real vaqt monitoringi'], ['sparkles', 'SI tahlili va prognoz'], ['workflow', '36 ta manba integratsiyasi'], ['shield', 'Yopiq kontur va audit']].map(function (f) { return '<div>' + icon(f[0], 18) + f[1] + '</div>'; }).join('') + '</div></div>' +
     '<div class="login-r">' + langSwitch('login-lang') + '<form class="login-box" id="loginForm">' +
     '<div><h2>Tizimga kirish</h2><p class="muted">Administrator bergan login va parol yoki USB-token (ERI)</p></div>' + seg('loginMode', [['pw', 'Login / parol'], ['token', 'USB-token (ERI)']], tok ? 'token' : 'pw') +
-    (!tok ? '<div class="field"><label>Login</label><input class="inp" id="lgU" value="a.qodirov" autocomplete="off"></div><div class="field"><label>Parol</label><input class="inp" id="lgP" type="password" value="demo-parol"></div>' : '<div class="drop">' + icon('key', 22) + '<div style="margin-top:6px"><b>USB-token aniqlandi</b></div><div class="small">Qodirov A. · ERI sertifikati 2027-yilgacha amal qiladi</div></div>') +
+    ACC.loginBody(tok) +
     '<button class="btn btn-pri" type="submit" style="padding:12px">Kirish ' + icon('chevR', 16) + '</button>' +
     '<div class="note warn" style="font-size:12px">' + icon('lock', 16) + '<div>Faqat ruxsat etilgan ishchi stansiyalardan. 3 marta noto\'g\'ri urinishdan so\'ng 15 daqiqaga bloklanadi. Barcha harakatlar jurnalga yoziladi.</div></div>' +
     '</form></div></div>';
@@ -119,12 +121,12 @@ function langSwitch(cls) {
 GA.lang = function (el) { var w = el.closest('.lang-wrap'); var open = !w.classList.contains('open'); document.querySelectorAll('.lang-wrap.open').forEach(function (x) { x.classList.remove('open'); }); if (open) w.classList.add('open'); };
 GA.setLang = function (el) { var l = el.dataset.l; el.closest('.lang-wrap').classList.remove('open'); if (l === I18N.lang) return; if (S.authed) addAudit('Interfeys tili almashtirildi', I18N.LANGS[l].name); I18N.set(l, renderShell); };
 GA.help = function () { openModal(modalHead('Yordam', 'help') + '<div class="modal-b stack"><p>Bu <b>demo prototip</b> — TZ asosidagi asosiy oqimlarni ko\'rsatadi. Barcha ma\'lumotlar to\'qima.</p><div class="list">' + [['Rolni almashtirish', "Yon paneldagi ↻ tugmasi yoki yuqori o'ngdagi foydalanuvchi nomi"], ['Tezkor qidiruv', '"/" tugmasi yoki 🔍 ikonkasi'], ['Tungi rejim', 'Oy ikonkasi'], ['Tasdiqlash oqimi', "Shaxslar → Xavf ro'yxatlari (Rahbar yoki Administrator roli)"]].map(function (x) { return '<div class="li"><div class="grow"><b>' + x[0] + '</b><small>' + x[1] + '</small></div></div>'; }).join('') + '</div></div>'); };
-GA.logout = function () { S.authed = false; store('authed', '0'); closeOverlay(); renderShell(); };
+GA.logout = function () { S.authed = false; store('authed', '0'); S.acct = null; store('acct', ''); closeOverlay(); renderShell(); };
 GA.roleMenu = function () {
   openModal(modalHead('Rolni tanlang (demo)', 'users') + '<div class="modal-b stack" style="gap:10px"><p class="muted small">Har bir rol uchun menyu, ruxsatlar va tasdiqlash huquqlari o\'zgaradi (RBAC).</p>' +
     Object.keys(ROLES).map(function (k) { var r = ROLES[k]; return '<div class="role-opt ' + (k === S.role ? 'on' : '') + '" data-act="setRole" data-r="' + k + '"><div class="role-badge" style="background:var(--pri-grad);color:#fff">' + r.short + '</div><div><b>' + r.name + '</b><div class="small muted">' + r.user + ' · ' + r.chips.join(' · ') + '</div></div>' + (k === S.role ? '<span style="margin-left:auto" class="t-pri">' + icon('check', 18) + '</span>' : '') + '</div>'; }).join('') + '</div>');
 };
-GA.setRole = function (el) { S.role = el.dataset.r; store('role', S.role); closeOverlay(); addAudit('Rol almashtirildi (demo)', ROLES[S.role].name); if (!allowed(S.page)) { go(homePage()); } renderShell(); toast('Rol: ' + ROLES[S.role].name); };
+GA.setRole = function (el) { S.role = el.dataset.r; store('role', S.role); S.acct = null; store('acct', ''); closeOverlay(); addAudit('Rol almashtirildi (demo)', ROLES[S.role].name); if (!allowed(S.page)) { go(homePage()); } renderShell(); toast('Rol: ' + ROLES[S.role].name); };
 GA.bell = function () {
   var items = [{ t: pendingCount() + " ta xavf natijasi tasdiq kutmoqda", g: 'risk-list', c: 'amber', ic: 'users' }].concat(D.ANOMALIES.map(function (a) { return { t: a.where + ': ' + a.title, g: a.go, c: a.lvl, ic: 'alert' }; })).concat([{ t: "Majburiy ijro byurosi: ma'lumot kelmayapti", g: 'sources', c: 'red', ic: 'workflow' }]);
   openModal(modalHead('Bildirishnomalar', 'bell') + '<div class="modal-b"><div class="alerts">' + items.map(function (i) { return '<div class="alert" data-go="' + i.g + '"><div class="a-ic ' + i.c + '">' + icon(i.ic, 16) + '</div><div class="a-t"><b>' + esc(i.t) + '</b></div>' + icon('chevR', 16, 'muted') + '</div>'; }).join('') + '</div></div>', { top: 1 });
@@ -179,7 +181,7 @@ document.addEventListener('input', function (e) {
 });
 document.addEventListener('change', function (e) { if (S.authed && P[S.page] && P[S.page].change) P[S.page].change(e.target); });
 document.addEventListener('submit', function (e) {
-  if (e.target.id === 'loginForm') { e.preventDefault(); finishLogin(); }
+  if (e.target.id === 'loginForm') { e.preventDefault(); ACC.submit(); }
 });
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') { document.querySelectorAll('.lang-wrap.open').forEach(function (x) { x.classList.remove('open'); }); closeOverlay(); return; }

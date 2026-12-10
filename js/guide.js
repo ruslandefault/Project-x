@@ -134,7 +134,7 @@ var PAGE_INFO = {
     who: ['Administrator'], tz: '4.2.5.1, 4.2.5.3–4.2.5.4',
     goal: "Foydalanuvchilar, rollar va kirish huquqlarini boshqaradi.",
     data: ["Foydalanuvchi: F.I.Sh., unvon, lavozim, telefon, hudud", "Rol: Administrator, Rahbar, Analitik, Tezkor xodim", "Kirish usuli: login/parol yoki USB-token (ERI)", "Rollar matritsasi (kim nima qila oladi)", "ABAC cheklovlari: hudud, vaqt, jinoyat turi, muddat, qurilma"],
-    flow: ["'Foydalanuvchi qo'shish' — ma'lumotlar, rol, hudud va ruxsat muddatini kiriting", "Birinchi kirishda foydalanuvchi parolni almashtiradi", "'Rollar matritsasi'da huquqlarni tekshiring", "'Atribut cheklovlari'da hudud va vaqt cheklovlarini sozlang"],
+    flow: ["'Foydalanuvchi qo'shish' — ma'lumotlar, rol, hudud va ruxsat muddatini kiriting", "Login / parol: login F.I.Sh.dan avtomatik to'ldiriladi, vaqtinchalik parolni kiriting yoki kuchlisini yarating — birinchi kirishda foydalanuvchi uni almashtiradi", "USB-token (ERI): JShShIR kiriting va tokendan sertifikatni o'qing — kirishda imzo, sertifikat muddati va JShShIR tekshiriladi", "'Rollar matritsasi'da huquqlarni tekshiring", "'Atribut cheklovlari'da hudud va vaqt cheklovlarini sozlang"],
     benefit: ["Har bir xodim faqat o'z vazifasiga tegishli ma'lumotni ko'radi", "Muddatli ruxsatlar avtomatik tugaydi", "Maxfiy ma'lumotning sizib chiqish xavfi kamayadi"]
   },
   audit: {
