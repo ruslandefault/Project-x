@@ -53,8 +53,8 @@ function renderShell() {
     '<div class="brand-chips"><span class="bchip w">' + R.chips[0] + '</span><span class="bchip">' + R.chips[1] + '</span><span class="bchip">36 manba</span></div></div>' +
     '<div class="side-title"><div><h3>' + esc(GTITLE[g.id]) + '</h3><small>' + g.pages.length + ' sahifa · ' + (p.sections || []).length + " bo'lim</small></div><button class=\"sq-btn\" data-act=\"collapse\" data-tip=\"Panelni yig'ish\">" + icon('chevL', 16) + '</button></div>' +
     '<div class="side-search">' + icon('search', 16) + '<input id="sideQ" placeholder="Shu bo\'limda qidiring" value="' + esc(S.sideQ || '') + '"><span class="kbd">/</span></div>' +
-    '<div class="side-label">SAHIFALAR</div>' + g.pages.filter(function (id) { return !q || PAGE_LBL[id].toLowerCase().indexOf(q) >= 0; }).map(function (id) { var c = id === 'risk-list' ? pendingCount() : id === 'sources' ? D.SOURCES.filter(function (s) { return s.status !== 'ok'; }).length : 0; return '<a class="side-link ' + (id === S.page ? 'on' : '') + '" href="#/' + id + '">' + icon(PAGE_IC[id], 17) + PAGE_LBL[id] + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>'; }).join('') +
-    '<div class="side-label">BO\'LIMLAR</div><div id="anchors">' + (p.sections || []).filter(function (s) { return !q || s[1].toLowerCase().indexOf(q) >= 0; }).map(function (s, i) { return '<div class="anchor ' + (i === 0 ? 'on' : '') + '" data-anchor="' + s[0] + '">' + esc(s[1]) + '</div>'; }).join('') + '</div>' +
+    '<div class="side-label">SAHIFALAR</div>' + g.pages.filter(function (id) { return !q || (PAGE_LBL[id] + ' ' + I18N.t(PAGE_LBL[id])).toLowerCase().indexOf(q) >= 0; }).map(function (id) { var c = id === 'risk-list' ? pendingCount() : id === 'sources' ? D.SOURCES.filter(function (s) { return s.status !== 'ok'; }).length : 0; return '<a class="side-link ' + (id === S.page ? 'on' : '') + '" href="#/' + id + '">' + icon(PAGE_IC[id], 17) + PAGE_LBL[id] + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>'; }).join('') +
+    '<div class="side-label">BO\'LIMLAR</div><div id="anchors">' + (p.sections || []).filter(function (s) { return !q || (s[1] + ' ' + I18N.t(s[1])).toLowerCase().indexOf(q) >= 0; }).map(function (s, i) { return '<div class="anchor ' + (i === 0 ? 'on' : '') + '" data-anchor="' + s[0] + '">' + esc(s[1]) + '</div>'; }).join('') + '</div>' +
     '<div class="data-status"><h4>' + icon('clock', 15) + " Ma'lumotlar holati</h4><div class=\"ds-row\">Jinoyatlar (CDC)<b>01.12.2026 10:39</b></div><div class=\"ds-row\">\"Xavfsiz shahar\"<b>real vaqt · 1.8 s</b></div><div class=\"ds-row\">Integratsiya<b>" + D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length + ' / 36 manba</b></div><div class="ds-row">SI serveri<b class="t-green">● faol (ichki)</b></div></div></aside>';
   var top = '<header class="topbar"><button class="icon-btn" data-act="collapse" data-tip="Yon panel">' + icon('panel', 19) + '</button>' +
     '<div class="crumbs"><span class="c-ic">' + icon(g.ic, 16) + '</span><span class="cm">Vulqon</span><span class="sep">' + icon('chevR', 14) + '</span><span class="cm">' + esc(GTITLE[g.id]) + '</span><span class="sep">' + icon('chevR', 14) + '</span><b>' + esc(p.title) + '</b></div>' +
@@ -63,7 +63,7 @@ function renderShell() {
     '<button class="icon-btn" data-act="palette" data-tip="Qidiruv (/)">' + icon('search', 19) + '</button>' +
     '<button class="icon-btn" data-act="bell" data-tip="Bildirishnomalar">' + icon('bell', 19) + '<span class="notif">' + (pendingCount() + D.ANOMALIES.length) + '</span></button>' +
     '<button class="icon-btn" data-act="theme" data-tip="' + (S.theme === 'dark' ? 'Yorug\' rejim' : 'Tungi rejim') + '">' + icon(S.theme === 'dark' ? 'sun' : 'moon', 19) + '</button>' +
-    '<button class="lang" data-act="lang">O\'zb ' + icon('chevD', 14) + '</button>' +
+    langSwitch() +
     '<div class="user" data-act="roleMenu">' + avatarRole() + '<div><b>' + esc(R.user) + '</b><small>' + esc(R.pos) + '</small></div>' + icon('chevD', 15) + '</div>' +
     '<button class="icon-btn" data-act="logout" data-tip="Chiqish">' + icon('logout', 19) + '</button></div></header>';
   app.className = 'app' + (S.collapsed ? ' collapsed' : '');
@@ -94,7 +94,7 @@ function loginView() {
   return '<div class="login"><div class="login-l"><div class="row" style="position:relative;gap:12px"><div class="logo" style="margin:0;background:rgba(255,255,255,.2);box-shadow:none">' + icon('volcano', 24) + '</div><b style="font-size:18px">Vulqon</b><span class="bchip">DEMO</span></div>' +
     '<div><h1>Tezkor qidiruv<br>maxsus axborot tizimi</h1><p>Kriminogen vaziyatni real vaqtda tahlil qilish, xavflarni oldindan aniqlash va qaror qabul qilishni qo\'llab-quvvatlovchi yagona platforma.</p></div>' +
     '<div class="login-feats">' + [['activity', 'Real vaqt monitoringi'], ['sparkles', 'SI tahlili va prognoz'], ['workflow', '36 ta manba integratsiyasi'], ['shield', 'Yopiq kontur va audit']].map(function (f) { return '<div>' + icon(f[0], 18) + f[1] + '</div>'; }).join('') + '</div></div>' +
-    '<div class="login-r"><form class="login-box" id="loginForm">' +
+    '<div class="login-r">' + langSwitch('login-lang') + '<form class="login-box" id="loginForm">' +
     '<div><h2>Tizimga kirish</h2><p class="muted">Administrator bergan login va parol yoki USB-token (ERI)</p></div>' + seg('loginMode', [['pw', 'Login / parol'], ['token', 'USB-token (ERI)']], tok ? 'token' : 'pw') +
     (!tok ? '<div class="field"><label>Login</label><input class="inp" id="lgU" value="a.qodirov" autocomplete="off"></div><div class="field"><label>Parol</label><input class="inp" id="lgP" type="password" value="demo-parol"></div>' : '<div class="drop">' + icon('key', 22) + '<div style="margin-top:6px"><b>USB-token aniqlandi</b></div><div class="small">Qodirov A. · ERI sertifikati 2027-yilgacha amal qiladi</div></div>') +
     '<button class="btn btn-pri" type="submit" style="padding:12px">Kirish ' + icon('chevR', 16) + '</button>' +
@@ -109,7 +109,15 @@ GA.export = function (el) { var f = el.dataset.f || 'PDF'; addAudit('Hisobot eks
 GA.toastInfo = function (el) { toast(esc(el.dataset.m), 'info'); };
 GA.theme = function () { S.theme = S.theme === 'dark' ? 'light' : 'dark'; store('theme', S.theme); renderShell(); };
 GA.collapse = function () { S.collapsed = !S.collapsed; renderShell(); };
-GA.lang = function () { toast("Interfeys tillari: O'zbek (lotin, kirill), Rus, Ingliz — demo faqat lotin yozuvida", 'info'); };
+/* Til tanlash (js/i18n.js): O'zbekcha lotin / O'zbekcha kirill / Русский */
+var LANG_SUB = { uz: 'Lotin yozuvi', uzc: 'Кирилл ёзуви', ru: 'Русский язык' }, LANG_CODE = { uz: 'UZ', uzc: 'ЎЗ', ru: 'RU' };
+function langSwitch(cls) {
+  var L = I18N.LANGS, cur = I18N.lang;
+  return '<div class="lang-wrap ' + (cls || '') + '" data-notr><button type="button" class="lang" data-act="lang" aria-haspopup="true" title="Til / Тил / Язык">' + icon('globe', 16) + '<span>' + L[cur].short + '</span>' + icon('chevD', 14) + '</button>' +
+    '<div class="lang-menu" role="menu">' + Object.keys(L).map(function (k) { return '<button type="button" role="menuitemradio" aria-checked="' + (k === cur) + '" class="lang-opt' + (k === cur ? ' on' : '') + '" data-act="setLang" data-l="' + k + '"><span class="lang-code">' + LANG_CODE[k] + '</span><span class="lang-nm"><b>' + L[k].name + '</b><small>' + LANG_SUB[k] + '</small></span>' + (k === cur ? '<span class="lang-ck">' + icon('check', 16) + '</span>' : '') + '</button>'; }).join('') + '</div></div>';
+}
+GA.lang = function (el) { var w = el.closest('.lang-wrap'); var open = !w.classList.contains('open'); document.querySelectorAll('.lang-wrap.open').forEach(function (x) { x.classList.remove('open'); }); if (open) w.classList.add('open'); };
+GA.setLang = function (el) { var l = el.dataset.l; el.closest('.lang-wrap').classList.remove('open'); if (l === I18N.lang) return; if (S.authed) addAudit('Interfeys tili almashtirildi', I18N.LANGS[l].name); I18N.set(l, renderShell); };
 GA.help = function () { openModal(modalHead('Yordam', 'help') + '<div class="modal-b stack"><p>Bu <b>demo prototip</b> — TZ asosidagi asosiy oqimlarni ko\'rsatadi. Barcha ma\'lumotlar to\'qima.</p><div class="list">' + [['Rolni almashtirish', "Yon paneldagi ↻ tugmasi yoki yuqori o'ngdagi foydalanuvchi nomi"], ['Tezkor qidiruv', '"/" tugmasi yoki 🔍 ikonkasi'], ['Tungi rejim', 'Oy ikonkasi'], ['Tasdiqlash oqimi', "Shaxslar → Xavf ro'yxatlari (Rahbar yoki Administrator roli)"]].map(function (x) { return '<div class="li"><div class="grow"><b>' + x[0] + '</b><small>' + x[1] + '</small></div></div>'; }).join('') + '</div></div>'); };
 GA.logout = function () { S.authed = false; store('authed', '0'); closeOverlay(); renderShell(); };
 GA.roleMenu = function () {
@@ -127,7 +135,7 @@ GA.palette = function () {
 };
 function palRender(q) {
   q = q.toLowerCase(); var res = [];
-  Object.keys(PAGE_LBL).forEach(function (id) { if (allowed(id) && (!q || (PAGE_LBL[id] + ' ' + P[id].title).toLowerCase().indexOf(q) >= 0)) res.push('<div class="pal-item" data-go="' + id + '">' + icon(PAGE_IC[id], 17) + esc(P[id].title) + '<small>' + esc(GTITLE[groupOf(id).id]) + '</small></div>'); });
+  Object.keys(PAGE_LBL).forEach(function (id) { if (allowed(id) && (!q || (PAGE_LBL[id] + ' ' + P[id].title + ' ' + I18N.t(PAGE_LBL[id] + ' · ' + P[id].title)).toLowerCase().indexOf(q) >= 0)) res.push('<div class="pal-item" data-go="' + id + '">' + icon(PAGE_IC[id], 17) + esc(P[id].title) + '<small>' + esc(GTITLE[groupOf(id).id]) + '</small></div>'); });
   if (q.length >= 2) {
     D.persons.filter(function (p) { return (p.name + ' ' + p.id).toLowerCase().indexOf(q) >= 0; }).slice(0, 5).forEach(function (p) { res.push('<div class="pal-item" data-act="person" data-id="' + p.id + '">' + avatar(p.name, 26) + esc(p.name) + '<small>' + p.id + ' · ball ' + p.score + '</small></div>'); });
     D.CASES.filter(function (c) { return (c.id + ' ' + c.type).toLowerCase().indexOf(q) >= 0; }).forEach(function (c) { res.push('<div class="pal-item" data-act="openCase" data-id="' + c.id + '">' + icon('file', 17) + c.id + ' · ' + esc(c.type) + '<small>ish</small></div>'); });
@@ -144,6 +152,7 @@ GA.openRegion = function (el) { S.selRegion = el.dataset.id; closeOverlay(); go(
 document.addEventListener('click', function (e) {
   var t = e.target;
   if (t.id === 'overlay') { closeOverlay(); return; }
+  if (!t.closest('.lang-wrap')) document.querySelectorAll('.lang-wrap.open').forEach(function (x) { x.classList.remove('open'); });
   var segBtn = t.closest('[data-seg] button');
   if (segBtn) {
     var sid = segBtn.closest('[data-seg]').dataset.seg;
@@ -173,13 +182,13 @@ document.addEventListener('submit', function (e) {
   if (e.target.id === 'loginForm') { e.preventDefault(); finishLogin(); }
 });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') { closeOverlay(); return; }
+  if (e.key === 'Escape') { document.querySelectorAll('.lang-wrap.open').forEach(function (x) { x.classList.remove('open'); }); closeOverlay(); return; }
   if (e.key === 'Enter' && document.getElementById('palQ') === document.activeElement) { var first = document.querySelector('#palR .pal-item'); if (first) first.click(); return; }
   if (e.key === '/' && S.authed && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); GA.palette(); }
 });
 /* Yashirin «Korleone oilasi» iyerarxiyasi — katta modal ichida ierarxiya.html (iframe, ?embed=1). */
 GA.hierarchy = function () {
-  openModal(modalHead('Ierarxiya doskalari', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1&v=2" title="Ierarxiya doskalari"></iframe>', {});
+  openModal(modalHead('Ierarxiya doskalari', 'tree') + '<iframe class="hz-frame" src="ierarxiya.html?embed=1&v=3" title="Ierarxiya doskalari"></iframe>', {});
   var m = document.querySelector('#overlay .modal'); if (m) m.classList.add('xl');
 };
 /* Yashirin tugma: Ctrl ni bosib turib O ni 3 marta bosish → Korleone oilasi iyerarxiyasi modalda.

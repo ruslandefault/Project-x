@@ -13,6 +13,8 @@ Demo ssenariy va rollar: `README.md`.
 ```
 index.html          # yagona kirish: skriptlar TARTIB bilan ulanadi (oxirgisi app.js)
 css/style.css       # barcha uslub; ranglar CSS o'zgaruvchilarida (--pri, --text, ...), [data-theme] bilan tungi rejim
+js/i18n.js          # tillar: uz (lotin, manba) / uzc (kirill, avtomatik transliteratsiya) / ru (lug'at) — DOM ni MutationObserver bilan o'giradi
+js/i18n_ru.js       # rus lug'ati: window.I18N_RU (ibora → tarjima) + I18N_RU_WORDS (yakka so'zlar)
 js/icons.js         # icon(name, size) — SVG ikonlar
 js/data.js          # window.D — deterministik demo ma'lumot (seed), NOW = 01.12.2026
 js/ui.js            # umumiy komponentlar, SVG grafiklar, esc()
@@ -33,6 +35,10 @@ assets/             # faces/ (SI yuzlar), cast/, audio/, pc/ — manbalar assets
 - Kesh: `index.html` da barcha `?v=N` bir xil raqam. Har JS/CSS o'zgarishida hammasini birga bittaga oshiring.
   `ierarxiya.html` o'zgarsa — `app.js` dagi iframe `src` dagi `v=` ni oshiring.
 - Foydalanuvchiga ko'rinadigan matn o'zbekcha (lotin). HTML ga qo'yiladigan ma'lumot `esc()` orqali.
+- Tillar: kodda faqat lotin matn yoziladi, `js/i18n.js` uni tanlangan tilga o'giradi (kalit `vulqon.lang`).
+  Yangi matn qo'shsangiz — ruscha tarjimasini `js/i18n_ru.js` ga juftlik qilib qo'shing (kirill avtomatik).
+  Tarjima qilinmasligi kerak bo'lgan element: `data-notr`. Kodda matnni kesish/qayta ishlashdan oldin `I18N.t(matn)`.
+  Lug'atda yo'q so'zlarni topish: `localStorage['vulqon.i18nDebug']='1'`, sahifalarni aylanib, `window.I18N_MISS`.
 - Rang qo'lda yozilmaydi — `css/style.css` dagi `var(--...)` o'zgaruvchilari; ikkala tema (yorug'/tungi) tekshiriladi.
 - `localStorage` kalitlari `vulqon.` prefiksi bilan (`store()` orqali).
 - Yangi rasm/audio faqat erkin litsenziyali yoki SI yaratgan, real bo'lmagan odamlar; manbasi `assets/CREDITS.md` ga yoziladi.

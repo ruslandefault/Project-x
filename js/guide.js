@@ -197,8 +197,8 @@ P.guide = {
             var I = PAGE_INFO[id];
             return '<div class="case-card" style="cursor:default;gap:10px"><div class="row" style="flex-wrap:nowrap"><div class="lbl-ic">' + icon(PAGE_IC[id], 16) + '</div><b style="font-size:14.5px">' + esc(P[id].title) + '</b><span class="sp"></span><span class="pill p-gray nd">TZ ' + esc(I.tz) + '</span></div>' +
               '<div class="small muted">' + esc(I.goal) + '</div>' +
-              '<div class="small"><b class="t-blue">Ma\'lumot:</b> ' + esc(I.data.slice(0, 3).join('; ')) + (I.data.length > 3 ? '…' : '') + '</div>' +
-              '<div class="small"><b class="t-pri">Jarayon:</b> ' + I.flow.map(function (x, i) { return (i + 1) + ') ' + esc(x.split(/[,—–(]/)[0].trim()); }).join(' → ') + '</div>' +
+              '<div class="small"><b class="t-blue">Ma\'lumot:</b> ' + esc(I.data.slice(0, 3).map(I18N.t).join('; ')) + (I.data.length > 3 ? '…' : '') + '</div>' +
+              '<div class="small"><b class="t-pri">Jarayon:</b> ' + I.flow.map(function (x, i) { return (i + 1) + ') ' + esc(I18N.t(x).split(/[,—–(]/)[0].trim()); }).join(' → ') + '</div>' +
               '<div class="small"><b class="t-green">Foyda:</b> ' + esc(I.benefit[0]) + '</div>' +
               '<div class="row" style="margin-top:2px"><button class="btn btn-sm btn-soft" data-act="pageInfo" data-id="' + id + '">' + icon('info', 14) + ' Batafsil</button>' + (allowed(id) ? '<button class="btn btn-sm" data-go="' + id + '">Sahifani ochish ' + icon('chevR', 13) + '</button>' : '<span class="muted small">' + icon('lock', 12) + ' sizning rolingiz uchun yopiq</span>') + '</div></div>';
           }).join('') + '</div></section>';
