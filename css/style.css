@@ -1349,3 +1349,23 @@ svg.chart .ai-fc-t, .ai-fc-t { fill: var(--purple); color: var(--purple); }
 .ai-errs { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 1100px) { .ai-grid { grid-template-columns: minmax(0, 1fr); } .ai-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .ai-bub { max-width: 90%; } .ai-av { display: none; } .ai-msgs { padding: 12px; } }
+/* suzuvchi SI yordamchi oynasi */
+.ai-dock { position: fixed; right: 24px; bottom: 88px; width: min(460px, calc(100vw - 32px)); height: min(680px, calc(100vh - 120px)); display: none; flex-direction: column; background: var(--card); border: 1px solid var(--line-2); border-radius: 18px; box-shadow: 0 24px 60px -18px rgba(15, 23, 42, .45), 0 2px 6px rgba(15, 23, 42, .08); z-index: 40; overflow: hidden; }
+.ai-dock.on { display: flex; animation: pop .22s ease; }
+.ai-dock-h { display: flex; align-items: center; gap: 8px; padding: 12px 10px 12px 14px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--pri-soft), transparent); }
+.ai-dock-h .icon-btn { width: 32px; height: 32px; }
+.ai-dock-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ai-dock-t b { font-size: 14px; }
+.ai-dock-t small { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ai-dock-m { flex: 1; overflow-y: auto; display: flex; flex-direction: column; padding: 14px 12px; }
+.ai-dock-m .ai-av { width: 28px; height: 28px; }
+.ai-dock-m .ai-body { padding: 10px 11px; font-size: 13px; }
+.ai-dock-m .ai-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ai-dock-m .ai-bub { max-width: 85%; }
+.ai-dock-m .aich { padding: 8px 9px 6px; }
+.ai-dock-m .ai-tb span, .ai-dock-m .ai-lg-h, .ai-dock-m .ai-gl { display: none; }
+.ai-dock-m .ai-sts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ai-dock-c { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px; border-top: 1px solid var(--line); }
+.ai-dock-c textarea { flex: 1; resize: none; min-height: 40px; max-height: 120px; line-height: 1.45; font-family: inherit; }
+body.ai-dock-on .fab { background: var(--navy); box-shadow: none; }
+@media (max-width: 720px) { .ai-dock { right: 8px; left: 8px; width: auto; bottom: 140px; height: calc(100vh - 170px); } }

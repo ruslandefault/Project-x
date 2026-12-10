@@ -67,7 +67,7 @@ function renderShell() {
     '<div class="user" data-act="roleMenu">' + avatarRole() + '<div><b>' + esc(R.user) + '</b><small>' + esc(R.pos) + '</small></div>' + icon('chevD', 15) + '</div>' +
     '<button class="icon-btn" data-act="logout" data-tip="Chiqish">' + icon('logout', 19) + '</button></div></header>';
   app.className = 'app' + (S.collapsed ? ' collapsed' : '');
-  app.innerHTML = rail + side + '<main class="main">' + top + '<div class="page" id="page"></div></main><button class="fab" data-go="chat">' + icon('sparkles', 18) + '<span>SI yordamchi</span></button>';
+  app.innerHTML = rail + side + '<main class="main">' + top + '<div class="page" id="page"></div></main><button class="fab" data-act="aiDock">' + icon('sparkles', 18) + '<span>SI yordamchi</span></button>';
   renderPage();
 }
 function avatarRole() { var u = me().user; return '<div class="avatar" style="background:linear-gradient(135deg,#F7883A,#14A39A)">' + esc((u.split(' ')[1] || u)[0] + u[0]) + '</div>'; }

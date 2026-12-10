@@ -198,11 +198,11 @@
   }
   function svgChart(b, big) {
     var st = b.st, vs = visSeries(b), idx = order(b), n = idx.length, m = vs.length;
-    var W = big ? 860 : 640, H = big ? 360 : 230, pl = 44, pr = 12, pt = 18, pb = 30, iw = W - pl - pr, ih = H - pt - pb;
+    var W = big ? 860 : b.mini ? 440 : 640, H = big ? 360 : b.mini ? 220 : 230, pl = 44, pr = 12, pt = 18, pb = 30, iw = W - pl - pr, ih = H - pt - pb;
     var all = []; vs.forEach(function (x) { x.s.data.forEach(function (v) { if (v != null) all.push(v); }); });
     var top = Math.max.apply(0, all.concat([b.threshold || 0])), mx = b.unit === 'ball' && top <= 100 ? 100 : niceMax(top * 1.08), sy = function (v) { return pt + ih - v / mx * ih; };
     var act = function (i) { return big ? '' : ' data-act="aiPick" data-c="' + b.id + '" data-i="' + i + '"'; };
-    var s = '', every = Math.ceil(n / (big ? 16 : 10)), selP = st.sel == null ? -1 : idx.indexOf(st.sel);
+    var s = '', every = Math.ceil(n / (big ? 16 : b.mini ? 6 : 10)), selP = st.sel == null ? -1 : idx.indexOf(st.sel);
     for (var k = 0; k <= 4; k++) { var gv = mx * k / 4, y = sy(gv); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" class="gl"/><text x="' + (pl - 8) + '" y="' + (y + 4) + '" class="ax" text-anchor="end">' + fmt(gv) + '</text>'; }
     var tip = function (i) { return esc(b.full[i] + '\n' + vs.map(function (x) { return x.s.name + ': ' + (x.s.data[i] == null ? '—' : fmt(x.s.data[i], x.s.data[i] % 1 ? 1 : 0)); }).join('\n')); };
     if (st.view === 'bar') {
@@ -313,19 +313,171 @@
       return '';
     }).join('');
   }
-  function aiMsg(A, k) {
+  function aiMsg(A, k, cv) {
     var sec = (0.8 + A.steps.length * 0.25).toFixed(1);
-    return '<div class="ai-msg" data-k="' + k + '"><span class="ai-av">' + icon('sparkles', 16) + '</span><div class="ai-body">' +
+    return '<div class="ai-msg" data-k="' + k + '" data-cv="' + (cv || 'main') + '"><span class="ai-av">' + icon('sparkles', 16) + '</span><div class="ai-body">' +
       (A.steps.length > 1 ? '<details class="ai-steps"><summary>' + icon('check', 13) + ' ' + A.steps.length + ' ta qadam bajarildi · ' + sec + ' s</summary><ol>' + A.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></details>' : '') +
       blocksHTML(A) + '</div></div>';
   }
   function meMsg(t) { return '<div class="ai-me"><div class="ai-bub">' + esc(t) + '</div></div>'; }
-  function ctxHTML() { var c = CH.ctx || CTX0; return Object.keys(c).map(function (k) { return '<div class="ai-ctx-r"><span>' + k + '</span><b>' + esc(c[k]) + '</b></div>'; }).join(''); }
+
+  /* ---------------- Suhbatlar: asosiy (chat sahifasi) va mini (suzuvchi oyna) ----------------
+     Har biri o'z xabarlari, konteksti va "band" holatiga ega; javob mexanizmi umumiy. */
+  var CV = { main: { ctx: null, last: null, busy: false }, mini: { ctx: null, last: null, busy: false, page: null } };
+  function msgsOf(cv) { return cv === 'mini' ? S.chatMini : S.chat; }
+  function ctxHTML() { var c = CV.main.ctx || CTX0; return Object.keys(c).map(function (k) { return '<div class="ai-ctx-r"><span>' + k + '</span><b>' + esc(c[k]) + '</b></div>'; }).join(''); }
+  function answerIn(cv, q) {
+    CH.ctx = CV[cv].ctx; CH.last = CV[cv].last;
+    var A = answer(q);
+    CV[cv].ctx = CH.ctx; CV[cv].last = CH.last;
+    if (cv === 'mini') A.blocks.forEach(function (b) { if (b.t === 'chart') b.mini = true; });
+    return A;
+  }
+  function boxOf(cv) { return document.getElementById(cv === 'mini' ? 'aiDockMsgs' : 'msgs'); }
+  function inpOf(cv) { return document.getElementById(cv === 'mini' ? 'aiDockInp' : 'chatInp'); }
 
   function seed() {
     S.chat = [{ me: 0, A: { steps: [], blocks: [{ t: 'text', h: 'Assalomu alaykum, <b>' + esc(me().user) + "</b>! Men Vulqon tizimining ichki SI yordamchisiman. Javoblarim interaktiv: diagrammani bosib tafsilotni ko'rasiz, ko'rinishni almashtirasiz, natijani yuklab olasiz yoki mas'ulga yuborasiz. Masalan:" }, { t: 'chips', items: CHIPS0 }] } }];
-    CH.ctx = null; CH.last = null;
+    CV.main.ctx = null; CV.main.last = null;
   }
+
+  /* Xabar yuborish: "fikrlash" qadamlari animatsiyasi bilan */
+  function askIn(cv, q) {
+    var C = CV[cv], m = boxOf(cv), inp = inpOf(cv), L = msgsOf(cv);
+    if (C.busy || !m || !L) return;
+    C.busy = true; L.push({ me: 1, t: q }); addAudit("SI yordamchiga so'rov", q.slice(0, 40));
+    var A = answerIn(cv, q), k = L.length; L.push({ me: 0, A: A });
+    if (inp) { inp.value = ''; inp.style.height = ''; }
+    m.insertAdjacentHTML('beforeend', meMsg(q) + '<div class="ai-msg ai-thinking"><span class="ai-av">' + icon('sparkles', 16) + '</span><div class="ai-body"><div class="ai-think"></div></div></div>');
+    m.scrollTop = m.scrollHeight;
+    var holder = m.querySelector('.ai-thinking'), th = holder.querySelector('.ai-think'), i = 0;
+    var tick = setInterval(function () {
+      if (!th.isConnected) { clearInterval(tick); C.busy = false; return; }
+      if (i < A.steps.length) {
+        th.querySelectorAll('.ai-spin').forEach(function (s) { s.outerHTML = '<span class="ai-ok">' + icon('check', 13) + '</span>'; });
+        th.insertAdjacentHTML('beforeend', '<div><span class="ai-spin"></span>' + A.steps[i] + '</div>'); i++; m.scrollTop = m.scrollHeight;
+      } else {
+        clearInterval(tick); C.busy = false;
+        holder.outerHTML = aiMsg(A, k, cv);
+        if (cv === 'main') { var c = document.getElementById('aiCtx'); if (c) c.innerHTML = ctxHTML(); }
+        var last = m.lastElementChild; if (last) m.scrollTop = Math.max(m.scrollHeight - m.clientHeight - Math.max(0, last.offsetHeight - m.clientHeight + 40), 0);
+      }
+    }, 320);
+  }
+  function bindComposer(cv, form) {
+    var inp = inpOf(cv); if (!inp) return;
+    var send = function () { var v = inp.value.trim(); if (v) askIn(cv, v); };
+    if (form) form.onsubmit = function (e) { e.preventDefault(); send(); };
+    inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+    inp.oninput = function () { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; };
+    return send;
+  }
+
+  /* ---------------- Suzuvchi SI yordamchi oynasi (har sahifada, sahifa kontekstiga mos) ---------------- */
+  var PAGE_Q = {
+    dashboard: ['Haftalik xulosa tayyorla', "Hududlar bo'yicha xavf indeksini ko'rsat", 'Integratsiyada qaysi manbalar kechikyapti?'],
+    'region-risk': ["Hududlar bo'yicha xavf indeksini ko'rsat", "Eng xavfli 5 ta hududni ko'rsat", 'Kelgusi oylar uchun prognoz'],
+    monitoring: ["Sergelidagi o'g'riliklar o'chog'i haqida", "Hududlar bo'yicha xavf indeksini ko'rsat", 'Haftalik xulosa tayyorla'],
+    factors: ["Samarqand viloyati bo'yicha xavf indeksini batafsil tahlil qil", "O'tgan yil bilan taqqosla", 'Kelgusi oylar uchun prognoz'],
+    protest: ["Farg'onadagi norozilik indeksi qanday?", "Farg'ona uchun prognoz", "Hududlar bo'yicha xavf indeksini ko'rsat"],
+    crimes: ['Jinoyat turlari tarkibi', "O'tgan yil bilan taqqosla", "Sergelidagi o'g'riliklar o'chog'i haqida"],
+    'crime-new': ['Jinoyat turlari tarkibi', 'Haftalik xulosa tayyorla'],
+    inquiry: ['Jinoyat turlari tarkibi', "Sergelidagi o'g'riliklar o'chog'i haqida"],
+    ocg: ["Uyushgan guruhlar bo'yicha yangiliklar", "Hududlar bo'yicha xavf indeksini ko'rsat"],
+    drugs: ["Uyushgan guruhlar bo'yicha yangiliklar", 'Jinoyat turlari tarkibi'],
+    sources: ['Integratsiyada qaysi manbalar kechikyapti?', 'Haftalik xulosa tayyorla'],
+    quality: ['Integratsiyada qaysi manbalar kechikyapti?', 'Haftalik xulosa tayyorla']
+  };
+  function pageLbl() { return (typeof PAGE_LBL !== 'undefined' && PAGE_LBL[S.page]) || 'Tizim'; }
+  function seedMini() {
+    S.chatMini = [{ me: 0, A: { steps: [], blocks: [{ t: 'text', h: "Salom! Men <b>" + esc(pageLbl()) + "</b> sahifasi va butun tizim ma'lumotlari bo'yicha javob beraman. Javoblarim interaktiv — diagrammani bosib tafsilotni ko'ring. Masalan:" }, { t: 'chips', items: PAGE_Q[S.page] || CHIPS0 }] } }];
+    CV.mini.ctx = null; CV.mini.last = null; CV.mini.page = S.page;
+  }
+  function dockEl() { return document.getElementById('aiDock'); }
+  function dockMsgsHTML() { return S.chatMini.map(function (m, k) { return m.me ? meMsg(m.t) : aiMsg(m.A, k, 'mini'); }).join(''); }
+  function openDock() {
+    if (!S.authed) return;
+    if (!allowed('chat')) { toast("SI yordamchi rolingiz uchun ochiq emas", 'info'); return; }
+    if (S.page === 'chat') { var ci = inpOf('main'); if (ci) ci.focus(); return; }
+    if (!S.chatMini || (S.chatMini.length === 1 && CV.mini.page !== S.page)) seedMini();
+    var d = dockEl();
+    if (!d) { d = document.createElement('div'); d.id = 'aiDock'; d.className = 'ai-dock'; d.setAttribute('role', 'dialog'); document.body.appendChild(d); }
+    d.innerHTML = '<div class="ai-dock-h"><span class="ai-av">' + icon('sparkles', 16) + '</span><div class="ai-dock-t"><b>SI yordamchi</b><small>Sahifa konteksti: <span id="aiDockPg">' + esc(pageLbl()) + '</span></small></div>' +
+      '<button class="icon-btn" data-act="aiDockClear" data-tip="Yangi suhbat">' + icon('refresh', 16) + '</button>' +
+      '<button class="icon-btn" data-act="aiDockFull" data-tip="To\'liq chatda davom ettirish">' + icon('layers', 16) + '</button>' +
+      '<button class="icon-btn" data-act="aiDockClose" data-tip="Yopish (Esc)">' + icon('x', 17) + '</button></div>' +
+      '<div class="ai-msgs ai-dock-m" id="aiDockMsgs">' + dockMsgsHTML() + '</div>' +
+      '<div class="ai-dock-c"><textarea class="inp" id="aiDockInp" rows="1" placeholder="Savolingizni yozing..." autocomplete="off"></textarea><button class="btn btn-pri" data-act="aiDockSend" data-tip="Yuborish">' + icon('send', 16) + '</button></div>';
+    d.classList.add('on'); document.body.classList.add('ai-dock-on');
+    var m = boxOf('mini'); m.scrollTop = m.scrollHeight;
+    CV.mini.send = bindComposer('mini');
+    setTimeout(function () { var i = inpOf('mini'); if (i) i.focus(); }, 60);
+  }
+  function closeDock() { var d = dockEl(); if (d) { d.classList.remove('on'); d.innerHTML = ''; } document.body.classList.remove('ai-dock-on'); CV.mini.busy = false; }
+  window.addEventListener('hashchange', function () {
+    var d = dockEl(); if (!d || !d.classList.contains('on')) return;
+    setTimeout(function () {
+      if (S.page === 'chat' || !S.authed) { closeDock(); return; }
+      if (S.chatMini && S.chatMini.length === 1 && CV.mini.page !== S.page) { seedMini(); boxOf('mini').innerHTML = dockMsgsHTML(); }
+      var pg = document.getElementById('aiDockPg'); if (pg) pg.textContent = pageLbl();
+    }, 0);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dockEl() && dockEl().classList.contains('on') && !document.getElementById('overlay').classList.contains('on')) closeDock(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-act="logout"]')) closeDock(); }, true);
+
+  /* ---------------- Amallar (asosiy chat va mini oyna uchun umumiy) ---------------- */
+  function aiAct(a, el) {
+    var b = el.dataset.c ? AICH[el.dataset.c] : null, msg = el.closest('.ai-msg'), cvn = el.closest('#aiDock') ? 'mini' : 'main', L = msg && msgsOf(msg.dataset.cv), M = L && L[+msg.dataset.k];
+    if (a === 'chatAsk') { askIn(cvn, el.dataset.q); return true; }
+    if (a === 'chatClear') { S.chat = null; CV.main.busy = false; rerender(); return true; }
+    if (a === 'aiDock') { var d = dockEl(); if (d && d.classList.contains('on')) closeDock(); else openDock(); return true; }
+    if (a === 'aiDockClose') { closeDock(); return true; }
+    if (a === 'aiDockSend') { if (CV.mini.send) CV.mini.send(); return true; }
+    if (a === 'aiDockClear') { seedMini(); boxOf('mini').innerHTML = dockMsgsHTML(); return true; }
+    if (a === 'aiDockFull') {
+      if (!S.chat) seed();
+      S.chatMini.slice(1).forEach(function (x) { if (!x.me) x.A.blocks.forEach(function (bb) { if (bb.t === 'chart') bb.mini = false; }); S.chat.push(x); });
+      if (S.chatMini.length > 1) { CV.main.ctx = CV.mini.ctx; CV.main.last = CV.mini.last; }
+      seedMini(); closeDock(); go('chat'); return true;
+    }
+    if (b && a === 'aiView') { b.st.view = el.dataset.v; redraw(b.id); return true; }
+    if (b && a === 'aiSort') { b.st.sort = b.st.sort === 0 ? 1 : b.st.sort === 1 ? -1 : 0; redraw(b.id); return true; }
+    if (b && a === 'aiVals') { b.st.vals = !b.st.vals; redraw(b.id); return true; }
+    if (b && a === 'aiPick') { var i = +el.dataset.i; b.st.sel = b.st.sel === i ? null : i; redraw(b.id); return true; }
+    if (b && a === 'aiUnsel') { b.st.sel = null; redraw(b.id); return true; }
+    if (b && a === 'aiLeg') {
+      var k = +el.dataset.k, h = b.st.hidden;
+      if (h.indexOf(k) >= 0) h.splice(h.indexOf(k), 1);
+      else { if (h.length >= b.series.length - 1) { toast("Kamida bitta qator ko'rinib turishi kerak", 'info'); return true; } h.push(k); }
+      redraw(b.id); return true;
+    }
+    if (b && a === 'aiBig') {
+      openModal(modalHead((b.topic ? b.topic.replace(/(ni|ini)$/, '').replace(/^./, function (c) { return c.toUpperCase(); }) : 'Diagramma') + '<span class="sub">SI javobidagi diagramma · kattalashtirilgan</span>', 'activity') +
+        '<div class="modal-b">' + lgChart(b).replace(/data-act="aiLeg"/g, 'disabled') + (b.st.view === 'table' ? tblChart(b) : svgChart(b, true)) + '</div>', { wide: true });
+      var md = document.querySelector('#overlay .modal'); if (md) md.classList.add('ai-big');
+      return true;
+    }
+    if (a === 'aiPng') { toast('Diagramma PNG rasm sifatida saqlandi (demo)'); return true; }
+    if (a === 'aiExp') { toast(el.dataset.f + ' fayl tayyorlandi (demo)'); addAudit('SI javobini eksport qildi', el.dataset.f); return true; }
+    if (a === 'aiSend') {
+      openModal(modalHead("Javobni mas'ulga yuborish", 'send') + '<div class="modal-b form"><div class="field full"><label>Qabul qiluvchi</label><select class="inp"><option>Navbatchi qism boshlig\'i</option><option>Tahliliy bo\'linma</option><option>Hududiy bo\'lim rahbari</option></select></div><div class="field full"><label>Izoh</label><textarea class="inp" placeholder="Qisqa izoh (ixtiyoriy)"></textarea></div><div class="field full"><div class="note">' + icon('info', 16) + '<div>Javob so\'rov ID, manbalar va hisob qadamlari bilan birga ichki hujjat aylanishi orqali yuboriladi.</div></div></div></div>' +
+        '<div class="modal-f"><button class="btn" data-act="close">Bekor qilish</button><button class="btn btn-pri" data-act="aiSendOk">' + icon('send', 15) + ' Yuborish</button></div>');
+      return true;
+    }
+    if (a === 'aiSendOk') { closeOverlay(); toast("Javob mas'ul xodimga yuborildi"); addAudit("SI javobini mas'ulga yubordi", ''); return true; }
+    if (a === 'aiHow') { var dt = msg && msg.querySelector('details.ai-steps'); if (dt) { dt.open = true; dt.classList.add('flash'); setTimeout(function () { dt.classList.remove('flash'); }, 1400); dt.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } return true; }
+    if (a === 'aiFb' && M) {
+      M.A.fb = el.dataset.v;
+      el.parentElement.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === el); });
+      if (el.dataset.v === 'up') toast('Rahmat! Baho sifat nazorati jurnaliga yozildi');
+      else openModal(modalHead('Javobda xatolik haqida xabar berish', 'alert') + '<div class="modal-b"><div class="ai-errs">' + ["Noto'g'ri raqam", "Noto'g'ri davr yoki hudud", "Manba noto'g'ri", "Savol noto'g'ri tushunilgan"].map(function (c, i) { return '<label class="check"><input type="checkbox"' + (i ? '' : ' checked') + '> ' + c + '</label>'; }).join('') + '</div><div class="field full" style="margin-top:12px"><label>Izoh</label><textarea class="inp" placeholder="Qaysi raqam yoki xulosa noto\'g\'ri? To\'g\'ri qiymat qanday bo\'lishi kerak?"></textarea></div></div>' +
+        '<div class="modal-f"><button class="btn" data-act="close">Bekor qilish</button><button class="btn btn-pri" data-act="aiFbOk">' + icon('send', 15) + ' Yuborish</button></div>');
+      return true;
+    }
+    if (a === 'aiFbOk') { closeOverlay(); toast('Xabar sifat guruhiga yuborildi'); return true; }
+  }
+  /* Boshqa sahifalarda data-act avval sahifaning act() iga, so'ng GA ga tushadi */
+  ['chatAsk', 'aiDock', 'aiDockClose', 'aiDockSend', 'aiDockClear', 'aiDockFull', 'aiView', 'aiSort', 'aiVals', 'aiPick', 'aiUnsel', 'aiLeg', 'aiBig', 'aiPng', 'aiExp', 'aiSend', 'aiSendOk', 'aiHow', 'aiFb', 'aiFbOk'].forEach(function (n) { GA[n] = function (el) { aiAct(n, el); }; });
 
   var SUGG = [
     ['gauge', 'Hududlar', ["Hududlar bo'yicha xavf indeksini ko'rsat", "Eng xavfli 5 ta hududni ko'rsat", "O'tgan yil bilan taqqosla", 'Kelgusi oylar uchun prognoz']],
@@ -345,78 +497,16 @@
         card({ id: 'cx', ic: 'layers', title: 'Suhbat konteksti', sub: 'keyingi savollarda saqlanadi', body: '<div id="aiCtx">' + ctxHTML() + '</div>' }) +
         '<div class="note">' + icon('lock', 18) + '<div>Model <b>ichki SI serverida</b> ishlaydi; Internet va tashqi messenjerlarga ulanmaydi. Barcha so\'rovlar audit jurnaliga yoziladi.</div></div></div>' +
         '<section class="card chat ai-chat" id="sec-cw"><div class="card-h tint"><div class="ch-ic">' + icon('sparkles', 17) + '</div><h3>Suhbat<span class="sub">Vulqon-LLM (lokal) · v1.0</span></h3><div class="right"><span class="pill p-green">faol</span></div></div>' +
-        '<div class="msgs ai-msgs" id="msgs">' + S.chat.map(function (m, k) { return m.me ? meMsg(m.t) : aiMsg(m.A, k); }).join('') + '</div>' +
+        '<div class="msgs ai-msgs" id="msgs">' + S.chat.map(function (m, k) { return m.me ? meMsg(m.t) : aiMsg(m.A, k, 'main'); }).join('') + '</div>' +
         '<form class="composer ai-comp" id="chatForm"><textarea class="inp" id="chatInp" rows="1" placeholder="Savolingizni yozing... (Enter — yuborish, Shift+Enter — yangi qator)" autocomplete="off"></textarea><button class="btn btn-pri" type="submit" data-tip="Yuborish">' + icon('send', 16) + '</button></form></section></div>';
     },
     mount: function () {
+      closeDock();
       var m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
-      var f = document.getElementById('chatForm'), inp = document.getElementById('chatInp'); if (!f) return;
-      var send = function () { var v = inp.value.trim(); if (v) P.chat.ask(v); };
-      f.onsubmit = function (e) { e.preventDefault(); send(); };
-      inp.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
-      inp.oninput = function () { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 120) + 'px'; };
+      bindComposer('main', document.getElementById('chatForm'));
     },
-    ask: function (q) {
-      if (CH.busy) return;
-      var m = document.getElementById('msgs'), inp = document.getElementById('chatInp'); if (!m) return;
-      CH.busy = true; S.chat.push({ me: 1, t: q }); addAudit("SI yordamchiga so'rov", q.slice(0, 40));
-      var A = answer(q), k = S.chat.length; S.chat.push({ me: 0, A: A });
-      if (inp) { inp.value = ''; inp.style.height = ''; }
-      m.insertAdjacentHTML('beforeend', meMsg(q) + '<div class="ai-msg" id="aiThink"><span class="ai-av">' + icon('sparkles', 16) + '</span><div class="ai-body"><div class="ai-think"></div></div></div>');
-      m.scrollTop = m.scrollHeight;
-      var th = document.querySelector('#aiThink .ai-think'), i = 0;
-      var tick = setInterval(function () {
-        if (!th || !th.isConnected) { clearInterval(tick); CH.busy = false; return; }
-        if (i < A.steps.length) {
-          th.querySelectorAll('.ai-spin').forEach(function (s) { s.outerHTML = '<span class="ai-ok">' + icon('check', 13) + '</span>'; });
-          th.insertAdjacentHTML('beforeend', '<div><span class="ai-spin"></span>' + A.steps[i] + '</div>'); i++; m.scrollTop = m.scrollHeight;
-        } else {
-          clearInterval(tick); CH.busy = false;
-          var h = document.getElementById('aiThink'); if (h) h.outerHTML = aiMsg(A, k);
-          var c = document.getElementById('aiCtx'); if (c) c.innerHTML = ctxHTML();
-          var last = m.lastElementChild; if (last) m.scrollTop = Math.max(m.scrollHeight - m.clientHeight - Math.max(0, last.offsetHeight - m.clientHeight + 40), 0);
-        }
-      }, 320);
-    },
-    act: function (a, el) {
-      var b = el.dataset.c ? AICH[el.dataset.c] : null, msg = el.closest('.ai-msg'), M = msg && S.chat[+msg.dataset.k];
-      if (a === 'chatAsk') { this.ask(el.dataset.q); return true; }
-      if (a === 'chatClear') { S.chat = null; CH.busy = false; rerender(); return true; }
-      if (b && a === 'aiView') { b.st.view = el.dataset.v; redraw(b.id); return true; }
-      if (b && a === 'aiSort') { b.st.sort = b.st.sort === 0 ? 1 : b.st.sort === 1 ? -1 : 0; redraw(b.id); return true; }
-      if (b && a === 'aiVals') { b.st.vals = !b.st.vals; redraw(b.id); return true; }
-      if (b && a === 'aiPick') { var i = +el.dataset.i; b.st.sel = b.st.sel === i ? null : i; redraw(b.id); return true; }
-      if (b && a === 'aiUnsel') { b.st.sel = null; redraw(b.id); return true; }
-      if (b && a === 'aiLeg') {
-        var k = +el.dataset.k, h = b.st.hidden;
-        if (h.indexOf(k) >= 0) h.splice(h.indexOf(k), 1);
-        else { if (h.length >= b.series.length - 1) { toast("Kamida bitta qator ko'rinib turishi kerak", 'info'); return true; } h.push(k); }
-        redraw(b.id); return true;
-      }
-      if (b && a === 'aiBig') {
-        openModal(modalHead((b.topic ? b.topic.replace(/(ni|ini)$/, '').replace(/^./, function (c) { return c.toUpperCase(); }) : 'Diagramma') + '<span class="sub">SI javobidagi diagramma · kattalashtirilgan</span>', 'activity') +
-          '<div class="modal-b">' + lgChart(b).replace(/data-act="aiLeg"/g, 'disabled') + (b.st.view === 'table' ? tblChart(b) : svgChart(b, true)) + '</div>', { wide: true });
-        var md = document.querySelector('#overlay .modal'); if (md) md.classList.add('ai-big');
-        return true;
-      }
-      if (a === 'aiPng') { toast('Diagramma PNG rasm sifatida saqlandi (demo)'); return true; }
-      if (a === 'aiExp') { toast(el.dataset.f + ' fayl tayyorlandi (demo)'); addAudit('SI javobini eksport qildi', el.dataset.f); return true; }
-      if (a === 'aiSend') {
-        openModal(modalHead("Javobni mas'ulga yuborish", 'send') + '<div class="modal-b form"><div class="field full"><label>Qabul qiluvchi</label><select class="inp"><option>Navbatchi qism boshlig\'i</option><option>Tahliliy bo\'linma</option><option>Hududiy bo\'lim rahbari</option></select></div><div class="field full"><label>Izoh</label><textarea class="inp" placeholder="Qisqa izoh (ixtiyoriy)"></textarea></div><div class="field full"><div class="note">' + icon('info', 16) + '<div>Javob so\'rov ID, manbalar va hisob qadamlari bilan birga ichki hujjat aylanishi orqali yuboriladi.</div></div></div></div>' +
-          '<div class="modal-f"><button class="btn" data-act="close">Bekor qilish</button><button class="btn btn-pri" data-act="aiSendOk">' + icon('send', 15) + ' Yuborish</button></div>');
-        return true;
-      }
-      if (a === 'aiSendOk') { closeOverlay(); toast("Javob mas'ul xodimga yuborildi"); addAudit("SI javobini mas'ulga yubordi", ''); return true; }
-      if (a === 'aiHow') { var d = msg && msg.querySelector('details.ai-steps'); if (d) { d.open = true; d.classList.add('flash'); setTimeout(function () { d.classList.remove('flash'); }, 1400); d.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } return true; }
-      if (a === 'aiFb' && M) {
-        M.A.fb = el.dataset.v;
-        el.parentElement.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === el); });
-        if (el.dataset.v === 'up') toast('Rahmat! Baho sifat nazorati jurnaliga yozildi');
-        else openModal(modalHead('Javobda xatolik haqida xabar berish', 'alert') + '<div class="modal-b"><div class="ai-errs">' + ["Noto'g'ri raqam", "Noto'g'ri davr yoki hudud", "Manba noto'g'ri", "Savol noto'g'ri tushunilgan"].map(function (c, i) { return '<label class="check"><input type="checkbox"' + (i ? '' : ' checked') + '> ' + c + '</label>'; }).join('') + '</div><div class="field full" style="margin-top:12px"><label>Izoh</label><textarea class="inp" placeholder="Qaysi raqam yoki xulosa noto\'g\'ri? To\'g\'ri qiymat qanday bo\'lishi kerak?"></textarea></div></div>' +
-          '<div class="modal-f"><button class="btn" data-act="close">Bekor qilish</button><button class="btn btn-pri" data-act="aiFbOk">' + icon('send', 15) + ' Yuborish</button></div>');
-        return true;
-      }
-      if (a === 'aiFbOk') { closeOverlay(); toast('Xabar sifat guruhiga yuborildi'); return true; }
-    }
+    ask: function (q) { askIn('main', q); },
+    act: aiAct
   };
+  window.AIDOCK = { open: openDock, close: closeDock, ask: function (q) { askIn('mini', q); } };
 })();

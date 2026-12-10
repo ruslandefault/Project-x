@@ -3757,5 +3757,12 @@ Object.assign(window.I18N_RU, {
 "Gumonlanuvchilar faolligi":"Активность подозреваемых",
 "Excel fayl tayyorlandi (demo)":"Файл Excel подготовлен (демо)",
 "PDF fayl tayyorlandi (demo)":"Файл PDF подготовлен (демо)",
-"Word fayl tayyorlandi (demo)":"Файл Word подготовлен (демо)"
+"Word fayl tayyorlandi (demo)":"Файл Word подготовлен (демо)",
+"Sahifa konteksti":"Контекст страницы",
+"To'liq chatda davom ettirish":"Продолжить в полном чате",
+"Yopish (Esc)":"Закрыть (Esc)",
+"Salom! Men":"Здравствуйте! Я отвечаю по странице",
+"sahifasi va butun tizim ma'lumotlari bo'yicha javob beraman. Javoblarim interaktiv — diagrammani bosib tafsilotni ko'ring. Masalan:":"и данным всей системы. Ответы интерактивны — нажмите на диаграмму, чтобы увидеть детали. Например:",
+"SI yordamchi rolingiz uchun ochiq emas":"ИИ-помощник недоступен для вашей роли",
+"Farg'ona uchun prognoz":"Прогноз по Фергане"
 });
