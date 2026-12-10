@@ -177,10 +177,10 @@
     if (root.nodeType === 3) return doText(root);
     if (root.nodeType !== 1 && root.nodeType !== 11) return;
     if (root.nodeType === 1) { if (skipEl(root)) return; doAttrs(root); }
-    var tw = document.createTreeWalker(root, 5, null), n;
+    // SKIP / data-notr elementlari ichiga kirmaymiz: FILTER_REJECT butun ichki daraxtni chetlab o'tadi
+    var tw = document.createTreeWalker(root, 5, { acceptNode: function (x) { return x.nodeType === 1 && (SKIP[x.tagName] || x.hasAttribute('data-notr')) ? 2 : 1; } }), n;
     while ((n = tw.nextNode())) {
       if (n.nodeType === 3) doText(n);
-      else if (SKIP[n.tagName] || n.hasAttribute('data-notr')) { /* ichiga kirmaymiz */ var nx = n; while (nx && !nx.nextSibling && nx !== root) nx = nx.parentNode; if (!nx || nx === root) break; tw.currentNode = nx; }
       else doAttrs(n);
     }
   }

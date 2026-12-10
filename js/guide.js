@@ -127,7 +127,7 @@ var PAGE_INFO = {
     who: ['Barcha rollar'], tz: '4.2.6.3',
     goal: "Tizim ma'lumotlari bo'yicha oddiy tilda savol berish va tezkor xulosa olish.",
     data: ["Tizimdagi tahliliy natijalar: hududlar, prognozlar, integratsiya holati, guruhlar", "Lokal til modeli (yopiq tarmoq ichida)", "So'rovlar tarixi (audit jurnalida)"],
-    flow: ["Tez savollardan birini tanlang yoki o'z savolingizni yozing", "Javobni o'qing va undagi havola orqali tegishli modulga o'ting", "'Haftalik xulosa' kabi so'rovlar bilan hisobot tayyorlating"],
+    flow: ["Tez savollardan birini tanlang yoki o'z savolingizni yozing", "Javobda diagramma ko'rinishini almashtiring (ustun / chiziq / jadval), saralang, ustun yoki nuqtani bosib tafsilotni oching", "Davomiy savollarni bosing — hudud, ko'rsatkich va davr suhbat kontekstida saqlanadi", "'Qanday hisoblandi?' — hisob qadamlari; javobni Excel / PDF / Word ga yuklang yoki mas'ulga yuboring"],
     benefit: ["Jadval va filtrlarni bilmagan rahbar ham kerakli raqamni tez oladi", "Hisobot uchun qisqa xulosa bir necha soniyada tayyor", "Shaxslar haqidagi so'rovlarga ruxsat va TZ 4.1.14 qoidalari bo'yicha javob beradi"]
   },
   users: {
