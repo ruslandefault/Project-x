@@ -106,8 +106,8 @@ var PAGE_INFO = {
     who: ['Administrator', 'Analitik'], tz: '4.2.1.1 – 4.2.1.2',
     goal: "36 ta ichki va tashqi manbadan ma'lumot kelishini uzluksiz nazorat qiladi.",
     data: ["Manba, egasi, protokoli (CDC, REST, Kafka, SFTP) va reglamenti", "Oxirgi ma'lumot vaqti va kechikish", "Bugungi yozuvlar soni va xato foizi", "ETL bosqichlari: Landing → Staging → Core → Karantin", "Soatbay yozuvlar oqimi", "Cheklangan kirishli manbalar (tibbiy ma'lumotlar) belgisi"],
-    flow: ["KPI kartochkalarida umumiy holatni ko'ring (vaqtida / kechikish / uzilish)", "'Muammoli' yorlig'ida faqat kechikayotgan manbalarni oching", "'Qayta' tugmasi bilan kanalni qayta ulang", "ETL bosqichlarida yozuvlar qayerda qolayotganini tekshiring", "Kechikish 5 / 30 / 60 daqiqadan oshsa, mas'ul xodimga avtomatik xabar ketadi"],
-    benefit: ["Ma'lumot kelmay qolsa darhol bilinadi — tahlillar eskirgan ma'lumotga tayanmaydi", "Har bir manba uchun reglament bajarilishi nazorat qilinadi", "Idoralar bilan muammoni aniq raqamlar bilan hal qilish mumkin"]
+    flow: ["'Manba uzilsa nima bo'ladi?' — manbalarni o'chiring yoki tayyor ssenariyni (masalan, \"Xavfsiz shahar\") tanlang, uzilish davomiyligini belgilang: 13 ta tizim imkoniyatidan qaysilari to'xtashi yoki pasayishi, bog'liqlik grafi va avtomatik choralar rejasi ko'rinadi", "KPI kartochkalarida umumiy holatni ko'ring (vaqtida / kechikish / uzilish)", "'Muammoli' yorlig'ida faqat kechikayotgan manbalarni oching", "'Qayta' tugmasi bilan kanalni qayta ulang", "ETL bosqichlarida yozuvlar qayerda qolayotganini tekshiring", "Kechikish 5 / 30 / 60 daqiqadan oshsa, mas'ul xodimga avtomatik xabar ketadi"],
+    benefit: ["Har bir manbaning qiymati oldindan ko'rinadi: qaysi kanal uzilsa qaysi xizmat to'xtashi ma'lum — zaxira va SLA kelishuvlari asosli tuziladi", "Ma'lumot kelmay qolsa darhol bilinadi — tahlillar eskirgan ma'lumotga tayanmaydi", "Har bir manba uchun reglament bajarilishi nazorat qilinadi", "Idoralar bilan muammoni aniq raqamlar bilan hal qilish mumkin"]
   },
   quality: {
     who: ['Administrator', 'Analitik'], tz: '4.2.1.1 – 4.2.1.2',
