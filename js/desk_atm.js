@@ -72,7 +72,7 @@ function dkRingSchedule(ms) {
   _dkRingT = setTimeout(function () {
     var dk = document.getElementById('dk'); if (!dk || S.page !== 'suspects') return;
     if ((S.dkSig || 0) >= dkSignals().length) return;
-    if (S.dkOpen != null || S.dkW || S.dkCall || dk.classList.contains('intro')) { dkRingSchedule(8000); return; }
+    if (S.dkOpen != null || S.dkW || S.dkCall || S.hb || dk.classList.contains('intro')) { dkRingSchedule(8000); return; }
     dk.classList.add('ringing');
   }, ms);
 }
@@ -177,7 +177,7 @@ var DK_PARTS = [
   ['win', "Deraza va yomg'ir", "Devordagi deraza, tungi shahar, yomg'ir va jalyuzi soyasi", 'map'],
   ['pc', 'Kompyuter', "Stol ustidagi monitor, ekranda IIV logotipi; bosilsa SI yordamchi", 'cpu'],
   ['flash', 'Chaqmoq', "Deraza yoqilganda: vaqti-vaqti bilan xona yorishadi", 'zap'],
-  ['board', 'Probka doska', "Guruh a'zolari, qizil iplar → Tarmoqlar", 'share'],
+  ['board', 'Gipotezalar doskasi', "Ish kartalari, qizil iplar va stikerlar; bosilsa katta doska ochiladi", 'share'],
   ['phone', 'Telefon va SI signallari', "Yangi trigger kelganda jiringlaydi", 'phone'],
   ['watch', 'Kuzatuvdagilar fotolari', 'Bosilsa kuzatuv kartasi ochiladi', 'eye'],
   ['notes', 'Stikerlar', "Tasdiq kutmoqda, Xavf ro'yxati", 'clipPaper'],

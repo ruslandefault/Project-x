@@ -190,6 +190,7 @@ function dkClose() {
 
 document.addEventListener('keydown', function (e) {
   if (S.page !== 'suspects' || deskMode() !== '3d' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (S.hb) { if (e.key === 'Escape' && !document.querySelector('#overlay.on') && !hbCancel()) hbClose(); return; } // gipotezalar doskasi (js/desk_board.js)
   if (dkIntroEnd()) return;
   if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('#overlay.on')) { dkFsSet(!dkFsOn()); e.preventDefault(); return; }
   if (S.dkCall) { if (e.key === 'Escape') dkCallEnd(); return; }
