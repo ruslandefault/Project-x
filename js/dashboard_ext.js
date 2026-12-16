@@ -107,7 +107,7 @@
     }
     if (i === 1) {
       var rows = D.REGIONS.slice().sort(function (a, c) { return c.risk - a.risk; });
-      return '<div class="w-2 w-wide"><div class="w-map">' + tileMap(function (r) { return r.risk; }, { small: function (r) { return r.priority; } }) + '<div class="scale">Past <span class="grad"></span> Yuqori · xavf indeksi</div></div>' +
+      return '<div class="w-2 w-wide"><div class="w-map">' + uzMap(function (r) { return r.risk; }, { small: function (r) { return r.priority; } }) + '<div class="scale">Past <span class="grad"></span> Yuqori · xavf indeksi</div></div>' +
         wl('Hududlar reytingi', '<table class="w-tbl"><thead><tr><th>#</th><th>Hudud</th><th>Xavf</th><th>Yillik o\'zg.</th><th>Ochilish</th></tr></thead><tbody>' + rows.map(function (r, k) {
           return '<tr><td>' + (k + 1) + '</td><td><b>' + esc(r.short) + '</b></td><td>' + wbar(r.risk, 100, heatColor(r.risk)) + ' <em>' + r.risk + '</em></td><td class="' + (r.yoy > 0 ? 'w-dn' : 'w-up') + '">' + sgn(r.yoy) + '%</td><td>' + r.clear.toFixed(1) + '%</td></tr>';
         }).join('') + '</tbody></table>') + '</div>';

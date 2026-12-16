@@ -79,7 +79,7 @@
   }
   function mapHTML(s, full) {
     var F = dashFilter(), mx = Math.max(1, Math.max.apply(0, D.REGIONS.map(function (r) { return full.by[r.id] || 0; })));
-    return tileMap(function (r) { return s.by[r.id] || 0; }, {
+    return uzMap(function (r) { return s.by[r.id] || 0; }, {
       color: function (v) { return heatColor(v / mx * 100); },
       tip: function (r) { return (s.by[r.id] || 0) + ' ta hodisa (shu paytgacha)'; },
       small: function (r) { return s.fresh[r.id] ? '+' + s.fresh[r.id] : ''; },

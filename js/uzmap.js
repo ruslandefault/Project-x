@@ -8,7 +8,7 @@ var UZ_CALL = { TSH: [690, 240, 'middle'], NAM: [905, 262, 'middle'], AND: [992,
 /* Ichki yozuv o'rnini qo'lda to'g'rilash */
 var UZ_LBL = { QQR: [205, 150], NAV: [470, 250], TSV: [808, 302], BUX: [440, 430], XOR: [300, 340] };
 
-/* O'zbekiston xaritasi (viloyatlar kesimida). tileMap bilan bir xil imzo: valFn(r) -> qiymat, o: { sel, color, tip, fv, small } */
+/* O'zbekiston xaritasi (viloyatlar kesimida). valFn(r) -> qiymat, o: { sel, color, tip, fv, small } */
 function uzMap(valFn, o) {
   o = o || {}; var G = UZ_GEO, regs = D.REGIONS.slice();
   if (o.sel) regs.sort(function (a, b) { return (a.id === o.sel) - (b.id === o.sel); }); // tanlangan — eng ustida (chegarasi to'liq ko'rinadi)

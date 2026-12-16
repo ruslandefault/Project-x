@@ -143,13 +143,6 @@ function heatGrid(m, rows, cols) {
   m.forEach(function (row, r) { h += '<div class="hy">' + rows[r] + '</div>' + row.map(function (v, c) { return '<div class="hc" style="background:rgba(232,90,23,' + (0.06 + v / mx * 0.9).toFixed(2) + ')" data-tip="' + esc(rows[r] + ', ' + cols[c] + ':00–' + cols[c] + ':59\n' + v + ' ta hodisa') + '"></div>'; }).join(''); });
   return h + '</div>';
 }
-function tileMap(valFn, o) {
-  o = o || {};
-  return '<div class="tmap">' + D.REGIONS.map(function (r) {
-    var v = valFn(r), col = o.color ? o.color(v, r) : heatColor(v);
-    return '<div class="tile' + (o.sel === r.id ? ' sel' : '') + '" data-region="' + r.id + '" style="grid-column:' + r.c + ';grid-row:' + r.r + ';background:' + col + '" data-tip="' + esc(r.name + '\n' + (o.tip ? o.tip(r) : v)) + '"><b>' + esc(r.short) + '</b><div><span>' + (o.fv ? o.fv(v, r) : v) + '</span>' + (o.small ? '<br><small>' + o.small(r) + '</small>' : '') + '</div></div>';
-  }).join('') + '</div>';
-}
 var TSH_LBL = [['Olmazor', 215, 115], ['Yunusobod', 360, 70], ["Mirzo Ulug'bek", 470, 122], ['Shayxontohur', 285, 178], ['Uchtepa', 112, 218], ['Chilonzor', 200, 286], ['Yakkasaroy', 335, 244], ['Mirobod', 400, 200], ['Yashnobod', 495, 222], ['Sergeli', 300, 362], ['Yangihayot', 160, 352], ['Bektemir', 552, 318]];
 function cityMap(o) {
   o = o || {}; var W = 640, H = 400, s = '';
