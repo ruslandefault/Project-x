@@ -51,23 +51,51 @@ function dashFilter() {
 P.dashboard = {
   g: 'home', title: 'Umumiy holat', ic: 'grid',
   sub: "Tezkor-qidiruv faoliyati bo'yicha umumiy holat, asosiy ko'rsatkichlar va SI ogohlantirishlari · real vaqtda yangilanadi",
-  sections: [['kpi', 'Asosiy raqamlar'], ['dyn', 'Dinamika'], ['alerts', 'Ogohlantirishlar'], ['map', 'Hududlar xaritasi'], ['types', 'Jinoyat turlari'], ['feed', "So'nggi hodisalar"]],
+  sections: [['kpi', 'Asosiy raqamlar'], ['map', 'Hududlar xaritasi'], ['types', 'Jinoyat turlari'], ['alerts', 'Ogohlantirishlar'], ['feed', "So'nggi hodisalar"]],
   render: function () {
     var F = dashFilter(), R = F.R, reg = F.reg, chip = F.chip;
     var pend = D.persons.filter(function (p) { return p.status === 'pending' && p.score >= 60 && (!R || p.region === reg); }).length;
     var anom = D.ANOMALIES.filter(function (a, i) { return (!R || reg === 'TSH') && (!F.types || F.types.indexOf(DASH_ANOM_TY[i]) >= 0); });
     var okSrc = D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length;
-    var metric = S.f.dashMetric || 'risk';
+    var metric = S.f.dashMetric || 'risk', tmMode = metric === 'tm' && typeof DASH_TM !== 'undefined', mk = metric === 'rate' || metric === 'clear' ? metric : 'risk';
     var mapVal = D.REGIONS.map(function (r, i) {
       var j = F.chip ? 0.86 + 0.28 * dnoise(i, chip) : 1;
-      return metric === 'risk' ? clamp(Math.round(r.risk * j), 5, 99) : metric === 'rate' ? Math.round(r.rate * F.share * j) : +clamp(r.clear + DASH_CLR[chip] + (j - 1) * 10, 30, 98).toFixed(1);
+      return mk === 'risk' ? clamp(Math.round(r.risk * j), 5, 99) : mk === 'rate' ? Math.round(r.rate * F.share * j) : +clamp(r.clear + DASH_CLR[chip] + (j - 1) * 10, 30, 98).toFixed(1);
     });
     var mvMin = Math.min.apply(0, mapVal), mvMax = Math.max.apply(0, mapVal), mv = function (r) { return mapVal[D.REGIONS.indexOf(r)]; }, mnorm = function (v) { return (v - mvMin) / (mvMax - mvMin || 1) * 100; };
     var mapOpt = {
       risk: { v: mv, c: null, tip: function (r) { return 'Xavf indeksi: ' + mv(r) + ' / 100\nUstuvorlik: ' + r.priority; } },
       rate: { v: mv, c: function (v) { return heatColor(mnorm(v)); }, tip: function (r) { return '100 ming aholiga: ' + mv(r) + ' ta jinoyat (yillik)'; } },
       clear: { v: mv, c: function (v) { return heatColor(100 - mnorm(v)); }, tip: function (r) { return 'Ochilish darajasi: ' + mv(r) + '%'; }, f: function (v) { return v + '%'; } }
-    }[metric];
+    }[mk];
+    var place = R ? R.short : 'Respublika', ctx = place + ' · ' + F.plabel + (chip ? ' · ' + DASH_DIRS[chip][0] : '');
+    // Xarita kartasi: 3 ta turg'un ko'rsatkich yoki 'Hodisalar (48 soat)' — vaqt mashinasi (dash_tm.js)
+    var mapRight = seg('dashMetric', [['risk', 'Xavf indeksi'], ['rate', '100 ming aholiga'], ['clear', 'Ochilish %'], ['tm', 'Hodisalar (48 soat)']], tmMode ? 'tm' : mk);
+    var typesBody = F.byType.length ? '<div class="types-donut">' + donut(F.byType.slice(0, 6).map(function (t) { return { label: t.name, v: t.n, color: t.color }; }), { center: fmt(F.typeTotal), sub: 'jami jinoyat' }) + '</div>' + hbars(F.byType.slice(0, 7).map(function (t) { return { k: t.name, v: t.n, color: t.color, dot: 1, sub: (t.n / (F.typeTotal || 1) * 100).toFixed(1) + '%' }; })) : '<div class="muted">Ma\'lumot topilmadi</div>';
+    var typesCard = card({ id: 'types', ic: 'layers', title: 'Jinoyat turlari', sub: ctx, cls: 'types-wide', body: typesBody });
+    // Xaritada tanlangan hudud: sahifa almashmaydi, yon panel shu hududga moslashadi (dashPick)
+    var riskRank = D.REGIONS.slice().sort(function (a, b) { return b.risk - a.risk; });
+    var selId = D.RG[S.dashSel] ? S.dashSel : R ? reg : riskRank[0].id; S.dashSel = selId;
+    var fmtM = mapOpt.f || function (v) { return v; }, mAvg = sumArr(mapVal) / mapVal.length; mAvg = mk === 'clear' ? +mAvg.toFixed(1) : Math.round(mAvg);
+    var mLbl = { risk: 'Xavf indeksi (0–100)', rate: '100 ming aholiga jinoyat (yillik)', clear: 'Ochilish darajasi' }[mk];
+    P.dashboard._panel = function (id) {
+      var r = D.RG[id], v = mv(r), col = mapOpt.c ? mapOpt.c(v) : heatColor(v), prTone = { 'Shoshilinch': 'p-red', 'Diqqat': 'p-amber', 'Monitoring': 'p-green' };
+      var dist = typeof districtsOf === 'function' ? districtsOf(r).slice(0, 3) : [], today = D.dstr(D.NOW);
+      var ev = D.crimes.filter(function (c) { return c.region === id && (!F.types || F.types.indexOf(c.type) >= 0); }).slice(0, 3);
+      var facts = [['Jinoyatlar (yil boshidan)', fmt(r.ytd)], ["O'tgan yilga nisbatan", sgn(r.yoy) + '%', r.yoy > 0 ? 't-red' : 't-green'], ['Ochilish darajasi', r.clear + '%'], ['Faol qidiruv ishlari', fmt(r.active)], ['100 ming aholiga', r.rate], ['Aholi', fmt(r.pop, 2) + ' mln']];
+      return '<div class="rp-k">Tanlangan hudud</div><h4 class="rp-h">' + esc(r.name) + '</h4>' +
+        '<div class="row" style="gap:6px">' + pill(r.priority, prTone[r.priority]) + '<span class="pill p-gray nd">Xavf bo\'yicha #' + (riskRank.indexOf(r) + 1) + ' / 14</span></div>' +
+        '<div class="rp-big"><b style="color:' + col + '">' + fmtM(v) + '</b><span>' + mLbl + '<small>Respublika o\'rtachasi: ' + fmtM(mAvg) + '</small></span></div>' +
+        '<div class="rp-facts">' + facts.map(function (f) { return '<div><span>' + f[0] + '</span><b class="' + (f[2] || '') + '">' + f[1] + '</b></div>'; }).join('') + '</div>' +
+        '<div class="rp-sec">Xavf indeksi · 12 oy</div>' + spark(r.riskTrend, { w: 300, h: 44, color: heatColor(r.risk), fill: 'transparent', style: 'position:static;height:44px;width:100%' }) +
+        (dist.length ? '<div class="rp-sec">Eng xavfli tumanlar</div>' + dist.map(function (d) { var dc = heatColor(d.v); return '<div class="rp-d"><span>' + esc(d.k) + '</span>' + bar(d.v, 100, dc) + '<b style="color:' + dc + '">' + d.v + '</b></div>'; }).join('') : '') +
+        '<div class="rp-sec">So\'nggi hodisalar</div>' + (ev.length ? ev.map(function (c) { var ty = D.TY[c.type]; return '<div class="tm-ev" data-crime="' + c.id + '"><time>' + (c.date === today ? '' : '<small>' + c.date.slice(0, 5) + '</small>') + c.time + '</time><i style="background:' + ty.color + '"></i><div><b>' + esc(ty.name) + '</b><span>' + esc(c.district) + '</span></div>' + pill(c.status, STATUS_TONE[c.status]) + '</div>'; }).join('') : '<div class="muted small">Hodisa qayd etilmagan</div>') +
+        '<button class="btn btn-sm rp-go" data-act="openRegion" data-id="' + id + '">' + icon('gauge', 14) + ' Hudud xavfi sahifasi ' + icon('chevR', 13) + '</button>';
+    };
+    var mapCard = tmMode ? DASH_TM.card(mapRight, (chip ? DASH_DIRS[chip][0] + ' · ' : '') + "so'nggi 48 soat · slayderni suring yoki ijro eting") :
+      card({ id: 'map', ic: 'map', title: 'Hududlar kesimida', sub: (chip ? DASH_DIRS[chip][0] + ' · ' : '') + "O'zbekiston xaritasi · hududni tanlang, ma'lumot yon panelda", right: mapRight,
+        body: '<div class="dmap"><div class="dmap-map">' + uzMap(mapOpt.v, { color: mapOpt.c, tip: mapOpt.tip, fv: mapOpt.f, sel: selId, small: function (r) { return r.priority; } }) + '</div><aside class="dmap-side" id="dashRegPanel">' + P.dashboard._panel(selId) + '</aside></div>',
+        foot: '<div class="scale">Past <span class="grad"></span> Yuqori</div><span class="sp"></span>Manba: IIV jinoyatlar bazasi (CDC), "Xavfsiz shahar"' });
     var last = D.crimes.filter(function (c) { return (!R || c.region === reg) && (!F.types || F.types.indexOf(c.type) >= 0); }).slice(0, 8);
     var ujg = D.GROUPS.filter(function (g) { return g.id === 'UJG-022'; })[0];
     var alerts = [
@@ -81,7 +109,6 @@ P.dashboard = {
     ].filter(function (a) {
       return (!a.reg || !R || a.reg === reg) && (!a.dir || !F.types || a.dir.some(function (t) { return F.types.indexOf(t) >= 0; }));
     });
-    var place = R ? R.short : 'Respublika', ctx = place + ' · ' + F.plabel + (chip ? ' · ' + DASH_DIRS[chip][0] : '');
     var dirty = F.period !== 'd30' || reg !== 'ALL' || chip !== 0;
     var sumS = sumArr(F.series), sumLY = sumArr(F.ly), sumC = sumArr(F.clr), dlt = (sumS - sumLY) / (sumLY || 1) * 100;
     var clrNow = sumS ? sumC / sumS * 100 : 0, clrPP = 1.2 + 2.6 * dnoise(F.ri, chip + 3);
@@ -98,18 +125,14 @@ P.dashboard = {
       kpi({ color: 'orange', ic: 'alert', v: pend + anom.length, label: 'Yuqori xavf signallari · kutilmoqda', delta: '+' + Math.max(1, Math.round((pend + anom.length) / 4)), deltaUp: true, spark: [4, 6, 5, 8, 7, 9, 11, 10, 12, 14, 13, 16], go: 'risk-list' }) +
       kpi({ color: 'navy', ic: 'workflow', v: okSrc + '<small>/ 36</small>', label: 'Integratsiya manbalari · onlayn', delta: (36 - okSrc) + ' kechikish', deltaUp: false, spark: [36, 36, 35, 36, 34, 36, 35, 36, 35, 34, 34, 33], go: 'sources' }) +
       '</div>' +
-      '<div class="g g-21">' +
-      card({ id: 'dyn', ic: 'activity', title: 'Jinoyatlar dinamikasi', sub: ctx, right: legend([{ c: '#EE6A1F', t: '2026', line: 1 }, { c: '#94A3B8', t: "2025 (shu davr)", line: 1 }, { c: '#16A36A', t: 'Ochilgan', line: 1 }]), body: lineChart({ labels: F.labels, xEvery: F.xEvery, h: 280, series: [{ name: '2026', values: F.series, color: '#EE6A1F', dots: F.period !== 'd30' }, { name: '2025', values: F.ly, color: '#94A3B8', dash: '5 5', width: 2 }, { name: 'Ochilgan', values: F.clr, color: '#16A36A', width: 2 }] }) }) +
+      mapCard +
+      '<div class="g g-21">' + typesCard +
       card({ id: 'alerts', ic: 'bell', title: 'SI ogohlantirishlari', sub: 'bugun', right: '<span class="pill ' + (alerts.length ? 'p-red' : 'p-gray') + '">' + alerts.length + ' ta yangi</span>', body: alerts.length ? '<div class="alerts">' + alerts.map(function (a) { return '<div class="alert" data-go="' + a.go + '"><div class="a-ic ' + a.c + '">' + icon(a.ic, 17) + '</div><div class="a-t"><b>' + esc(a.t) + '</b><p>' + esc(a.d) + '</p></div><time>' + a.time + '</time></div>'; }).join('') + '</div>' : '<div class="muted" style="text-align:center;padding:28px">Tanlangan filtr bo\'yicha ogohlantirish yo\'q</div>' }) +
-      '</div>' +
-      '<div class="g g-21">' +
-      card({ id: 'map', ic: 'map', title: 'Hududlar kesimida', sub: (chip ? DASH_DIRS[chip][0] + ' · ' : '') + "O'zbekiston xaritasi · hududni bosing", right: seg('dashMetric', [['risk', 'Xavf indeksi'], ['rate', '100 ming aholiga'], ['clear', 'Ochilish %']], metric), body: uzMap(mapOpt.v, { color: mapOpt.c, tip: mapOpt.tip, fv: mapOpt.f, sel: R ? reg : null, small: function (r) { return r.priority; } }), foot: '<div class="scale">Past <span class="grad"></span> Yuqori</div><span class="sp"></span>Manba: IIV jinoyatlar bazasi (CDC), "Xavfsiz shahar"' }) +
-      card({ id: 'types', ic: 'layers', title: 'Jinoyat turlari', sub: ctx, body: F.byType.length ? '<div style="display:flex;justify-content:center;margin-bottom:16px">' + donut(F.byType.slice(0, 6).map(function (t) { return { label: t.name, v: t.n, color: t.color }; }), { center: fmt(F.typeTotal), sub: 'jami jinoyat' }) + '</div>' + hbars(F.byType.slice(0, 7).map(function (t) { return { k: t.name, v: t.n, color: t.color, dot: 1, sub: (t.n / (F.typeTotal || 1) * 100).toFixed(1) + '%' }; })) : '<div class="muted">Ma\'lumot topilmadi</div>' }) +
       '</div>' +
       card({ id: 'feed', ic: 'clock', title: "So'nggi hodisalar", sub: 'real vaqt · ' + place + (chip ? ' · ' + DASH_DIRS[chip][0] : ''), right: '<button class="btn btn-sm" data-go="crimes">Barchasi ' + icon('chevR', 14) + '</button>', flush: 1, body: table(CRIME_COLS, last.map(function (c) { return crimeRow(c); })) });
   },
   change: function (el) {
-    if (el.id === 'dashReg') { S.f.dashReg = el.value; rerender(); }
+    if (el.id === 'dashReg') { S.f.dashReg = el.value; if (el.value !== 'ALL') S.dashSel = el.value; rerender(); }
     else if (el.id === 'dashPeriod') { S.f.dashPeriod = el.value; rerender(); }
   },
   act: function (a, el) {
@@ -117,8 +140,15 @@ P.dashboard = {
     if (a === 'dashReset') { S.f.dashChip = 0; S.f.dashReg = 'ALL'; S.f.dashPeriod = 'd30'; rerender(); return true; }
     if (a === 'seg' && el.closest('[data-seg]').dataset.seg === 'dashMetric') { S.f.dashMetric = el.dataset.v; rerender(); return true; }
   },
-  click: function (e) { var cr = e.target.closest('[data-crime]'); if (cr && !e.target.closest('button,a')) { if (allowed('case')) GA.crimeOpen(cr.dataset.crime); return true; } var t = e.target.closest('[data-region]'); if (t) { S.selRegion = t.dataset.region; go('region-risk'); return true; } }
+  click: function (e) { var cr = e.target.closest('[data-crime]'); if (cr && !e.target.closest('button,a')) { if (allowed('case')) GA.crimeOpen(cr.dataset.crime); return true; } var t = e.target.closest('[data-region]'); if (t) { if (t.closest('#sec-map')) { if (t.closest('.tm-card')) DASH_TM.pick(t.dataset.region); else dashPick(t.dataset.region); return true; } S.selRegion = t.dataset.region; go('region-risk'); return true; } }
 };
+// Xaritada hududni tanlash — sahifani qayta chizmasdan: chegara belgisi va yon panel joyida yangilanadi
+function dashPick(id) {
+  S.dashSel = id; var box = document.getElementById('sec-map'), pn = document.getElementById('dashRegPanel'); if (!box || !pn || !P.dashboard._panel) return;
+  box.querySelectorAll('.uz-reg, .uz-call').forEach(function (x) { x.classList.toggle('sel', x.dataset.region === id); });
+  var p = box.querySelector('.uz-reg[data-region="' + id + '"]'), lb = box.querySelector('.uz-lbl, .uz-call'); if (p && lb) p.parentNode.insertBefore(p, lb);
+  pn.innerHTML = P.dashboard._panel(id); pn.classList.remove('upd'); void pn.offsetWidth; pn.classList.add('upd');
+}
 
 /* ---------------- DASTLABKI MA'LUMOT KIRITISH ---------------- */
 function freshDraft() { return { date: '2026-12-01', time: '10:40', region: 'TSH', district: 'Chilonzor', addr: '', gps: null, type: '', desc: '', extra: {}, dmg: '', files: [], priv: 'Ochiq' }; }

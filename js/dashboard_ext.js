@@ -50,7 +50,7 @@
     LIVE.last = Date.now(); LIVE.lastTxt = c.district + ', ' + D.TY[c.type].name.toLowerCase();
     var F = dashFilter(), match = (!F.R || c.region === F.reg) && (!F.types || F.types.indexOf(c.type) >= 0);
     if (S.page === 'dashboard') {
-      var tile = document.querySelector('#sec-map [data-region="' + c.region + '"]');
+      var tile = document.querySelector('#sec-map:not(.tm-card) [data-region="' + c.region + '"]'); // vaqt mashinasi rejimida o'z animatsiyasi bor
       if (tile) { tile.classList.remove('ping'); void tile.offsetWidth; tile.classList.add('ping'); }
       if (match) {
         var tb = document.querySelector('#sec-feed tbody');
