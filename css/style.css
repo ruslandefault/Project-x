@@ -1526,3 +1526,55 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .w-mem span.ld { border-color: var(--gc); }
 .w-mem em { font-style: normal; font-weight: 800; }
 .w-map .tile b { font-size: 14.5px; overflow-wrap: anywhere; text-overflow: clip; }
+
+/* ---------- Uyushgan guruhlar: "Agar X ushlansa?" simulyatsiyasi (js/ocg_sim.js) ---------- */
+.sim { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.sim-g .sim-n[data-simnode] { cursor: pointer; }
+.sim-g .sim-n[data-simnode]:hover > circle:not(.sim-ctr) { filter: brightness(1.12); }
+.sim-g .sim-n, .sim-g .sim-badge, .sim-g .sim-ctr { transform-box: fill-box; transform-origin: center; }
+.sim-g .sim-out image { filter: grayscale(1); opacity: .55; }
+.sim-g .sim-out text { fill: var(--red); text-decoration: line-through; }
+.sim-g .sim-lock { opacity: .55; cursor: not-allowed; }
+.sim-g .sim-lock image { filter: grayscale(1); }
+.sim-g .sim-cut { opacity: .45; }
+.sim-g .sim-ctr-t { font-size: 10px !important; font-weight: 800; letter-spacing: .06em; fill: var(--amber-t) !important; }
+.sim-g .sim-just { animation: simHit .55s ease-out; }
+.sim-g .sim-just .sim-badge { animation: simStamp .45s cubic-bezier(.2, 1.6, .4, 1); }
+.sim-g .sim-snap { animation: simSnap .9s ease-out; }
+.sim-g .sim-moved > circle:not(.sim-ctr) { animation: simSplit 1.1s ease-out; }
+.sim-g .sim-ctr { animation: simSpin 7s linear infinite; }
+@keyframes simHit { 0% { transform: scale(1.3); } 55% { transform: scale(.9); } 100% { transform: none; } }
+@keyframes simStamp { from { transform: scale(2.6); opacity: 0; } }
+@keyframes simSnap { 0% { stroke-width: 5; opacity: 1; stroke-dashoffset: 0; } 100% { stroke-dashoffset: -40; } }
+@keyframes simSplit { 0%, 40% { opacity: .25; } 20%, 60%, 100% { opacity: 1; } }
+@keyframes simSpin { to { transform: rotate(360deg); } }
+.sim-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sim-part { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: var(--card-2); border: 1px solid var(--line); animation: pop .3s ease-out; }
+.sim-part i { width: 9px; height: 9px; border-radius: 50%; }
+.sim-p { display: flex; flex-direction: column; gap: 12px; }
+.sim-v { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.sim-v b { display: block; font-size: 14.5px; } .sim-v span { font-size: 12.5px; color: var(--text-2); }
+.sim-v-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--pri-soft); color: var(--pri-text); }
+.sim-v.red { background: var(--red-soft); border-color: transparent; } .sim-v.red .sim-v-ic { background: var(--red); color: #fff; }
+.sim-v.amber { background: var(--amber-soft); border-color: transparent; } .sim-v.amber .sim-v-ic { background: var(--amber); color: #fff; }
+.sim-v.blue { background: var(--blue-soft); border-color: transparent; } .sim-v.blue .sim-v-ic { background: var(--blue); color: #fff; }
+.sim-m { display: flex; flex-direction: column; gap: 6px; }
+.sim-m-v { font-size: 26px; font-weight: 800; line-height: 1; transition: color .3s; }
+.sim-m-v.red { color: var(--red); } .sim-m-v.amber { color: var(--amber-t); } .sim-m-v.blue { color: var(--blue); }
+.sim-bar { height: 10px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.sim-bar i { display: block; height: 100%; border-radius: 6px; animation: simGrow .7s ease-out; }
+@keyframes simGrow { from { width: 100% !important; } }
+.sim-sts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sim-st { padding: 9px 11px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); min-width: 0; }
+.sim-st span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.sim-st b { display: flex; align-items: center; gap: 3px; font-size: 15px; margin-top: 2px; }
+.sim-st b i { display: inline-flex; color: var(--muted); }
+.sim-c { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 14px; border: 1.5px dashed var(--amber); background: var(--amber-soft); animation: pop .35s ease-out; }
+.sim-rk { display: flex; flex-direction: column; gap: 6px; }
+.sim-ri { display: flex; gap: 9px; align-items: center; padding: 5px 8px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+.sim-ri:hover { background: var(--hover); }
+.sim-ri.on { background: var(--red-soft); border-color: var(--red); }
+.sim-ri-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sim-o { padding: 10px 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+@media (max-width: 1100px) { .sim { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .sim-g *, .sim-part, .sim-c, .sim-bar i { animation: none !important; } }
