@@ -1733,7 +1733,6 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .tm-ev.new { animation: livein 1.6s ease; }
 .tm-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 10px; color: var(--muted); font-size: 12.5px; text-align: center; }
 .tm-card.tm-past { box-shadow: inset 0 0 0 2px var(--amber-soft), var(--shadow); }
-.types-donut { display: flex; justify-content: center; margin-bottom: 16px; }
 .tm-list h4 { display: flex; align-items: center; gap: 6px; }
 .tm-x { margin-left: auto; padding: 2px 6px; min-height: 0; }
 /* Umumiy holat: xarita + tanlangan hudud yon paneli */
@@ -1744,7 +1743,7 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .rp-k { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .rp-h { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.2; }
 .rp-big { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
-.rp-big b { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.rp-big b { font-size: 34px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
 .rp-big span { font-size: 12.5px; font-weight: 700; line-height: 1.3; }
 .rp-big small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
 .rp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; }
@@ -1757,9 +1756,30 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .rp-go { align-self: flex-start; margin-top: 4px; }
 @media (max-width: 1100px) { .dmap { grid-template-columns: 1fr; } .dmap-side { padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); } }
 @media (prefers-reduced-motion: reduce) { .dmap-side.upd { animation: none; } }
-.types-wide .card-b { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: center; }
-.types-wide .types-donut { margin: 0; }
-@media (max-width: 720px) { .types-wide .card-b { grid-template-columns: 1fr; } }
+/* Umumiy holat: Jinoyat turlari — treemap + tur paneli */
+.ty-wrap { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr); gap: 20px; align-items: stretch; }
+.ty-map { position: relative; aspect-ratio: 1.3; align-self: start; border-radius: 14px; overflow: hidden; }
+.ty-t { position: absolute; padding: 2px; cursor: pointer; }
+.ty-t > div { position: absolute; inset: 2px; border-radius: 10px; background: var(--tc); color: #fff; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; transition: filter .15s, box-shadow .15s, opacity .15s; text-shadow: 0 1px 1px rgba(0, 0, 0, .18); }
+.ty-t > div:after { content: ''; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 55%); pointer-events: none; }
+.ty-map:hover .ty-t:not(:hover):not(.sel) > div { opacity: .78; }
+.ty-t:hover > div { filter: brightness(1.08); }
+.ty-t.sel > div { box-shadow: inset 0 0 0 3px var(--card), 0 0 0 2px var(--tc); }
+.ty-t b { font-size: 12.5px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ty-n { font-size: 17px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ty-n small { font-size: 11px; font-weight: 700; opacity: .85; margin-left: 5px; }
+.ty-t em { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; font-style: normal; font-size: 11px; font-weight: 800; padding: 2px 7px 2px 5px; border-radius: 20px; background: rgba(0, 0, 0, .2); }
+.ty-xl b { font-size: 15px; } .ty-xl .ty-n { font-size: 30px; } .ty-xl .ty-n small { font-size: 13px; }
+.ty-md b { -webkit-line-clamp: 1; }
+.ty-sm > div { padding: 6px 7px; } .ty-sm b { font-size: 11px; -webkit-line-clamp: 1; } .ty-sm .ty-n { font-size: 14px; }
+.ty-pk { color: var(--text); }
+.ty-dot { width: 12px; height: 12px; border-radius: 4px; flex: none; }
+.ty-hrs { display: flex; align-items: flex-end; gap: 2px; height: 46px; }
+.ty-hrs i { flex: 1; border-radius: 3px 3px 1px 1px; opacity: .45; min-height: 3px; }
+.ty-hrs i.pk { opacity: 1; }
+.ty-ax { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-weight: 600; margin-top: -4px; }
+#sec-types .rp-d { grid-template-columns: minmax(0, 1fr) 80px 44px; }
+@media (max-width: 1100px) { .ty-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 1100px) { .tm-top { flex-wrap: wrap; } .tm-body { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tm-ev.new, .tm-badge.now i { animation: none; } }
 

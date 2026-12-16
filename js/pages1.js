@@ -71,8 +71,7 @@ P.dashboard = {
     var place = R ? R.short : 'Respublika', ctx = place + ' · ' + F.plabel + (chip ? ' · ' + DASH_DIRS[chip][0] : '');
     // Xarita kartasi: 3 ta turg'un ko'rsatkich yoki 'Hodisalar (48 soat)' — vaqt mashinasi (dash_tm.js)
     var mapRight = seg('dashMetric', [['risk', 'Xavf indeksi'], ['rate', '100 ming aholiga'], ['clear', 'Ochilish %'], ['tm', 'Hodisalar (48 soat)']], tmMode ? 'tm' : mk);
-    var typesBody = F.byType.length ? '<div class="types-donut">' + donut(F.byType.slice(0, 6).map(function (t) { return { label: t.name, v: t.n, color: t.color }; }), { center: fmt(F.typeTotal), sub: 'jami jinoyat' }) + '</div>' + hbars(F.byType.slice(0, 7).map(function (t) { return { k: t.name, v: t.n, color: t.color, dot: 1, sub: (t.n / (F.typeTotal || 1) * 100).toFixed(1) + '%' }; })) : '<div class="muted">Ma\'lumot topilmadi</div>';
-    var typesCard = card({ id: 'types', ic: 'layers', title: 'Jinoyat turlari', sub: ctx, cls: 'types-wide', body: typesBody });
+    var typesCard = card({ id: 'types', ic: 'layers', title: 'Jinoyat turlari', sub: ctx + " · plitka maydoni — soni, bosing", body: typeof DASH_TYPES !== 'undefined' ? DASH_TYPES.body(F) : '' }); // dash_types.js
     // Xaritada tanlangan hudud: sahifa almashmaydi, yon panel shu hududga moslashadi (dashPick)
     var riskRank = D.REGIONS.slice().sort(function (a, b) { return b.risk - a.risk; });
     var selId = D.RG[S.dashSel] ? S.dashSel : R ? reg : riskRank[0].id; S.dashSel = selId;
