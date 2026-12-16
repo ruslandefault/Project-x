@@ -12,12 +12,12 @@ function _faceG(key, o) {
   var R = _prng(hashCode(key)), pick = function (a) { return a[Math.floor(R() * a.length)]; }, ri = function (a, b) { return Math.floor(a + R() * (b - a + 1)); };
   var id = 'pt' + (++_pid), fem = !!o.female, age = o.age || 30;
   var skin = pick(['#F2CDAA', '#EBBC97', '#E0A982', '#D4996F', '#C4855C', '#A86C47']), sh = _mix(skin, -0.14), sh2 = _mix(skin, -0.28);
-  var hair = pick(['#1C1715', '#2A201B', '#38281E', '#4A3426', '#151312', '#5A4433']); if (age > 45) hair = _mix(hair, 0.35);
+  var hair = pick(['#1C1715', '#2A201B', '#38281E', '#4A3426', '#151312', '#5A4433']); if (age > 45) hair = _mix(hair, 0.35); if (o.hair) hair = o.hair; // fotorobot: belgilar tashqaridan berilishi mumkin
   var cloth = pick(['#2F3B52', '#3E4A5E', '#4B5563', '#1F2937', '#334155', '#1E3A5F', '#3F3F46']);
   var cx = 150, cy = 168, rx = 60 + ri(-3, 6), ry = 78 + ri(-3, 5), ey = cy + 4, my = cy + 50;
   var s = '';
   // uzun soch (ayollar) — orqa qatlam
-  if (fem) s += '<path d="M' + (cx - rx - 16) + ',' + (cy - 20) + ' C' + (cx - rx - 34) + ',' + (cy + 120) + ' ' + (cx - rx - 12) + ',300 ' + (cx - 54) + ',330 L' + (cx + 54) + ',330 C' + (cx + rx + 12) + ',300 ' + (cx + rx + 34) + ',' + (cy + 120) + ' ' + (cx + rx + 16) + ',' + (cy - 20) + ' C' + (cx + rx) + ',' + (cy - ry - 34) + ' ' + (cx - rx) + ',' + (cy - ry - 34) + ' ' + (cx - rx - 16) + ',' + (cy - 20) + 'Z" fill="' + hair + '"/>';
+  if (fem || o.style === 'long') s += '<path d="M' + (cx - rx - 16) + ',' + (cy - 20) + ' C' + (cx - rx - 34) + ',' + (cy + 120) + ' ' + (cx - rx - 12) + ',300 ' + (cx - 54) + ',330 L' + (cx + 54) + ',330 C' + (cx + rx + 12) + ',300 ' + (cx + rx + 34) + ',' + (cy + 120) + ' ' + (cx + rx + 16) + ',' + (cy - 20) + ' C' + (cx + rx) + ',' + (cy - ry - 34) + ' ' + (cx - rx) + ',' + (cy - ry - 34) + ' ' + (cx - rx - 16) + ',' + (cy - 20) + 'Z" fill="' + hair + '"/>';
   // gavda
   s += '<path d="M8,380 C18,306 88,280 150,280 C212,280 282,306 292,380Z" fill="' + cloth + '"/>';
   // bo'yin
@@ -31,7 +31,7 @@ function _faceG(key, o) {
   s += '<path d="M' + (cx - rx * 0.62) + ',' + (cy + ry * 0.78) + ' Q' + cx + ',' + (cy + ry + 6) + ' ' + (cx + rx * 0.62) + ',' + (cy + ry * 0.78) + '" fill="none" stroke="' + sh + '" stroke-width="3" opacity=".35"/>';
   if (age > 40) s += '<path d="M' + (cx - 30) + ',' + (cy - 46) + ' Q' + cx + ',' + (cy - 52) + ' ' + (cx + 30) + ',' + (cy - 46) + 'M' + (cx - 24) + ',' + (cy - 37) + ' Q' + cx + ',' + (cy - 42) + ' ' + (cx + 24) + ',' + (cy - 37) + '" stroke="' + sh + '" stroke-width="1.6" fill="none" opacity=".5"/>';
   // soch (tepa qism)
-  var style = fem ? 'fem' : pick(['short', 'short', 'side', 'buzz', 'curly', age > 38 ? 'bald' : 'short']);
+  var style = fem ? 'fem' : pick(['short', 'short', 'side', 'buzz', 'curly', age > 38 ? 'bald' : 'short']); if (o.style && !fem) style = o.style === 'long' ? 'side' : o.style;
   if (style === 'fem') s += '<path d="M' + (cx - rx - 5) + ',' + (cy + 12) + ' C' + (cx - rx - 9) + ',' + (cy - ry - 28) + ' ' + (cx + rx + 9) + ',' + (cy - ry - 28) + ' ' + (cx + rx + 5) + ',' + (cy + 12) + ' C' + (cx + rx - 4) + ',' + (cy - ry + 34) + ' ' + (cx - 6) + ',' + (cy - ry + 18) + ' ' + (cx - rx + 8) + ',' + (cy - 2) + 'Z" fill="' + hair + '"/>';
   else if (style === 'bald') [-1, 1].forEach(function (d) { s += '<path d="M' + (cx + d * (rx + 1)) + ',' + (cy - 4) + ' Q' + (cx + d * (rx + 6)) + ',' + (cy - 40) + ' ' + (cx + d * (rx - 14)) + ',' + (cy - 56) + ' L' + (cx + d * (rx - 6)) + ',' + (cy - 6) + 'Z" fill="' + hair + '" opacity=".9"/>'; });
   else {
@@ -46,16 +46,17 @@ function _faceG(key, o) {
   // ko'zlar
   var iris = pick(['#2B1D14', '#3A2A1F', '#2F3A2F', '#3B3027']);
   [-1, 1].forEach(function (d) { var ex = cx + d * 26; s += '<ellipse cx="' + ex + '" cy="' + ey + '" rx="10" ry="5.6" fill="#fff"/><circle cx="' + ex + '" cy="' + ey + '" r="4.4" fill="' + iris + '"/><circle cx="' + (ex + 1.4) + '" cy="' + (ey - 1.4) + '" r="1.3" fill="#fff"/><path d="M' + (ex - 11) + ',' + (ey - 1) + ' Q' + ex + ',' + (ey - 9) + ' ' + (ex + 11) + ',' + (ey - 1) + '" stroke="' + sh2 + '" stroke-width="' + (fem ? 2.4 : 1.6) + '" fill="none"/>'; });
-  if (R() < 0.15) s += '<rect x="' + (cx - 41) + '" y="' + (ey - 11) + '" width="30" height="22" rx="7" fill="none" stroke="#1F2937" stroke-width="2.4"/><rect x="' + (cx + 11) + '" y="' + (ey - 11) + '" width="30" height="22" rx="7" fill="none" stroke="#1F2937" stroke-width="2.4"/><path d="M' + (cx - 11) + ',' + ey + ' Q' + cx + ',' + (ey - 4) + ' ' + (cx + 11) + ',' + ey + '" stroke="#1F2937" stroke-width="2.2" fill="none"/>';
+  var gl = R() < 0.15; if (o.glasses != null) gl = !!o.glasses;
+  if (gl) s += '<rect x="' + (cx - 41) + '" y="' + (ey - 11) + '" width="30" height="22" rx="7" fill="none" stroke="#1F2937" stroke-width="2.4"/><rect x="' + (cx + 11) + '" y="' + (ey - 11) + '" width="30" height="22" rx="7" fill="none" stroke="#1F2937" stroke-width="2.4"/><path d="M' + (cx - 11) + ',' + ey + ' Q' + cx + ',' + (ey - 4) + ' ' + (cx + 11) + ',' + ey + '" stroke="#1F2937" stroke-width="2.2" fill="none"/>';
   // burun va lab
   s += '<path d="M' + (cx - 2) + ',' + (ey + 6) + ' Q' + (cx - 5) + ',' + (ey + 26) + ' ' + (cx - 11) + ',' + (ey + 31) + ' Q' + cx + ',' + (ey + 37) + ' ' + (cx + 11) + ',' + (ey + 31) + '" stroke="' + sh2 + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
   var lip = fem ? '#B5534A' : _mix(skin, -0.35);
   s += '<path d="M' + (cx - 17) + ',' + my + ' Q' + cx + ',' + (my + (R() < 0.5 ? 3 : 0)) + ' ' + (cx + 17) + ',' + my + '" stroke="' + lip + '" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M' + (cx - 10) + ',' + (my + 5) + ' Q' + cx + ',' + (my + 10) + ' ' + (cx + 10) + ',' + (my + 5) + '" stroke="' + lip + '" stroke-width="2" fill="none" opacity=".5"/>';
   // soqol / mo'ylov
   if (!fem) {
-    var b = R();
-    if (b < 0.5) s += '<path d="M' + (cx - rx + 3) + ',' + (cy + 8) + ' C' + (cx - rx + 6) + ',' + (cy + ry * 0.82) + ' ' + (cx - 30) + ',' + (cy + ry + 8) + ' ' + cx + ',' + (cy + ry + 10) + ' C' + (cx + 30) + ',' + (cy + ry + 8) + ' ' + (cx + rx - 6) + ',' + (cy + ry * 0.82) + ' ' + (cx + rx - 3) + ',' + (cy + 8) + ' L' + (cx + rx - 13) + ',' + (cy + 24) + ' C' + (cx + rx - 20) + ',' + (cy + 58) + ' ' + (cx + 22) + ',' + (my + 4) + ' ' + cx + ',' + (my + 8) + ' C' + (cx - 22) + ',' + (my + 4) + ' ' + (cx - rx + 20) + ',' + (cy + 58) + ' ' + (cx - rx + 13) + ',' + (cy + 24) + 'Z" fill="' + hair + '" opacity="' + (b < 0.22 ? 0.9 : 0.28) + '"/>';
-    if (b < 0.35 || R() < 0.2) s += '<path d="M' + (cx - 21) + ',' + (my - 5) + ' Q' + cx + ',' + (my - 15) + ' ' + (cx + 21) + ',' + (my - 5) + ' Q' + cx + ',' + (my - 8) + ' ' + (cx - 21) + ',' + (my - 5) + 'Z" fill="' + hair + '"/>';
+    var b = R(), bd = o.beard; // bd: 'none' | 'stub' | 'full' | 'must'
+    if (bd ? bd === 'full' || bd === 'stub' : b < 0.5) s += '<path d="M' + (cx - rx + 3) + ',' + (cy + 8) + ' C' + (cx - rx + 6) + ',' + (cy + ry * 0.82) + ' ' + (cx - 30) + ',' + (cy + ry + 8) + ' ' + cx + ',' + (cy + ry + 10) + ' C' + (cx + 30) + ',' + (cy + ry + 8) + ' ' + (cx + rx - 6) + ',' + (cy + ry * 0.82) + ' ' + (cx + rx - 3) + ',' + (cy + 8) + ' L' + (cx + rx - 13) + ',' + (cy + 24) + ' C' + (cx + rx - 20) + ',' + (cy + 58) + ' ' + (cx + 22) + ',' + (my + 4) + ' ' + cx + ',' + (my + 8) + ' C' + (cx - 22) + ',' + (my + 4) + ' ' + (cx - rx + 20) + ',' + (cy + 58) + ' ' + (cx - rx + 13) + ',' + (cy + 24) + 'Z" fill="' + hair + '" opacity="' + (bd ? (bd === 'full' ? 0.9 : 0.3) : b < 0.22 ? 0.9 : 0.28) + '"/>';
+    if (bd ? bd === 'full' || bd === 'must' : b < 0.35 || R() < 0.2) s += '<path d="M' + (cx - 21) + ',' + (my - 5) + ' Q' + cx + ',' + (my - 15) + ' ' + (cx + 21) + ',' + (my - 5) + ' Q' + cx + ',' + (my - 8) + ' ' + (cx - 21) + ',' + (my - 5) + 'Z" fill="' + hair + '"/>';
   }
   return { id: id, g: s };
 }
