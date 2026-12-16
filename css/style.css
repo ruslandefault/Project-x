@@ -1857,3 +1857,24 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .fr-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 12px; color: var(--muted); font-size: 12.5px; text-align: center; border: 1px dashed var(--line-2); border-radius: 12px; }
 @media (max-width: 1250px) { .fr-grid { grid-template-columns: minmax(0, 1fr) 190px; } .fr-right { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .fr-photo.morph svg, .fr-quote p span, .fr-row.in { animation: none; } }
+
+/* O'zbekiston xaritasi (viloyatlar) */
+.uzmap svg { display: block; width: 100%; height: auto; }
+.uz-reg { stroke: var(--card); stroke-width: 2.5; stroke-linejoin: round; cursor: pointer; transition: filter .15s, opacity .15s; }
+.uz-reg:hover { filter: brightness(1.08) saturate(1.1); }
+.uz-reg.sel { stroke: var(--navy); stroke-width: 4; }
+[data-theme="dark"] .uz-reg.sel { stroke: #fff; }
+.uzmap svg:hover .uz-reg:not(:hover):not(.sel) { opacity: .82; }
+.uz-lbl, .uz-call { cursor: pointer; }
+.uz-lbl text { fill: #fff; paint-order: stroke; stroke: rgba(15, 23, 42, .38); stroke-width: 3px; stroke-linejoin: round; }
+.uz-nm { font-size: 16px; font-weight: 700; }
+.uz-v { font-size: 25px; font-weight: 800; }
+.uz-sm { font-size: 13px; font-weight: 600; }
+.uz-reg.city { stroke-width: 1; }
+.uz-reg.city.sel { stroke-width: 2.5; }
+.uz-call line { stroke: var(--muted-2); stroke-width: 1.2; }
+.uz-call circle { fill: var(--text); stroke: var(--card); stroke-width: 1.5; }
+.uz-call .uz-nm { fill: var(--text-2); }
+.uz-call .uz-v { paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
+.uz-call.sel .uz-nm { fill: var(--text); text-decoration: underline; }
+@media (max-width: 720px) { .uz-nm { font-size: 19px; } .uz-v { font-size: 28px; } .uz-sm { display: none; } }

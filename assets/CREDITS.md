@@ -46,3 +46,6 @@ CC BY-SA fotolar (michael, carlo) kesilgan — o'zgartirilgan nusxa ham shu lits
 
 ## Logo
 - `assets/lava-logo.svg` va `js/icons.js` dagi `lavaLogo()` — "Lava" belgisi (olov ichida lava tomchisi), loyiha uchun noldan chizilgan SVG; tashqi manba yo'q.
+
+## Xarita
+- `js/uzmap.js` — O'zbekiston viloyatlari chegaralari: geoBoundaries UZB ADM1 (manba: OpenStreetMap, Wambacher), litsenziya: Open Data Commons Open Database License 1.0 (ODbL). © OpenStreetMap hissadorlari. Soddalashtirilgan va SVG ga o'girilgan.
