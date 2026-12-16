@@ -3,8 +3,8 @@
    Sozlamalar brauzerda saqlanadi va butun platformaga darhol qo'llanadi.
    ========================================================================== */
 var UI_PAL = {
-  olov: { n: 'Olovli', d: 'Standart · zarg\'aldoq', c: ['#F7883A', '#E85A17'], pri: '#EE6A1F', text: '#D9560F', dtext: '#FF9A5C' },
-  kok: { n: 'Davlat ko\'ki', d: 'Rasmiy · ishonch', c: ['#3B82F6', '#1D4ED8'], pri: '#2563EB', text: '#1D4ED8', dtext: '#93B4FF' },
+  kok: { n: 'Davlat ko\'ki', d: 'Standart · rasmiy', c: ['#3B82F6', '#1D4ED8'], pri: '#2563EB', text: '#1D4ED8', dtext: '#93B4FF' },
+  olov: { n: 'Olovli', d: 'Zarg\'aldoq · faol', c: ['#F7883A', '#E85A17'], pri: '#EE6A1F', text: '#D9560F', dtext: '#FF9A5C' },
   zumrad: { n: 'Zumrad', d: 'Tinch · ko\'z uchun yengil', c: ['#22C3A6', '#0F8F7E'], pri: '#109C8A', text: '#0B7C6E', dtext: '#5EE0CB' },
   binafsha: { n: 'Binafsha', d: 'Analitik · zamonaviy', c: ['#A16BFA', '#6D28D9'], pri: '#7C3AED', text: '#6D28D9', dtext: '#C4A5FF' },
   bordo: { n: 'Bordo', d: 'Qat\'iy · jiddiy', c: ['#E2475C', '#9F1239'], pri: '#C81E45', text: '#A3153A', dtext: '#FF8FA3' },
@@ -18,10 +18,10 @@ var UI_BG = {
   dots: { n: 'Nuqtalar', d: 'Yengil nuqtali naqsh' },
   girih: { n: 'Girih', d: 'Milliy geometrik naqsh' }
 };
-function uiGet() { var d = { pal: 'olov', font: 'm', bg: 'flat', atm: 'full', deskStart: 'list', dkFs: 'normal', dkOff: 'pc,parallax' }; try { var s = JSON.parse(localStorage.getItem('vulqon.ui') || '{}'); Object.keys(d).forEach(function (k) { if (s[k]) d[k] = s[k]; }); } catch (e) { } return d; }
+function uiGet() { var d = { pal: 'kok', font: 'm', bg: 'flat', atm: 'full', deskStart: 'list', dkFs: 'normal', dkOff: 'pc,parallax' }; try { var s = JSON.parse(localStorage.getItem('vulqon.ui') || '{}'); Object.keys(d).forEach(function (k) { if (s[k]) d[k] = s[k]; }); } catch (e) { } return d; }
 function uiSet(k, v) { var u = uiGet(); u[k] = v; try { localStorage.setItem('vulqon.ui', JSON.stringify(u)); } catch (e) { } applyUI(); }
 function applyUI() {
-  var u = uiGet(), P0 = UI_PAL[u.pal] || UI_PAL.olov, F = UI_FONT.filter(function (f) { return f[0] === u.font; })[0] || UI_FONT[1];
+  var u = uiGet(), P0 = UI_PAL[u.pal] || UI_PAL.kok, F = UI_FONT.filter(function (f) { return f[0] === u.font; })[0] || UI_FONT[1];
   var el = document.getElementById('uiVars'); if (!el) { el = document.createElement('style'); el.id = 'uiVars'; document.head.appendChild(el); }
   el.textContent = ':root{--pri:' + P0.pri + ';--pri-grad:linear-gradient(135deg,' + P0.c[0] + ' 0%,' + P0.c[1] + ' 100%);--pri-soft:color-mix(in srgb,' + P0.pri + ' 9%,#fff);--pri-soft-2:color-mix(in srgb,' + P0.pri + ' 20%,#fff);--pri-text:' + P0.text + '}' +
     '[data-theme="dark"]{--pri-soft:color-mix(in srgb,' + P0.pri + ' 15%,transparent);--pri-soft-2:color-mix(in srgb,' + P0.pri + ' 30%,transparent);--pri-text:' + P0.dtext + '}';
