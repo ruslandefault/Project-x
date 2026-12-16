@@ -1752,11 +1752,11 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 
 /* ---------- Manbalar: "Manba uzilsa nima bo'ladi?" (js/src_sim.js) ---------- */
 .ss-ctl { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.ss-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
-.ss-list { max-height: 470px; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 2px; }
+.ss-grid { display: grid; grid-template-columns: 210px minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+.ss-list { max-height: 468px; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 2px; }
 .ss-gh { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 8px 0 4px; }
 .ss-gh:first-child { margin-top: 0; }
-.ss-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.ss-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
 .ss-row:hover { background: var(--hover-row); }
 .ss-row span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-row em { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--red); }
@@ -1765,35 +1765,41 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .ss-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--green); }
 .ss-dot.delay { background: var(--amber); } .ss-dot.down { background: var(--red); }
 .ss-graph { min-width: 0; }
-.ss-svg { width: 100%; height: auto; display: block; overflow: visible; font-family: inherit; }
-.ss-svg text { font-size: 11.5px; fill: var(--text); font-weight: 600; }
+.ss-g { display: grid; grid-template-columns: minmax(110px, 180px) minmax(60px, 1fr) minmax(200px, 290px); align-items: start; }
+.ss-gl { position: relative; }
+.ss-gs { position: absolute; right: 0; max-width: 100%; height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 0 0 8px; border: 0; background: none; color: var(--text); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.ss-gs span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-gs i { flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: var(--red); color: #fff; box-shadow: 0 0 0 3px var(--card); }
+.ss-gs:hover span { color: var(--red); text-decoration: line-through; }
+.ss-more { position: absolute; right: 0; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.ss-ge { display: block; width: 100%; overflow: visible; }
 .ss-e { fill: none; stroke: var(--amber); opacity: .55; stroke-linecap: round; }
 .ss-e.crit { stroke: var(--red); opacity: .85; stroke-dasharray: 6 5; animation: ssFlow 1s linear infinite; }
 @keyframes ssFlow { to { stroke-dashoffset: -22; } }
-.ss-src { cursor: pointer; }
-.ss-src circle { fill: var(--red); stroke: var(--card); stroke-width: 2; }
-.ss-src path { stroke: #fff; stroke-width: 1.6; }
-.ss-src:hover text { fill: var(--red); }
-.ss-more { fill: var(--muted) !important; font-weight: 700; }
-.ss-cap { cursor: pointer; }
-.ss-cap:hover text:first-of-type { text-decoration: underline; }
-.ss-cap.ok text:first-of-type { fill: var(--text-2); }
-.ss-cap.stop text:first-of-type { fill: var(--red); }
-.ss-tr { fill: var(--track); }
-.ss-svg .ss-pc { font-size: 11px; font-weight: 800; }
+.ss-gc { height: 36px; display: flex; align-items: center; gap: 8px; cursor: pointer; padding-right: 2px; }
+.ss-gc > i { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-left: -6px; box-shadow: 0 0 0 3px var(--card); }
+.ss-gc > div { flex: 1; min-width: 0; }
+.ss-gn { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.ss-gn span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-gn b { font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ss-gb { height: 4px; border-radius: 2px; background: var(--track); margin-top: 4px; overflow: hidden; }
+.ss-gb u { display: block; height: 100%; border-radius: 2px; transition: width .35s; }
+.ss-gc.ok .ss-gn span { color: var(--text-2); }
+.ss-gc.stop .ss-gn span { color: var(--red); }
+.ss-gc:hover .ss-gn span { text-decoration: underline; }
 .ss-sum { display: flex; flex-direction: column; gap: 10px; }
 .ss-ring { display: flex; align-items: center; gap: 12px; }
-.ss-ring b { display: block; font-size: 15px; }
+.ss-ring b { display: block; font-size: 14px; }
 .ss-ring span { font-size: 12px; color: var(--muted); }
 .ss-cnt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ss-cnt div { padding: 6px 4px; border-radius: 10px; text-align: center; background: var(--card-2); border: 1px solid var(--line); }
-.ss-cnt b { display: block; font-size: 18px; line-height: 1.1; }
+.ss-cnt b { display: block; font-size: 17px; line-height: 1.1; }
 .ss-cnt span { font-size: 10px; color: var(--muted); font-weight: 700; line-height: 1.15; display: block; }
 .ss-cnt .stop b { color: var(--red); } .ss-cnt .bad b { color: var(--pri); } .ss-cnt .low b { color: var(--amber-t); } .ss-cnt .ok b { color: var(--green); }
 .ss-sum h4 { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .ss-w { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2); cursor: pointer; }
 .ss-w:hover { border-color: var(--line-2); background: var(--hover-row); }
-.ss-w b { font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.ss-w b { font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
 .ss-w > span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 .ss-okmsg { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 10px; background: var(--green-soft); color: var(--green); font-weight: 700; font-size: 12.5px; }
 .ss-acts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
