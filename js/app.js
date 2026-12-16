@@ -46,18 +46,16 @@ function renderShell() {
   var app = document.getElementById('app');
   if (!S.authed) { app.className = ''; app.innerHTML = loginView(); return; }
   var g = groupOf(S.page), p = P[S.page], R = me();
-  var rail = '<aside class="rail"><div class="logo" data-go="' + homePage() + '" style="cursor:pointer" data-tip="Lava">' + lavaLogo(28) + '</div>' +
-    GROUPS_NAV.filter(function (x) { return !x.bottom && x.roles.indexOf(S.role) >= 0; }).map(function (x) { return '<a class="rail-item ' + (x === g ? 'on' : '') + '" href="#/' + x.pages[0] + '"><span class="ic">' + icon(x.ic, 20) + '</span>' + x.label + '</a>'; }).join('') +
-    '<div class="rail-sp"></div><a class="rail-item ' + (g.id === 'help' ? 'on' : '') + '" href="#/guide"><span class="ic">' + icon('help', 20) + "</span>Qo'llanma</a></aside>";
-  var q = (S.sideQ || '').toLowerCase();
-  var side = '<aside class="side"><div class="brand"><div class="brand-top"><span class="b-ic">' + icon('shield', 15) + '</span>Lava · TQ maxsus AT<span class="dot-live" data-tip="Tizim ishlamoqda"></span></div>' +
-    '<div class="role-card"><div class="role-badge">' + R.short + '</div><div style="min-width:0"><b>' + esc(R.name) + '</b><small>' + esc(R.user) + '</small></div><button class="role-sw" data-act="roleMenu" data-tip="Rolni almashtirish (demo)">' + icon('refresh', 15) + '</button></div>' +
-    '<div class="brand-chips"><span class="bchip w">' + R.chips[0] + '</span><span class="bchip">' + R.chips[1] + '</span><span class="bchip">36 manba</span></div></div>' +
-    '<div class="side-title"><div><h3>' + esc(GTITLE[g.id]) + '</h3><small>' + g.pages.length + ' sahifa · ' + (p.sections || []).length + " bo'lim</small></div><button class=\"sq-btn\" data-act=\"collapse\" data-tip=\"Panelni yig'ish\">" + icon('chevL', 16) + '</button></div>' +
-    '<div class="side-search">' + icon('search', 16) + '<input id="sideQ" placeholder="Shu bo\'limda qidiring" value="' + esc(S.sideQ || '') + '"><span class="kbd">/</span></div>' +
-    '<div class="side-label">SAHIFALAR</div>' + g.pages.filter(function (id) { return !q || (PAGE_LBL[id] + ' ' + I18N.t(PAGE_LBL[id])).toLowerCase().indexOf(q) >= 0; }).map(function (id) { var c = id === 'risk-list' ? pendingCount() : id === 'sources' ? D.SOURCES.filter(function (s) { return s.status !== 'ok'; }).length : 0; return '<a class="side-link ' + (id === S.page ? 'on' : '') + '" href="#/' + id + '">' + icon(PAGE_IC[id], 17) + PAGE_LBL[id] + (c ? '<span class="cnt">' + c + '</span>' : '') + '</a>'; }).join('') +
-    '<div class="side-label">BO\'LIMLAR</div><div id="anchors">' + (p.sections || []).filter(function (s) { return !q || (s[1] + ' ' + I18N.t(s[1])).toLowerCase().indexOf(q) >= 0; }).map(function (s, i) { return '<div class="anchor ' + (i === 0 ? 'on' : '') + '" data-anchor="' + s[0] + '">' + esc(s[1]) + '</div>'; }).join('') + '</div>' +
-    '<div class="data-status"><h4>' + icon('clock', 15) + " Ma'lumotlar holati</h4><div class=\"ds-row\">Jinoyatlar (CDC)<b>01.12.2026 10:39</b></div><div class=\"ds-row\">\"Xavfsiz shahar\"<b>real vaqt · 1.8 s</b></div><div class=\"ds-row\">Integratsiya<b>" + D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length + ' / 36 manba</b></div><div class="ds-row">SI serveri<b class="t-green">● faol (ichki)</b></div></div></aside>';
+  /* Yagona yon panel: guruh sarlavhasi (GROUPS_NAV.label) va uning ostida har bir sahifa alohida */
+  var navLink = function (id) {
+    var c = id === 'risk-list' ? pendingCount() : id === 'sources' ? D.SOURCES.filter(function (s) { return s.status !== 'ok'; }).length : 0;
+    return '<a class="nav-a' + (id === S.page ? ' on' : '') + '" href="#/' + id + '"' + (S.collapsed ? ' data-tip="' + esc(PAGE_LBL[id]) + '"' : '') + '>' + icon(PAGE_IC[id], 18) + '<span class="nav-t">' + PAGE_LBL[id] + '</span>' + (c ? '<span class="nav-c">' + c + '</span>' : '') + '</a>';
+  };
+  var navGroup = function (x) { return '<div class="nav-g"><div class="nav-h">' + esc(x.label) + '</div>' + x.pages.map(navLink).join('') + '</div>'; };
+  var mine = GROUPS_NAV.filter(function (x) { return x.roles.indexOf(S.role) >= 0; });
+  var side = '<aside class="nav"><div class="nav-top"><div class="logo" data-go="' + homePage() + '" data-tip="Lava">' + lavaLogo(22) + '</div><div class="nav-brand"><b>Lava</b><small>TQ maxsus AT</small></div></div>' +
+    '<nav class="nav-list">' + mine.filter(function (x) { return !x.bottom; }).map(navGroup).join('') + '<div class="nav-sp"></div>' + mine.filter(function (x) { return x.bottom; }).map(navGroup).join('') + '</nav>' +
+    '<div class="nav-foot"><div><span class="nav-live"></span><span class="nav-t">Ma\'lumot yangilandi: <b>10:39</b></span></div><div class="nav-t">Integratsiya: <b>' + D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length + ' / 36</b> manba</div></div></aside>';
   var top = '<header class="topbar"><button class="icon-btn" data-act="collapse" data-tip="Yon panel">' + icon('panel', 19) + '</button>' +
     '<div class="crumbs"><span class="c-ic">' + icon(g.ic, 16) + '</span><span class="cm">Lava</span><span class="sep">' + icon('chevR', 14) + '</span><span class="cm">' + esc(GTITLE[g.id]) + '</span><span class="sep">' + icon('chevR', 14) + '</span><b>' + esc(p.title) + '</b></div>' +
     '<div class="tb-right"><span class="badge-demo" data-tip="Barcha shaxslar va raqamlar to\'qima — faqat namoyish uchun">' + icon('info', 14) + "<span>Demo ma'lumotlar</span></span>" +
@@ -69,7 +67,7 @@ function renderShell() {
     '<div class="user" data-act="roleMenu">' + avatarRole() + '<div><b>' + esc(R.user) + '</b><small>' + esc(R.pos) + '</small></div>' + icon('chevD', 15) + '</div>' +
     '<button class="icon-btn" data-act="logout" data-tip="Chiqish">' + icon('logout', 19) + '</button></div></header>';
   app.className = 'app' + (S.collapsed ? ' collapsed' : '');
-  app.innerHTML = rail + side + '<main class="main">' + top + '<div class="page" id="page"></div></main><button class="fab" data-act="aiDock">' + icon('sparkles', 18) + '<span>SI yordamchi</span></button>';
+  app.innerHTML = side + '<main class="main">' + top + '<div class="page" id="page"></div></main><button class="fab" data-act="aiDock">' + icon('sparkles', 18) + '<span>SI yordamchi</span></button>';
   renderPage();
 }
 function avatarRole() { var u = me().user; return '<div class="avatar" style="background:linear-gradient(135deg,#F7883A,#14A39A)">' + esc((u.split(' ')[1] || u)[0] + u[0]) + '</div>'; }
@@ -77,18 +75,9 @@ function renderPage() {
   var el = document.getElementById('page'); if (!el) return;
   el.innerHTML = P[S.page].render();
   if (P[S.page].mount) P[S.page].mount(el);
-  observeAnchors();
 }
 function rerender() { renderPage(); }
 
-var _io;
-function observeAnchors() {
-  if (_io) _io.disconnect(); if (!('IntersectionObserver' in window)) return;
-  _io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { var id = e.target.id.replace('sec-', ''); document.querySelectorAll('.anchor').forEach(function (a) { a.classList.toggle('on', a.dataset.anchor === id); }); } });
-  }, { rootMargin: '-90px 0px -60% 0px' });
-  document.querySelectorAll('[id^="sec-"]').forEach(function (s) { _io.observe(s); });
-}
 
 /* ---------------- Kirish oynasi (A1 ssenariy) ---------------- */
 function loginView() {
@@ -175,7 +164,6 @@ document.addEventListener('click', function (e) {
 });
 document.addEventListener('input', function (e) {
   var t = e.target;
-  if (t.id === 'sideQ') { S.sideQ = t.value; renderShell(); var i = document.getElementById('sideQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
   if (t.id === 'palQ') { palRender(t.value); return; }
   if (S.authed && P[S.page] && P[S.page].input) P[S.page].input(t);
 });
@@ -212,7 +200,7 @@ function route() {
   var id = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0];
   if (!P[id]) id = 'dashboard';
   if (S.authed && !allowed(id)) { if (location.hash && id !== 'dashboard') toast("Bu sahifa sizning rolingiz uchun yopiq", 'err'); id = homePage(); history.replaceState(null, '', '#/' + id); }
-  var changed = S.page !== id; S.page = id; S.sideQ = '';
+  var changed = S.page !== id; S.page = id;
   if (changed) closeOverlay();
   renderShell(); if (changed) window.scrollTo(0, 0);
 }
