@@ -158,6 +158,38 @@ function idCard(s, c, P) {
     tile('user', 'Tashqi belgilari', I.height + ' sm · ' + esc(I.marks), 'Qidiruv bazasi') + tile('search', 'Qidiruv holati', esc(P.wanted), 'IIV', 0, /emas/.test(P.wanted) ? '' : 'warn');
   return card({ id: 'p-id', ic: 'user', title: 'Shaxsga oid ma\'lumotlar', sub: '10 ta maydon · 7 manba', right: SRC_TAG('Pasport (IIV)') + SRC_TAG('"Raqamli hukumat"') + SRC_TAG('FHDYo'), flush: 1, body: '<div class="pid">' + doc + '<div class="pid-g">' + tiles + '</div></div>' });
 }
+function lawCard(P) {
+  var L = P.law, by = function (t) { return L.filter(function (l) { return l[1] === t; }); };
+  var conv = by('Sudlanganlik'), prof = by('Profilaktik hisob'), adm = by("Ma'muriy huquqbuzarlik"), wanted = !/emas/.test(P.wanted);
+  var yr = function (dt) { var q = dt.split('.'); return +q[2] + (+q[1] - 1) / 12 + (+q[0] - 1) / 365; };
+  var fine = adm.reduce(function (a, l) { var m = l[2].match(/jarima ([\d\s]+) so'm/); return a + (m ? +m[1].replace(/\D/g, '') : 0); }, 0);
+  var risk = conv.length ? ['yuqori', 'p-red'] : prof.length || adm.length >= 2 || wanted ? ["o'rta", 'p-amber'] : ['past', 'p-green'];
+  var tile = function (on, tone, ic, k, v, sub) { return '<div class="lh-k ' + (on ? tone : 'ok') + '"><i>' + icon(on ? ic : 'check', 15) + '</i><div><span>' + k + '</span><b>' + v + '</b><small>' + sub + '</small></div></div>'; };
+  var tiles = '<div class="lh-ks">' +
+    tile(conv.length, 'red', 'scale', 'Sudlanganlik', conv.length ? conv.length + ' marta' : "Yo'q", conv.length ? "so'nggisi: " + conv[0][0].slice(-4) : 'qayd etilmagan') +
+    tile(wanted, 'red', 'search', 'Qidiruv holati', wanted ? 'Qidiruvda' : "Yo'q", wanted ? esc(P.wanted.replace(/^Qidiruvda:\s*/, '')) : 'qidiruvda emas') +
+    tile(prof.length, 'amber', 'shield', 'Profilaktika', prof.length ? 'Hisobda' : "Yo'q", prof.length ? "qo'yilgan: " + prof[0][0].slice(-4) : 'hisobda turmaydi') +
+    tile(adm.length, 'blue', 'file', "Ma'muriy", adm.length ? adm.length + ' ta' : "Yo'q", adm.length ? 'jarima ' + fmt(fine) + " so'm" : 'qayd etilmagan') + '</div>';
+  var row = function (l) {
+    var tone = l[4] === 'gray' ? 'blue' : l[4], q = l[2].split(' · '), head = q[0], tail = q[1] || '', chip = '', txt = '', sm = '';
+    if (l[1] === 'Sudlanganlik') { var t = tail.match(/^(.*?),\s*(\d{4})-yilda ozod$/); chip = head; txt = t ? t[1] : tail; sm = t ? '<span>ozod etilgan:</span> <b>' + t[2] + '</b>' : ''; }
+    else if (l[1] === 'Profilaktik hisob') { txt = head; var ins = tail.split(': '); sm = icon('user', 11) + '<span>' + esc(ins[0]) + ':</span> <b>' + esc(ins[1] || '') + '</b>'; }
+    else { var m = head.match(/^(MJtK \S+)\s+(.*)$/); chip = m ? m[1] : ''; txt = m ? m[2] : head; sm = tail.replace(/^jarima /, '') ? '<span>jarima</span> <b>' + esc(tail.replace(/^jarima /, '')) + '</b>' : ''; }
+    return '<div class="lh-it ' + tone + '"><div class="lh-dt"><b>' + l[0].slice(0, 5) + '</b><small>' + l[0].slice(-4) + '</small></div><div class="lh-dot"></div>' +
+      '<div class="lh-c"><div class="lh-h"><b>' + esc(l[1]) + '</b>' + (chip ? '<span class="lh-chip mono">' + esc(chip) + '</span>' : '') + '</div><div class="lh-tx">' + esc(txt) + (sm ? '<span class="lh-sm">' + sm + '</span>' : '') + '</div></div>' + SRC_TAG(l[3]) + '</div>';
+  };
+  var list = L.length ? '<div class="lh-tl">' + L.map(row).join('') + '</div>' :
+    '<div class="lh-none' + (wanted ? ' warn' : '') + '"><i>' + icon(wanted ? 'search' : 'check', 22) + '</i><b>' + (wanted ? "Yozuvlar yo'q, lekin shaxs qidiruvda" : 'Huquqiy tarix toza') + '</b><span>Sudlanganlik, profilaktik hisob va ma\'muriy huquqbuzarliklar qayd etilmagan.</span></div>';
+  var y0 = Math.min(2014, Math.floor(Math.min.apply(null, L.map(function (l) { return yr(l[0]); }).concat([2026])))), y1 = 2027, X = function (y) { return ((Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0) * 100).toFixed(2) + '%'; };
+  var dot = function (l) { var t = l[4] === 'gray' ? 'blue' : l[4]; return '<i class="lh-pt ' + t + '" style="left:' + X(yr(l[0])) + '" data-tip="' + esc(l[0] + ' · ' + l[1]) + '"></i>'; };
+  var band = function (a, b, t, tip) { return '<em class="' + t + '" style="left:' + X(a) + ';width:calc(' + X(b) + ' - ' + X(a) + ')" data-tip="' + tip + '"></em>'; };
+  var bands = conv.map(function (l) { var r = l[2].match(/(\d{4})-yilda ozod/), a = yr(l[0]); return band(a, r ? +r[1] + 0.5 : a, 'red', 'ozodlikdan mahrum etish'); }).join('') + (prof.length ? band(yr(prof[0][0]), 2026.95, 'amber', 'Profilaktik hisob') : '');
+  var ticks = ''; for (var y = y0; y <= 2024; y += 2) ticks += '<span style="left:' + X(y) + '">' + y + '</span>';
+  var lg = function (t, k) { return '<span><i class="' + t + '"></i>' + k + '</span>'; };
+  var scale = '<div class="lh-sc"><div class="lh-sch"><b>Yillar kesimida</b><div class="lh-lg">' + lg('red', 'Sudlanganlik') + lg('amber', 'Profilaktika') + lg('blue', "Ma'muriy") + '</div></div>' +
+    '<div class="lh-tr">' + bands + L.map(dot).join('') + '</div><div class="lh-ax">' + ticks + '<b style="left:' + X(2026.95) + '">Bugun</b></div></div>';
+  return card({ id: 'p-law', ic: 'scale', title: 'Huquqiy tarix', sub: L.length + ' ta yozuv', right: '<span class="muted small">Retsidiv xavfi</span>' + pill(risk[0], risk[1]), flush: 1, body: '<div class="lh">' + tiles + list + scale + '</div>' });
+}
 function famCard(X) {
   return card({ id: 'p-fam', ic: 'users', title: "Oila a'zolari", sub: X.fam.length + ' nafar', right: SRC_TAG('FHDYo') + SRC_TAG('"Onlayn Mahalla"'), body: '<div class="fam">' + X.fam.map(function (f) {
     return '<div class="fm">' + photoBox(f.photo, f.name, 58) + '<div style="min-width:0"><div class="small muted b">' + esc(f.rel) + '</div><b style="display:block">' + (f.minor ? esc(f.name.split(' ')[1]) + ' <span class="muted small">(voyaga yetmagan)</span>' : esc(f.name)) + '</b><div class="small muted">' + f.by + '-yil · ' + esc(f.st) + '</div><div class="small muted">' + icon('pin', 11) + ' ' + esc(f.addr) + (f.phone !== '—' && !f.minor ? ' · ' + f.phone : '') + '</div>' + (f.flags.length ? '<div class="row" style="gap:4px;margin-top:4px">' + f.flags.map(function (x) { return pill(x[0], x[1]); }).join('') + '</div>' : '') + '</div></div>';
@@ -220,7 +252,7 @@ P['case'].profile = function (c, s) {
   html.replace(/<section class="card[^"]*" id="sec-(p-[a-z]+)">[\s\S]*?<\/section>/g, function (m, id) { parts[id] = m; return m; });
   var X = profileOf(s, c).ext;
   parts['p-prop'] = (parts['p-prop'] || '').replace('Mulk, transport va moliyaviy holat', 'Transport va majburiy ijro').replace('Mulk, transport va qarzdorlik qayd etilmagan.', 'Transport va qarzdorlik qayd etilmagan.');
-  parts['p-id'] = idCard(s, c, profileOf(s, c)); parts['p-fam'] = famCard(X); parts['p-trip'] = tripCard(X); parts['p-kad'] = kadCard(X); parts['p-biz'] = bizCard(X); parts['p-comm'] = commCard(s, X);
+  parts['p-id'] = idCard(s, c, profileOf(s, c)); parts['p-law'] = lawCard(profileOf(s, c)); parts['p-fam'] = famCard(X); parts['p-trip'] = tripCard(X); parts['p-kad'] = kadCard(X); parts['p-biz'] = bizCard(X); parts['p-comm'] = commCard(s, X);
   var chips = '<section class="card chipbar"><div class="filters">' + this.sections.slice(1).map(function (x) { return '<button class="chip" data-anchor="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></section>';
   var g = function (a, b) { return '<div class="g g-11">' + (parts[a] || '') + (parts[b] || '') + '</div>'; };
   return parts['p-head'] + chips + g('p-id', 'p-fam') + g('p-law', 'p-move') + parts['p-comm'] + parts['p-trip'] + g('p-kad', 'p-biz') + g('p-prop', 'p-link') + g('p-case', 'p-notes') + parts['p-med'];

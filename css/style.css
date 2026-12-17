@@ -1125,6 +1125,55 @@ body[data-bg]:not([data-bg="flat"]) .nav { background: color-mix(in srgb, var(--
 #sec-p-fam { display: flex; flex-direction: column; } #sec-p-fam > .card-b { flex: 1; display: flex; flex-direction: column; } #sec-p-fam .fam { flex: 1; align-content: stretch; }
 @media (max-width: 1250px) { .pid-dg { grid-template-columns: repeat(2, minmax(0, auto)); } }
 @media (max-width: 720px) { .pid-g { grid-template-columns: minmax(0, 1fr); } .pid-t.wide { grid-column: auto; } }
+/* Huquqiy tarix: holat plitkalari, vaqt chizig'i va yillar shkalasi */
+#sec-p-law { display: flex; flex-direction: column; }
+.lh { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 16px; min-height: 0; }
+.lh-ks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lh-k { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); min-width: 0; }
+.lh-k > i { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.lh-k > div { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.lh-k span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lh-k b { font-size: 15.5px; line-height: 1.25; }
+.lh-k small { font-size: 11.5px; color: var(--muted); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lh-k.red { background: var(--red-soft); border-color: var(--red-soft); } .lh-k.red i { background: var(--red); color: #fff; } .lh-k.red b { color: var(--red); }
+.lh-k.amber { background: var(--amber-soft); border-color: var(--amber-soft); } .lh-k.amber i { background: var(--amber); color: #fff; } .lh-k.amber b { color: var(--amber-t); }
+.lh-k.blue { background: var(--blue-soft); border-color: var(--blue-soft); } .lh-k.blue i { background: var(--blue); color: #fff; } .lh-k.blue b { color: var(--blue-t); }
+.lh-k.ok i { background: var(--green-soft); color: var(--green); } .lh-k.ok b { color: var(--text-2); }
+.lh-tl { display: flex; flex-direction: column; }
+.lh-it { display: grid; grid-template-columns: 44px 14px minmax(0, 1fr) auto; gap: 0 10px; align-items: start; padding: 8px 0; }
+.lh-it > .tag { align-self: center; }
+.lh-dt { text-align: right; line-height: 1.2; padding-top: 1px; } .lh-dt b { display: block; font-size: 13px; } .lh-dt small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.lh-dot { position: relative; align-self: stretch; }
+.lh-dot:before { content: ""; position: absolute; left: 6px; top: -8px; bottom: -8px; width: 2px; background: var(--line-2); }
+.lh-it:first-child .lh-dot:before { top: 8px; } .lh-it:last-child .lh-dot:before { bottom: calc(100% - 8px); }
+.lh-it:only-child .lh-dot:before { display: none; }
+.lh-dot:after { content: ""; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: var(--card); border: 3px solid currentColor; }
+.lh-it.red .lh-dot { color: var(--red); } .lh-it.amber .lh-dot { color: var(--amber); } .lh-it.blue .lh-dot { color: var(--blue); }
+.lh-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .lh-h b { font-size: 13.5px; }
+.lh-chip { font-size: 11px; padding: 1px 7px; border-radius: 6px; background: var(--track); color: var(--text-2); font-weight: 700; }
+.lh-it.red .lh-chip { background: var(--red-soft); color: var(--red); } .lh-it.blue .lh-chip { background: var(--blue-soft); color: var(--blue-t); }
+.lh-tx { font-size: 13px; color: var(--text-2); margin-top: 2px; line-height: 1.35; }
+.lh-sm { font-size: 12px; color: var(--muted); } .lh-sm:before { content: "·"; margin: 0 6px; } .lh-sm b { color: var(--text); } .lh-sm svg { vertical-align: -1px; margin-right: 3px; }
+.lh-none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; padding: 18px; border: 1px dashed var(--line-2); border-radius: 12px; }
+.lh-none > i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--green-soft); color: var(--green); }
+.lh-none.warn > i { background: var(--red-soft); color: var(--red); }
+.lh-none span { font-size: 12.5px; color: var(--muted); max-width: 320px; }
+.lh-sc { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); }
+.lh-sch { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; }
+.lh-lg { display: flex; gap: 12px; flex-wrap: wrap; } .lh-lg span { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.lh-lg i { width: 8px; height: 8px; border-radius: 50%; }
+.lh-tr { position: relative; height: 26px; margin: 0 6px; }
+.lh-tr:before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--line-2); border-radius: 2px; }
+.lh-tr em { position: absolute; top: 5px; bottom: 5px; min-width: 6px; border-radius: 6px; }
+.lh-pt { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--card-2); z-index: 1; }
+.lh-lg i.red, .lh-pt.red { background: var(--red); } .lh-lg i.amber, .lh-pt.amber { background: var(--amber); } .lh-lg i.blue, .lh-pt.blue { background: var(--blue); }
+.lh-tr em.red { background: var(--red-soft); box-shadow: inset 0 0 0 1px var(--red); opacity: .8; } .lh-tr em.amber { background: var(--amber-soft); box-shadow: inset 0 0 0 1px var(--amber); opacity: .8; }
+.lh-ax { position: relative; height: 18px; margin: 0 6px; border-top: 1px solid var(--line); }
+.lh-ax span, .lh-ax b { position: absolute; top: 3px; transform: translateX(-50%); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.lh-ax span:first-child { transform: none; }
+.lh-ax b { transform: translateX(-100%); color: var(--pri-text, var(--pri)); font-weight: 700; }
+@media (max-width: 1100px) and (min-width: 721px) { .lh-ks { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .lh-ks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lh-it { grid-template-columns: 40px 14px minmax(0, 1fr); } .lh-it > .tag { grid-column: 3; justify-self: start; margin-top: 4px; } }
 /* Ish jildi — ixcham jild sarlavhasi */
 .cfold { padding: 0; overflow: hidden; position: relative; }
 .cfold:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--pri), var(--pri-soft-2)); }
