@@ -5,6 +5,8 @@ SI (StyleGAN) yaratgan, **real mavjud bo'lmagan** odamlarning yuzlari.
 Manba: https://thispersondoesnotexist.com (02.12.2026 da yuklab olingan), 4:5 nisbatda kesilib, 480×600 ga kichraytirilgan. `m*`, `o*`, `w*` — ish jildidagi gumonlanuvchilar va ularning yaqinlari; `pm*`, `pf*` — xavf ro'yxatidagi shaxslar; `gm*`, `gf*` — uyushgan guruhlar a'zolari.
 Faqat demo uchun. Tizimda ko'rsatilgan ism, tarix va boshqa ma'lumotlar to'qima.
 
+Ish jildidagi «Guvoh tavsifi → fotorobot» yuzni shu papkadagi erkak suratlarining (boshi burilgan va bosh kiyimlilaridan tashqari) qismlaridan brauzerda yig'adi (`js/fotorobot_face.js`): soch/bosh, qosh, ko'z, burun, og'iz, iyak turli suratlardan olinadi — yangi rasm qo'shilmagan; suratlardagi ko'rinadigan belgilar `js/fotorobot.js` da qo'lda belgilangan.
+
 ## Ovozli xabarlar — `audio/`
 Ovozli xabar o'rnida ishlatilgan, o'zbek tilidagi Vikipediya maqolalarining ovozli o'qilishi (Wikimedia Commons):
 
