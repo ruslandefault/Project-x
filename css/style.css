@@ -1098,47 +1098,71 @@ body[data-bg]:not([data-bg="flat"]) .nav { background: color-mix(in srgb, var(--
 @media (max-width: 900px) { .dkparts, .dkset-g3 { grid-template-columns: minmax(0, 1fr); } }
 
 /* Ish jildi — Jinoyat ishi bloki */
-.chero { padding: 0; overflow: hidden; }
-.chero-top { display: flex; gap: 18px; align-items: center; padding: 22px 24px 18px; background: linear-gradient(120deg, var(--pri-soft), transparent 60%); border-bottom: 1px solid var(--line); }
-.chero-ic { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--pri); color: #fff; flex: none; box-shadow: 0 10px 22px -10px var(--pri); }
-.chero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.chero-id { font-size: 15px; }
-.chero-t { margin: 2px 0 0; font-size: 26px; line-height: 1.15; letter-spacing: -.01em; }
-.chero-art { font-size: 13.5px; color: var(--text-2); max-width: 780px; }
-.chero-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 2px; }
-.chero-meta span { display: inline-flex; align-items: center; gap: 6px; } .chero-meta b { color: var(--text); }
-.chero-dl { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; text-align: center; }
-.chero-dl .ring > div { display: flex; color: var(--c); }
-.chero-dl span { font-size: 12px; font-weight: 700; } .chero-dl small { font-size: 11.5px; color: var(--muted); }
-.chsteps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 16px 24px; border-bottom: 1px solid var(--line); }
-.chstep { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; column-gap: 10px; position: relative; }
-.chstep:not(:last-child):after { content: ""; position: absolute; left: 36px; right: 10px; top: 14px; height: 3px; border-radius: 2px; background: var(--line); }
-.chstep.done:after { background: var(--pri); }
-.chstep i { grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 13px inherit; font-style: normal; background: var(--card-2); color: var(--muted); border: 2px solid var(--line); z-index: 1; }
-.chstep.done i { background: var(--pri); color: #fff; border-color: var(--pri); }
-.chstep.cur i { background: var(--card); color: var(--pri); border-color: var(--pri); box-shadow: 0 0 0 4px var(--pri-soft); }
-.chstep b { font-size: 13px; margin-top: 36px; grid-column: 1 / 3; } .chstep span { font-size: 11.5px; color: var(--muted); grid-column: 1 / 3; }
-.chstep.cur b { color: var(--pri); }
-.chero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.1fr); gap: 0; }
-.chero-col { padding: 18px 24px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.chero-col + .chero-col { border-left: 1px solid var(--line); }
-.chero-h { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13.5px; color: var(--text-2); }
+/* Ish jildi — ixcham jild sarlavhasi */
+.cfold { padding: 0; overflow: hidden; position: relative; }
+.cfold:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--pri), var(--pri-soft-2)); }
+.cf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(250px, 340px) auto; gap: 18px; align-items: center; padding: 14px 20px 14px 22px; background: linear-gradient(110deg, var(--pri-soft), transparent 55%); }
+.cf-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--pri); color: #fff; box-shadow: 0 8px 18px -8px var(--pri); align-self: start; margin-top: 2px; }
+.cf-main { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cf-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .cf-id { font-size: 13.5px; margin-right: 2px; }
+.cf-t { margin: 3px 0 0; font-size: 22px; line-height: 1.15; letter-spacing: -.01em; }
+.cf-art { font-size: 12.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-meta { display: flex; flex-wrap: wrap; gap: 3px 16px; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.cf-meta span { display: inline-flex; align-items: center; gap: 5px; } .cf-meta b { color: var(--text); }
+.cf-flow { display: flex; flex-direction: column; gap: 7px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.cf-fl-h { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; } .cf-fl-h b { color: var(--text); }
+.cf-segs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.cf-seg { display: flex; flex-direction: column; gap: 5px; min-width: 0; cursor: default; }
+.cf-seg i { height: 6px; border-radius: 4px; background: var(--track, var(--line)); position: relative; overflow: hidden; }
+.cf-seg.done i { background: var(--pri); }
+.cf-seg.cur i { background: var(--pri-soft-2); }
+.cf-seg.cur i:after { content: ""; position: absolute; inset: 0; width: 55%; border-radius: 4px; background: var(--pri); animation: cfpulse 2.2s ease-in-out infinite; }
+@keyframes cfpulse { 50% { opacity: .45; } }
+.cf-fl-now { display: flex; align-items: baseline; gap: 8px; font-size: 12px; min-width: 0; white-space: nowrap; }
+.cf-fl-now b { color: var(--pri-text); } .cf-fl-now span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; } .cf-fl-now span i { font-style: normal; margin-right: 6px; }
+.cf-dl { display: flex; align-items: center; gap: 10px; }
+.cf-dl .ring > div { color: var(--c); display: flex; flex-direction: column; line-height: 1; } .cf-dl .ring b { font-size: 18px; } .cf-dl .ring small { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.cf-dl > div:last-child { display: flex; flex-direction: column; line-height: 1.25; }
+.cf-dl > div:last-child b { font-size: 13px; color: var(--c); } .cf-dl span { font-size: 11.5px; font-weight: 600; } .cf-dl small { font-size: 11px; color: var(--muted); }
+.cf-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); background: var(--card-2); }
+.cf-src { display: flex; align-items: center; gap: 8px; padding: 9px 14px; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; min-width: 0; transition: background .15s; }
+.cf-src + .cf-src { border-left: 1px solid var(--line); }
+.cf-src:hover { background: var(--pri-soft); }
+.cf-src i { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--card); color: var(--pri); border: 1px solid var(--line); flex: none; }
+.cf-src b { font-size: 17px; } .cf-src span { font-size: 12px; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* yorliqlar paneli: jild bo'luvchilari, yopishqoq */
+.cf-tabs { position: sticky; top: 84px; z-index: 7; display: flex; align-items: stretch; margin: -6px 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+.cf-tabs .tabs { flex: 1; min-width: 0; border-bottom: 0; padding: 0 8px; scrollbar-width: none; } .cf-tabs .tabs::-webkit-scrollbar { display: none; }
+.cf-tabs .tab { padding: 11px 12px; }
+.cf-mini { display: none; align-items: center; gap: 7px; padding: 0 14px; border-right: 1px solid var(--line); background: var(--pri-soft); color: var(--pri-text); white-space: nowrap; font-size: 12.5px; flex: none; }
+.cf-mini span { color: var(--text-2); font-weight: 600; max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.cf-tabs.stuck .cf-mini { display: flex; animation: rpin .25s ease; }
+.cf-tabs.stuck { border-color: var(--line-2, var(--line)); box-shadow: 0 -15px 0 var(--bg), var(--shadow); }
+.cf-tabs ~ .chipbar { top: 135px; }
+.cf-tabs ~ [id^="sec-"], .cf-tabs ~ .card, .cf-tabs ~ * .card { scroll-margin-top: 150px; }
+.cf-tabs ~ .chipbar ~ .card, .cf-tabs ~ .chipbar ~ * .card { scroll-margin-top: 200px; }
+/* Ish mazmuni kartasi */
+.cf-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr); }
+.cf-col { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cf-col + .cf-col { border-left: 1px solid var(--line); }
+.cf-minis { display: flex; flex-direction: column; gap: 8px; }
+.cf-mn, .cf-fact { display: flex; gap: 9px; align-items: flex-start; }
+.cf-mn i, .cf-fact i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); flex: none; margin-top: 1px; }
+.cf-mn span, .cf-fact span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; display: block; }
+.cf-mn p { margin: 1px 0 0; font-size: 12.5px; line-height: 1.4; }
+.cf-facts { display: flex; flex-direction: column; gap: 11px; }
+.cf-fact b { font-size: 13px; display: block; margin-top: 1px; } .cf-fact .cf-loss { color: var(--red); font-size: 14px; }
+.cf-map-h { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; color: var(--text-2); }
+.cf-map svg { width: 100%; height: auto; display: block; border-radius: 12px; }
+.cf-map .chtrace { gap: 0; } .cf-map .chtr { padding: 6px 10px; } .cf-map .chtr i { width: 26px; height: 26px; } .cf-map .chtr-a { height: 14px; display: grid; place-items: center; }
+@media (max-width: 1250px) { .cf-head { grid-template-columns: auto minmax(0, 1fr) auto; } .cf-flow { grid-column: 1 / -1; grid-row: 2; } .cf-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cf-strip .cf-src:nth-child(4) { border-left: 0; } .cf-strip .cf-src:nth-child(n+4) { border-top: 1px solid var(--line); } .cf-body { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } .cf-body > .cf-col:first-child { grid-row: span 2; } .cf-map { border-top: 1px solid var(--line); border-left: 1px solid var(--line); } }
+@media (max-width: 720px) { .cf-head { grid-template-columns: auto minmax(0, 1fr); } .cf-body > .cf-col:first-child { grid-row: auto; } .cf-map { border-left: 0; } .cf-dl { grid-column: 1 / -1; } .cf-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cf-strip .cf-src:nth-child(odd) { border-left: 0; } .cf-strip .cf-src:nth-child(n+3) { border-top: 1px solid var(--line); } .cf-body { grid-template-columns: minmax(0, 1fr); } .cf-col + .cf-col { border-left: 0; border-top: 1px solid var(--line); } .cf-tabs { position: static; } .cf-art { white-space: normal; } }
 .chero-fab { margin: 0; font-size: 14px; line-height: 1.55; padding: 10px 12px; border-left: 3px solid var(--pri); background: var(--card-2); border-radius: 0 10px 10px 0; }
-.chero-mini span { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
-.chero-mini p { margin: 2px 0 0; font-size: 13px; }
-.chero-map svg { width: 100%; height: auto; display: block; border-radius: 12px; }
 .chtrace { display: flex; flex-direction: column; gap: 2px; }
 .chtr { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
 .chtr i { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--pri-soft); color: var(--pri); flex: none; }
 .chtr b { display: block; font-size: 13px; } .chtr small { color: var(--muted); font-size: 11.5px; }
 .chtr-a { align-self: center; color: var(--muted); line-height: 0; }
-.chero-src { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); background: var(--card-2); }
-.chero-src > div { display: flex; align-items: center; gap: 10px; padding: 12px 16px; }
-.chero-src > div + div { border-left: 1px solid var(--line); }
-.chero-src i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--card); color: var(--pri); border: 1px solid var(--line); flex: none; }
-.chero-src b { font-size: 20px; } .chero-src span { font-size: 12.5px; font-weight: 600; display: flex; flex-direction: column; line-height: 1.2; } .chero-src small { color: var(--muted); font-weight: 500; font-size: 11px; }
-.chero .tabs { border-top: 1px solid var(--line); padding: 0 16px; }
-.chero.compact .chero-top { border-bottom: 0; }
 .chperson { display: flex; gap: 10px; align-items: center; } .chperson b { display: block; font-size: 13.5px; } .chperson small { color: var(--muted); font-size: 12px; }
 .chloss { margin-top: 12px; border: 1px dashed var(--line); border-radius: 12px; padding: 4px 12px; }
 .chloss > div { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; font-size: 13px; border-bottom: 1px dotted var(--line); }
@@ -1146,8 +1170,6 @@ body[data-bg]:not([data-bg="flat"]) .nav { background: color-mix(in srgb, var(--
 .chtask { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .chtask > i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--pri-soft); color: var(--pri); font-style: normal; font-weight: 800; font-size: 12px; flex: none; }
 .chtask b { display: block; font-size: 13px; } .chtask small { color: var(--muted); font-size: 11.5px; display: inline-flex; gap: 4px; align-items: center; }
-@media (max-width: 1250px) { .chero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .chero-map { grid-column: 1 / -1; border-left: 0 !important; border-top: 1px solid var(--line); } .chero-src { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .chero-grid, .chsteps { grid-template-columns: minmax(0, 1fr); } .chero-col + .chero-col { border-left: 0; border-top: 1px solid var(--line); } .chero-top { flex-wrap: wrap; } }
 
 /* Ish jild qo'shish oynasi */
 .addg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

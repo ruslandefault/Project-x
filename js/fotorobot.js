@@ -142,7 +142,7 @@
   var d0 = Object.getOwnPropertyDescriptor(PC, 'sections');
   Object.defineProperty(PC, 'sections', {
     configurable: true, get: function () {
-      var a = d0.get ? d0.get.call(this) : d0.value, i = a.map(function (x) { return x[0]; }).indexOf('csus');
+      var a = d0.get ? d0.get.call(this) : d0.value, i = a.map(function (x) { return x[0]; }).indexOf('cvic');
       return i < 0 ? a : a.slice(0, i + 1).concat([['cfr', 'Fotorobot']], a.slice(i + 1));
     }
   });

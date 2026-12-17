@@ -4199,5 +4199,11 @@ Object.assign(window.I18N_RU, {
 "Integratsiya manbalari":"Источники интеграции",
 "uzilgan":"отключён",
 "kechikish":"задержка",
-"Vaqt":"Время"
+"Vaqt":"Время",
+"Ish mazmuni":"Содержание дела",
+"fabula, mas'ullar va hodisa joyi":"фабула, ответственные и место происшествия",
+"Muddat yetarli":"Срок достаточен",
+"Muddat yaqin":"Срок близок",
+"Muddat tugamoqda":"Срок истекает",
+"Jild sarlavhasi ixcham: ish bosqichi, muddat halqasi va manbalar soni bir joyda — raqamni (kamera, guvoh, dalil...) bosing, tegishli bo'limga o'tadi; pastga tushganda yorliqlar paneli ish raqami bilan yuqorida yopishib turadi":"Шапка папки компактна: стадия дела, кольцо срока и число источников в одном месте — нажмите на число (камеры, свидетели, улики...), чтобы перейти к разделу; при прокрутке панель вкладок с номером дела закрепляется вверху"
 });
