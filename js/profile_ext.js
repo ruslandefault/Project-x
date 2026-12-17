@@ -143,6 +143,21 @@ profileOf = function (s, c) {
 
 /* ---------------- Bloklar ---------------- */
 var NOT_IN_TZ = function (t) { return '<span class="tag" style="background:var(--amber-soft);color:var(--amber-t);border-color:transparent" data-tip="Bu manba TZ 1-ilovasida yo\'q — qo\'shish taklif etiladi">' + icon('alert', 11) + esc(t) + '</span>'; };
+/* Shaxsga oid ma'lumotlar: hujjat kartasi + ma'lumot plitkalari (kartaning butun maydonini to'ldiradi) */
+function idCard(s, c, P) {
+  var I = P.id, nm = s.name.split(' '), mrzN = (nm[0] + '<<' + (nm[1] || '')).toUpperCase().replace(/[^A-Z<]/g, '');
+  var tile = function (ic, k, v, src, wide, tone) { return '<div class="pid-t' + (wide ? ' wide' : '') + (tone ? ' ' + tone : '') + '"><i>' + icon(ic, 15) + '</i><div><div class="pid-k"><span>' + k + '</span>' + (src ? '<small>' + src + '</small>' : '') + '</div><b>' + v + '</b></div></div>'; };
+  var doc = '<div class="pid-doc"><div class="pid-ph">' + portrait(s.id + s.name, { female: isFemale(s.name), age: s.age }) + '</div><div class="pid-dm">' +
+    '<div class="pid-dk">' + icon('shield', 11) + "O'zbekiston Respublikasi · ID-karta</div><b class=\"pid-nm\">" + esc(s.name) + '</b>' +
+    '<div class="pid-dg"><div><span>Hujjat raqami</span><b class="mono">' + I.passport + '</b></div><div><span>Berilgan</span><b>' + I.issued + '</b></div><div><span>JShShIR</span><b class="mono">' + I.pinfl + '</b></div><div><span>Jinsi</span><b>' + esc(I.gender) + '</b></div></div>' +
+    '<div class="pid-mrz mono" data-notr>IDUZB' + I.passport.replace(/\s/g, '') + '&lt;&lt;&lt;&lt;' + I.pinfl.slice(-2) + '<br>' + esc(mrzN) + '&lt;&lt;&lt;&lt;&lt;&lt;</div></div></div>';
+  var tiles = tile('calendar', "Tug'ilgan sana", I.birth + ' · ' + s.age + ' yosh', 'Pasport (IIV)') + tile('pin', "Tug'ilgan joyi", esc(I.birthPlace), 'FHDYo') +
+    tile('mapPin2', 'Yashash manzili', esc(I.address), '"Raqamli hukumat"', 1) +
+    tile('phone', 'Telefon', I.phone, 'IMEI reyestri') + tile('globe', 'Fuqaroligi', esc(I.citizen), 'Pasport (IIV)') +
+    tile('users', 'Oilaviy holati', esc(I.marital) + (I.children ? ' · <span>' + I.children + ' farzand</span>' : ''), 'FHDYo') + tile('workflow', 'Bandligi', esc(I.work), 'Bandlik vazirligi') +
+    tile('user', 'Tashqi belgilari', I.height + ' sm · ' + esc(I.marks), 'Qidiruv bazasi') + tile('search', 'Qidiruv holati', esc(P.wanted), 'IIV', 0, /emas/.test(P.wanted) ? '' : 'warn');
+  return card({ id: 'p-id', ic: 'user', title: 'Shaxsga oid ma\'lumotlar', sub: '10 ta maydon · 7 manba', right: SRC_TAG('Pasport (IIV)') + SRC_TAG('"Raqamli hukumat"') + SRC_TAG('FHDYo'), flush: 1, body: '<div class="pid">' + doc + '<div class="pid-g">' + tiles + '</div></div>' });
+}
 function famCard(X) {
   return card({ id: 'p-fam', ic: 'users', title: "Oila a'zolari", sub: X.fam.length + ' nafar', right: SRC_TAG('FHDYo') + SRC_TAG('"Onlayn Mahalla"'), body: '<div class="fam">' + X.fam.map(function (f) {
     return '<div class="fm">' + photoBox(f.photo, f.name, 58) + '<div style="min-width:0"><div class="small muted b">' + esc(f.rel) + '</div><b style="display:block">' + (f.minor ? esc(f.name.split(' ')[1]) + ' <span class="muted small">(voyaga yetmagan)</span>' : esc(f.name)) + '</b><div class="small muted">' + f.by + '-yil · ' + esc(f.st) + '</div><div class="small muted">' + icon('pin', 11) + ' ' + esc(f.addr) + (f.phone !== '—' && !f.minor ? ' · ' + f.phone : '') + '</div>' + (f.flags.length ? '<div class="row" style="gap:4px;margin-top:4px">' + f.flags.map(function (x) { return pill(x[0], x[1]); }).join('') + '</div>' : '') + '</div></div>';
@@ -205,7 +220,7 @@ P['case'].profile = function (c, s) {
   html.replace(/<section class="card[^"]*" id="sec-(p-[a-z]+)">[\s\S]*?<\/section>/g, function (m, id) { parts[id] = m; return m; });
   var X = profileOf(s, c).ext;
   parts['p-prop'] = (parts['p-prop'] || '').replace('Mulk, transport va moliyaviy holat', 'Transport va majburiy ijro').replace('Mulk, transport va qarzdorlik qayd etilmagan.', 'Transport va qarzdorlik qayd etilmagan.');
-  parts['p-fam'] = famCard(X); parts['p-trip'] = tripCard(X); parts['p-kad'] = kadCard(X); parts['p-biz'] = bizCard(X); parts['p-comm'] = commCard(s, X);
+  parts['p-id'] = idCard(s, c, profileOf(s, c)); parts['p-fam'] = famCard(X); parts['p-trip'] = tripCard(X); parts['p-kad'] = kadCard(X); parts['p-biz'] = bizCard(X); parts['p-comm'] = commCard(s, X);
   var chips = '<section class="card chipbar"><div class="filters">' + this.sections.slice(1).map(function (x) { return '<button class="chip" data-anchor="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></section>';
   var g = function (a, b) { return '<div class="g g-11">' + (parts[a] || '') + (parts[b] || '') + '</div>'; };
   return parts['p-head'] + chips + g('p-id', 'p-fam') + g('p-law', 'p-move') + parts['p-comm'] + parts['p-trip'] + g('p-kad', 'p-biz') + g('p-prop', 'p-link') + g('p-case', 'p-notes') + parts['p-med'];

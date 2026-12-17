@@ -1098,6 +1098,33 @@ body[data-bg]:not([data-bg="flat"]) .nav { background: color-mix(in srgb, var(--
 @media (max-width: 900px) { .dkparts, .dkset-g3 { grid-template-columns: minmax(0, 1fr); } }
 
 /* Ish jildi — Jinoyat ishi bloki */
+/* Ish jildi — Shaxsga oid ma'lumotlar (hujjat kartasi + plitkalar) */
+#sec-p-id { display: flex; flex-direction: column; }
+.pid { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px; min-height: 0; }
+.pid-doc { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line-2); background: linear-gradient(125deg, var(--blue-soft), var(--card-2) 60%); position: relative; overflow: hidden; }
+.pid-doc:after { content: ""; position: absolute; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; border: 18px solid var(--blue-soft); opacity: .7; pointer-events: none; }
+.pid-ph { width: 74px; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-2); align-self: start; }
+.pid-ph svg, .pid-ph img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.pid-dm { min-width: 0; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 1; }
+.pid-dk { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--blue-t, var(--blue)); }
+.pid-nm { font-size: 17px; line-height: 1.2; }
+.pid-dg { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 4px 18px; justify-content: start; }
+.pid-dg span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; } .pid-dg b { font-size: 13px; white-space: nowrap; }
+.pid-mrz { font-size: 11px; letter-spacing: .12em; color: var(--muted); line-height: 1.5; padding-top: 6px; border-top: 1px dashed var(--line-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pid-g { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; align-content: stretch; gap: 8px; }
+.pid-t { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); min-width: 0; transition: border-color .15s, background .15s; }
+.pid-t:hover { border-color: var(--pri-soft-2); background: var(--pri-soft); }
+.pid-t.wide { grid-column: 1 / -1; }
+.pid-t > i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--pri-soft); color: var(--pri); flex: none; }
+.pid-t > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.pid-k { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pid-k span { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+.pid-t b { font-size: 14px; line-height: 1.35; color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+.pid-t small { font-size: 10.5px; color: var(--muted); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pid-t.warn { border-color: var(--red-soft); background: var(--red-soft); } .pid-t.warn > i { background: var(--red); color: #fff; } .pid-t.warn b { color: var(--red); }
+#sec-p-fam { display: flex; flex-direction: column; } #sec-p-fam > .card-b { flex: 1; display: flex; flex-direction: column; } #sec-p-fam .fam { flex: 1; align-content: stretch; }
+@media (max-width: 1250px) { .pid-dg { grid-template-columns: repeat(2, minmax(0, auto)); } }
+@media (max-width: 720px) { .pid-g { grid-template-columns: minmax(0, 1fr); } .pid-t.wide { grid-column: auto; } }
 /* Ish jildi — ixcham jild sarlavhasi */
 .cfold { padding: 0; overflow: hidden; position: relative; }
 .cfold:before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(var(--pri), var(--pri-soft-2)); }

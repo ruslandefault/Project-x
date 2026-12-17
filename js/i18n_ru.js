@@ -4205,5 +4205,10 @@ Object.assign(window.I18N_RU, {
 "Muddat yetarli":"Срок достаточен",
 "Muddat yaqin":"Срок близок",
 "Muddat tugamoqda":"Срок истекает",
-"Jild sarlavhasi ixcham: ish bosqichi, muddat halqasi va manbalar soni bir joyda — raqamni (kamera, guvoh, dalil...) bosing, tegishli bo'limga o'tadi; pastga tushganda yorliqlar paneli ish raqami bilan yuqorida yopishib turadi":"Шапка папки компактна: стадия дела, кольцо срока и число источников в одном месте — нажмите на число (камеры, свидетели, улики...), чтобы перейти к разделу; при прокрутке панель вкладок с номером дела закрепляется вверху"
+"Jild sarlavhasi ixcham: ish bosqichi, muddat halqasi va manbalar soni bir joyda — raqamni (kamera, guvoh, dalil...) bosing, tegishli bo'limga o'tadi; pastga tushganda yorliqlar paneli ish raqami bilan yuqorida yopishib turadi":"Шапка папки компактна: стадия дела, кольцо срока и число источников в одном месте — нажмите на число (камеры, свидетели, улики...), чтобы перейти к разделу; при прокрутке панель вкладок с номером дела закрепляется вверху",
+"{n} ta maydon · {n} manba":"{n} полей · {n} источников",
+"{n} farzand":"детей: {n}",
+"Hujjat raqami":"Номер документа",
+"Qidiruv holati":"Статус розыска",
+"O'zbekiston Respublikasi · ID-karta":"Республика Узбекистан · ID-карта"
 });
