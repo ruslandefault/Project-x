@@ -1,6 +1,11 @@
 /* Rus tili lug'ati — js/i18n.js ishlatadi. Kalit: o'zbekcha (lotin) matn yoki uning bo'lagi, qiymat: ruscha.
    Yangi matn qo'shilsa shu yerga juftlik qo'shing (kalitni ilovadagi matn bilan bir xil yozing). */
-window.I18N_RU = {"Filtrlarni tozalash":"Сбросить фильтры",
+window.I18N_RU = {"Ochiq sahifalar":"Открытые страницы",
+"Boshqalarini yopish":"Закрыть остальные",
+"kk.oo.yyyy":"дд.мм.гггг",
+"ss:dd":"чч:мм",
+"Sana kk.oo.yyyy (bugundan kech emas), vaqt ss:dd shaklida bo'lishi kerak":"Дата должна быть в формате дд.мм.гггг (не позже сегодняшней), время — чч:мм",
+"Filtrlarni tozalash":"Сбросить фильтры",
 "Tanlangan filtr bo'yicha ogohlantirish yo'q":"По выбранному фильтру предупреждений нет",
 "Qidirish...":"Поиск...",
 "Ro'yxatga olingan jinoyatlar":"Зарегистрированные преступления",

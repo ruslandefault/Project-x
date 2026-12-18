@@ -200,6 +200,8 @@ function toast(msg, kind) {
   document.addEventListener('mouseover', function (e) {
     tip = tip || document.getElementById('tip'); if (!tip) return;
     var el = e.target.closest && e.target.closest('[data-tip]');
+    /* Yon panel havolasi: yozuvi ko'rinib turgan bo'lsa (panel yoyilgan) tooltip shart emas */
+    if (el && el.classList.contains('nav-a')) { var nt = el.querySelector('.nav-t'); if (nt && nt.offsetParent !== null) el = null; }
     if (el && el.getAttribute('data-tip')) { tip.textContent = el.getAttribute('data-tip'); tip.classList.add('on'); } else tip.classList.remove('on');
   });
   document.addEventListener('mousemove', function (e) {

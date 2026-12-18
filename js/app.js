@@ -25,7 +25,7 @@ var PAGE_LBL = { dashboard: 'Umumiy holat', 'crime-new': 'Dastlabki ma\'lumot', 
 var PAGE_IC = { dashboard: 'grid', 'crime-new': 'plus', inquiry: 'search', crimes: 'list', monitoring: 'activity', 'region-risk': 'gauge', protest: 'megaphone', factors: 'scale', suspects: 'folder', case: 'folder', 'risk-list': 'shield', watch: 'eye', ocg: 'share', drugs: 'pill', sources: 'workflow', quality: 'filter', docs: 'file', chat: 'sparkles', users: 'users', audit: 'book', refs: 'tree', system: 'server', appearance: 'sun', guide: 'book' };
 
 function store(k, v) { try { if (v === undefined) return localStorage.getItem('vulqon.' + k); localStorage.setItem('vulqon.' + k, v); } catch (e) { return null; } }
-var S = window.S = { role: store('role') || 'admin', page: 'dashboard', theme: store('theme') || 'light', collapsed: false, f: {}, authed: store('authed') === '1' };
+var S = window.S = { role: store('role') || 'admin', page: 'dashboard', theme: store('theme') || 'light', collapsed: store('collapsed') === '1', f: {}, authed: store('authed') === '1' };
 try { S.acct = JSON.parse(store('acct') || 'null'); } catch (e) { S.acct = null; }
 /* Joriy foydalanuvchi: demo rol yoki administrator yaratgan hisob (js/accounts_ext.js) */
 function me() { var r = ROLES[S.role]; if (!S.acct || S.acct.role !== S.role) return r; var o = {}; for (var k in r) o[k] = r[k]; o.user = S.acct.name; o.pos = S.acct.pos || r.pos; return o; }
@@ -49,14 +49,14 @@ function renderShell() {
   /* Yagona yon panel: guruh sarlavhasi (GROUPS_NAV.label) va uning ostida har bir sahifa alohida */
   var navLink = function (id) {
     var c = id === 'risk-list' ? pendingCount() : id === 'sources' ? D.SOURCES.filter(function (s) { return s.status !== 'ok'; }).length : 0;
-    return '<a class="nav-a' + (id === S.page ? ' on' : '') + '" href="#/' + id + '"' + (S.collapsed ? ' data-tip="' + esc(PAGE_LBL[id]) + '"' : '') + '>' + icon(PAGE_IC[id], 18) + '<span class="nav-t">' + PAGE_LBL[id] + '</span>' + (c ? '<span class="nav-c">' + c + '</span>' : '') + '</a>';
+    return '<a class="nav-a' + (id === S.page ? ' on' : '') + '" href="#/' + id + '" data-tip="' + esc(PAGE_LBL[id]) + '">' + icon(PAGE_IC[id], 18) + '<span class="nav-t">' + PAGE_LBL[id] + '</span>' + (c ? '<span class="nav-c">' + c + '</span>' : '') + '</a>';
   };
   var navGroup = function (x) { return '<div class="nav-g"><div class="nav-h">' + esc(x.label) + '</div>' + x.pages.map(navLink).join('') + '</div>'; };
   var mine = GROUPS_NAV.filter(function (x) { return x.roles.indexOf(S.role) >= 0; });
   var side = '<aside class="nav"><div class="nav-top"><div class="logo" data-go="' + homePage() + '" data-tip="Lava">' + lavaLogo(22) + '</div><div class="nav-brand"><b>Lava</b><small>TQ maxsus AT</small></div></div>' +
     '<nav class="nav-list">' + mine.filter(function (x) { return !x.bottom; }).map(navGroup).join('') + '<div class="nav-sp"></div>' + mine.filter(function (x) { return x.bottom; }).map(navGroup).join('') + '</nav>' +
     '<div class="nav-foot"><div><span class="nav-live"></span><span class="nav-t">Ma\'lumot yangilandi: <b>10:39</b></span></div><div class="nav-t">Integratsiya: <b>' + D.SOURCES.filter(function (s) { return s.status === 'ok'; }).length + ' / 36</b> manba</div></div></aside>';
-  var top = '<header class="topbar"><button class="icon-btn" data-act="collapse" data-tip="Yon panel">' + icon('panel', 19) + '</button>' +
+  var top = '<div class="tb-wrap"><header class="topbar"><button class="icon-btn" data-act="collapse" data-tip="Yon panel">' + icon('panel', 19) + '</button>' +
     '<div class="crumbs"><span class="c-ic">' + icon(g.ic, 16) + '</span><span class="cm">Lava</span><span class="sep">' + icon('chevR', 14) + '</span><span class="cm">' + esc(GTITLE[g.id]) + '</span><span class="sep">' + icon('chevR', 14) + '</span><b>' + esc(p.title) + '</b></div>' +
     '<div class="tb-right"><span class="badge-demo" data-tip="Barcha shaxslar va raqamlar to\'qima — faqat namoyish uchun">' + icon('info', 14) + "<span>Demo ma'lumotlar</span></span>" +
     '<a class="btn-ai" href="#/chat">' + icon('sparkles', 15) + "<span>SI'dan so'rash</span></a>" +
@@ -65,9 +65,10 @@ function renderShell() {
     '<button class="icon-btn" data-act="theme" data-tip="' + (S.theme === 'dark' ? 'Yorug\' rejim' : 'Tungi rejim') + '">' + icon(S.theme === 'dark' ? 'sun' : 'moon', 19) + '</button>' +
     langSwitch() +
     '<div class="user" data-act="roleMenu">' + avatarRole() + '<div><b>' + esc(R.user) + '</b><small>' + esc(R.pos) + '</small></div>' + icon('chevD', 15) + '</div>' +
-    '<button class="icon-btn" data-act="logout" data-tip="Chiqish">' + icon('logout', 19) + '</button></div></header>';
+    '<button class="icon-btn" data-act="logout" data-tip="Chiqish" aria-label="Chiqish">' + icon('logout', 19) + '</button></div></header>' + tabsBar() + '</div>';
   app.className = 'app' + (S.collapsed ? ' collapsed' : '');
-  app.innerHTML = side + '<main class="main">' + top + '<div class="page" id="page"></div></main><button class="fab" data-act="aiDock">' + icon('sparkles', 18) + '<span>SI yordamchi</span></button>';
+  app.innerHTML = side + '<main class="main">' + top + '<div class="page" id="page"></div></main><button class="fab" data-act="aiDock" aria-label="SI yordamchi">' + icon('sparkles', 18) + '<span>SI yordamchi</span></button>';
+  tabsReveal();
   renderPage();
 }
 function avatarRole() { var u = me().user; return '<div class="avatar" style="background:linear-gradient(135deg,#F7883A,#14A39A)">' + esc((u.split(' ')[1] || u)[0] + u[0]) + '</div>'; }
@@ -99,7 +100,7 @@ GA.close = function () { closeOverlay(); };
 GA.export = function (el) { var f = el.dataset.f || 'PDF'; addAudit('Hisobot eksporti (' + f + ')', P[S.page].title); toast(esc(P[S.page].title) + ': ' + f + ' hisobot tayyorlanmoqda… (demo)', 'info'); };
 GA.toastInfo = function (el) { toast(esc(el.dataset.m), 'info'); };
 GA.theme = function () { S.theme = S.theme === 'dark' ? 'light' : 'dark'; store('theme', S.theme); renderShell(); };
-GA.collapse = function () { S.collapsed = !S.collapsed; renderShell(); };
+GA.collapse = function () { S.collapsed = !S.collapsed; store('collapsed', S.collapsed ? '1' : '0'); renderShell(); };
 /* Til tanlash (js/i18n.js): O'zbekcha lotin / O'zbekcha kirill / Русский */
 var LANG_SUB = { uz: 'Lotin yozuvi', uzc: 'Кирилл ёзуви', ru: 'Русский язык' }, LANG_CODE = { uz: 'UZ', uzc: 'ЎЗ', ru: 'RU' };
 function langSwitch(cls) {
@@ -195,12 +196,63 @@ GA.hierarchy = function () {
   }, true);
 })();
 
+/* ---------------- Ochiq sahifalar: brauzerdagidek yorliqlar ----------------
+   Kirilgan har bir sahifa yuqoridagi yorliqlar qatorida qoladi (vulqon.tabs), yangisi joriy yorliqdan
+   keyin ochiladi. × yoki sichqonchaning o'rta tugmasi yopadi; 12 tadan oshsa eng uzoq ko'rilmagani yopiladi. */
+var TAB_MAX = 12, TAB_SEEN = {};
+try { S.tabs = JSON.parse(store('tabs') || '[]'); } catch (e) { S.tabs = []; }
+if (!Array.isArray(S.tabs)) S.tabs = [];
+function tabsClean() { S.tabs = S.tabs.filter(function (t, i, a) { return P[t] && allowed(t) && a.indexOf(t) === i; }); }
+function tabsSave() { store('tabs', JSON.stringify(S.tabs)); }
+function tabsOpen(id, prev) {
+  tabsClean(); TAB_SEEN[id] = Date.now();
+  if (S.tabs.indexOf(id) < 0) {
+    var at = S.tabs.indexOf(prev);
+    if (at >= 0) S.tabs.splice(at + 1, 0, id); else S.tabs.push(id);
+    while (S.tabs.length > TAB_MAX) {
+      var old = null; S.tabs.forEach(function (t) { if (t !== id && (old === null || (TAB_SEEN[t] || 0) < (TAB_SEEN[old] || 0))) old = t; });
+      S.tabs.splice(S.tabs.indexOf(old), 1);
+    }
+  }
+  tabsSave();
+}
+function tabsBar() {
+  if (S.tabs.indexOf(S.page) < 0) tabsOpen(S.page); else tabsClean();
+  return '<div class="ptabs" role="tablist" aria-label="Ochiq sahifalar">' + S.tabs.map(function (id) {
+    var on = id === S.page, g = groupOf(id);
+    return '<div class="ptab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on + '" data-tab="' + id + '"' + (on ? '' : ' data-go="' + id + '"') + ' data-tip="' + esc(GTITLE[g.id] + '\n' + P[id].title) + '">' +
+      icon(PAGE_IC[id], 15) + '<span class="ptab-t">' + esc(PAGE_LBL[id]) + '</span>' +
+      (S.tabs.length > 1 ? '<button type="button" class="ptab-x" data-act="tabClose" data-id="' + id + '" aria-label="Yopish">' + icon('x', 13) + '</button>' : '') + '</div>';
+  }).join('') + (S.tabs.length > 1 ? '<button type="button" class="ptabs-all" data-act="tabCloseOthers" data-tip="Boshqalarini yopish" aria-label="Boshqalarini yopish">' + icon('x', 14) + '</button>' : '') + '</div>';
+}
+/* Faol yorliq ko'rinmay qolsa, qatorni unga suradi */
+function tabsReveal() {
+  var bar = document.querySelector('.ptabs'), a = bar && bar.querySelector('.ptab.on'); if (!a) return;
+  if (S.tabsScroll != null) bar.scrollLeft = S.tabsScroll;
+  if (a.offsetLeft < bar.scrollLeft || a.offsetLeft + a.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2;
+  bar.addEventListener('scroll', function () { S.tabsScroll = bar.scrollLeft; });
+  bar.addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { bar.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
+function tabsPaint() { var bar = document.querySelector('.ptabs'); if (bar) { bar.outerHTML = tabsBar(); tabsReveal(); } }
+GA.tabClose = function (el) {
+  var id = el.dataset.id, i = S.tabs.indexOf(id); if (i < 0 || S.tabs.length < 2) return;
+  S.tabs.splice(i, 1); tabsSave(); document.getElementById('tip').classList.remove('on');
+  if (id === S.page) go(S.tabs[i] || S.tabs[i - 1]); else tabsPaint();
+};
+GA.tabCloseOthers = function () { S.tabs = [S.page]; tabsSave(); document.getElementById('tip').classList.remove('on'); tabsPaint(); };
+document.addEventListener('auxclick', function (e) {
+  var t = e.button === 1 && e.target.closest('.ptab'); if (!t) return;
+  e.preventDefault(); GA.tabClose({ dataset: { id: t.dataset.tab } });
+});
+document.addEventListener('mousedown', function (e) { if (e.button === 1 && e.target.closest('.ptab')) e.preventDefault(); });
+
 /* ---------------- Router ---------------- */
 function route() {
   var id = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0];
   if (!P[id]) id = 'dashboard';
   if (S.authed && !allowed(id)) { if (location.hash && id !== 'dashboard') toast("Bu sahifa sizning rolingiz uchun yopiq", 'err'); id = homePage(); history.replaceState(null, '', '#/' + id); }
-  var changed = S.page !== id; S.page = id;
+  var changed = S.page !== id, prev = S.page; S.page = id;
+  if (S.authed) tabsOpen(id, prev);
   if (changed) closeOverlay();
   renderShell(); if (changed) window.scrollTo(0, 0);
 }

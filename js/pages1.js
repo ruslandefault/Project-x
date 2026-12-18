@@ -150,7 +150,12 @@ function dashPick(id) {
 }
 
 /* ---------------- DASTLABKI MA'LUMOT KIRITISH ---------------- */
-function freshDraft() { return { date: '2026-12-01', time: '10:40', region: 'TSH', district: 'Chilonzor', addr: '', gps: null, type: '', desc: '', extra: {}, dmg: '', files: [], priv: 'Ochiq' }; }
+/* Sana va vaqt o'zbekcha shaklda (kk.oo.yyyy, ss:dd, 24 soat) — brauzerning type="date" maydoni tizim tiliga qarab
+   12/01/2026 yoki AM/PM ko'rsatgani uchun matnli maydon + niqob ishlatiladi. */
+function maskDigits(v, parts, sep) { var d = v.replace(/\D/g, ''), out = '', i = 0; parts.forEach(function (n, k) { if (i >= d.length) return; if (k) out += sep; out += d.substr(i, n); i += n; }); return out; }
+function validDate(v) { var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(v); if (!m) return false; var dt = new Date(+m[3], m[2] - 1, +m[1]); return dt.getDate() === +m[1] && dt.getMonth() === m[2] - 1 && +m[3] >= 2000 && dt <= D.NOW; }
+function validTime(v) { var m = /^(\d{2}):(\d{2})$/.exec(v); return !!m && +m[1] < 24 && +m[2] < 60; }
+function freshDraft() { return { date: '01.12.2026', time: '10:40', region: 'TSH', district: 'Chilonzor', addr: '', gps: null, type: '', desc: '', extra: {}, dmg: '', files: [], priv: 'Ochiq' }; }
 P['crime-new'] = {
   g: 'input', title: "Jinoyat bo'yicha dastlabki ma'lumot", ic: 'clip',
   sub: "Voqea joyiga yetib kelgan tezkor xodim sana, vaqt, joy va qisqa tavsifni standart shaklda kiritadi (TZ 4.2.1.3)",
@@ -162,8 +167,8 @@ P['crime-new'] = {
     return pageHead(this, '<button class="btn" data-act="draftReset">' + icon('refresh', 16) + ' Tozalash</button><button class="btn btn-pri" data-act="draftSave">' + icon('check', 16) + ' Saqlash va ro\'yxatga olish</button>') +
       '<div class="g g-21"><div class="stack">' +
       card({ id: 'when', ic: 'calendar', title: 'Vaqt va joy', body: '<div class="form f3">' +
-        '<div class="field"><label>Sana <span class="req">*</span></label><input class="inp" type="date" data-k="date" value="' + d.date + '"></div>' +
-        '<div class="field"><label>Vaqt <span class="req">*</span></label><input class="inp" type="time" data-k="time" value="' + d.time + '"></div>' +
+        '<div class="field"><label>Sana <span class="req">*</span></label><input class="inp' + (er.date ? ' err' : '') + '" data-k="date" data-mask="date" inputmode="numeric" maxlength="10" placeholder="kk.oo.yyyy" autocomplete="off" value="' + esc(d.date) + '"></div>' +
+        '<div class="field"><label>Vaqt <span class="req">*</span></label><input class="inp' + (er.time ? ' err' : '') + '" data-k="time" data-mask="time" inputmode="numeric" maxlength="5" placeholder="ss:dd" autocomplete="off" value="' + esc(d.time) + '"></div>' +
         '<div class="field"><label>Hudud <span class="req">*</span></label><select class="inp" data-k="region" id="draftRegion">' + D.REGIONS.map(function (r) { return '<option value="' + r.id + '"' + (r.id === d.region ? ' selected' : '') + '>' + esc(r.short) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Tuman / shahar <span class="req">*</span></label><select class="inp" data-k="district">' + R.d.map(function (x) { return '<option' + (x === d.district ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field" style="grid-column:span 2"><label>Ko\'cha, uy</label><input class="inp" data-k="addr" placeholder="Masalan: Bunyodkor shoh ko\'chasi, 12-uy" value="' + esc(d.addr) + '"></div>' +
@@ -181,7 +186,9 @@ P['crime-new'] = {
       '</div></div>';
   },
   input: function (el) {
-    var d = S.draft; if (el.dataset.k) { d[el.dataset.k] = el.value; if (el.dataset.k === 'desc') document.getElementById('descCnt').textContent = el.value.length; }
+    var d = S.draft;
+    if (el.dataset.mask) { var mv = el.dataset.mask === 'date' ? maskDigits(el.value, [2, 2, 4], '.') : maskDigits(el.value, [2, 2], ':'); if (mv !== el.value) el.value = mv; }
+    if (el.dataset.k) { d[el.dataset.k] = el.value; if (el.dataset.k === 'desc') document.getElementById('descCnt').textContent = el.value.length; }
     if (el.dataset.x) d.extra[el.dataset.x] = el.checked;
   },
   change: function (el) {
@@ -196,11 +203,11 @@ P['crime-new'] = {
     if (a === 'fileRm') { d.files.splice(+el.dataset.i, 1); rerender(); return true; }
     if (a === 'draftReset') { S.draft = freshDraft(); S.draftErr = {}; rerender(); return true; }
     if (a === 'draftSave') {
-      var er = {}; if (!d.type) er.type = 1; if (d.desc.trim().length < 10) er.desc = 1; S.draftErr = er;
+      var er = {}; if (!d.type) er.type = 1; if (d.desc.trim().length < 10) er.desc = 1; if (!validDate(d.date)) er.date = 1; if (!validTime(d.time)) er.time = 1; S.draftErr = er;
+      if (er.date || er.time) { rerender(); toast("Sana kk.oo.yyyy (bugundan kech emas), vaqt ss:dd shaklida bo'lishi kerak", 'err'); return true; }
       if (er.type || er.desc) { rerender(); toast("Majburiy maydonlarni to'ldiring: jinoyat turi va tavsif (kamida 10 belgi)", 'err'); return true; }
       var id = 'J-2026-' + (118793 + D.crimes.filter(function (c) { return c.mine; }).length * 3);
-      var dt = d.date.split('-');
-      D.crimes.unshift({ id: id, mine: 1, date: dt[2] + '.' + dt[1] + '.' + dt[0], time: d.time, mins: 0, region: d.region, district: d.district, type: d.type, status: "Ro'yxatga olindi", officer: me().user, priv: d.priv });
+      D.crimes.unshift({ id: id, mine: 1, date: d.date, time: d.time, mins: 0, region: d.region, district: d.district, type: d.type, status: "Ro'yxatga olindi", officer: me().user, priv: d.priv });
       addAudit('Hodisa kiritdi', id); S.hlCrime = id; S.draft = freshDraft(); S.draftErr = {};
       toast('Hodisa <b>' + id + '</b> ro\'yxatga olindi va markaziy bazaga yuborildi'); go('crimes'); return true;
     }
