@@ -120,7 +120,7 @@
       '<span>Hodisa</span><b>' + hmR(t0, 0) + ' · <i data-notr>' + esc(M.L.scene.n) + '</i> <i class="muted">(' + km(dist(M.L.scene, P)) + ' km)</i></b></div></div>';
     var vb = o.done ? '<div class="al-verd ' + R.verdict[1] + '"><div class="ring" style="--v:' + R.pct + ';--c:var(--' + R.verdict[1] + ');width:96px;height:96px"><div style="width:76px;height:76px;font-size:22px">' + R.pct + '%</div></div>' +
       '<div><div class="small muted">Alibi ishonchliligi</div><b class="al-vt">' + R.verdict[0] + '</b><div class="al-cnt"><span class="y">✓ ' + R.y + ' mos</span><span class="m">~ ' + R.m + ' noaniq</span><span class="n">✗ ' + R.n + ' zid</span></div>' +
-      '<div class="small muted">Qamrov: ' + R.cov + '% · ' + LANES.length + ' manba</div></div></div>'
+      '<div class="small muted">Qamrov: ' + R.cov + '% · ' + LANES.length + ' manba</div>' + boardBtns(c, s, o) + '</div></div>'
       : '<div class="al-verd wait"><div class="al-wic">' + icon(o.step >= 0 ? 'refresh' : 'search', 26) + '</div><div><b class="al-vt">' + (o.step >= 0 ? "Manbalar so'ralmoqda…" : 'Tekshirilmagan') + '</b><div class="small muted">' + (o.step >= 0 ? o.step + ' / ' + LANES.length + ' manba javob berdi' : "Da'vo 5 ta manba bilan solishtiriladi; har so'rov audit jurnaliga yoziladi") + '</div>' +
         (o.step < 0 ? '<button class="btn btn-sm btn-pri" data-act="alRun" data-sid="' + s.id + '" style="margin-top:10px">' + icon('play', 14) + ' Manbalarni tekshirish</button>' : '') + '</div></div>';
 
@@ -167,6 +167,30 @@
       body: '<div class="al-top">' + claim + vb + '</div>' + timeline + '<div class="al-lg"><span><i class="y"></i>mos</span><span><i class="m"></i>noaniq</span><span><i class="n"></i>zid</span><span><i class="band"></i>da\'vo oralig\'i</span><span><i class="gap"></i>ma\'lumot yo\'q</span><span><i class="out"></i>oraliqdan tashqari</span></div>' + finds });
   }
 
+  /* ---------------- Gipotezalar doskasiga yuborish (js/desk_board.js: hbFromAlibi) ---------------- */
+  function boardBtns(c, s, o) {
+    if (typeof hbFromAlibi !== 'function') return '';
+    var sent = o.sent || hbAlibiSent(c.id, s.id);
+    return '<div class="al-bd">' + (sent
+      ? '<button class="btn btn-sm btn-soft" data-act="alGoBoard" data-sid="' + s.id + '">' + icon('share', 14) + ' Doskada ochish</button><button class="btn btn-sm" data-act="alBoard" data-sid="' + s.id + '" data-tip="Doskadagi alibi kartalarini shu natija bilan almashtirish">' + icon('refresh', 13) + '</button>'
+      : '<button class="btn btn-sm btn-pri" data-act="alBoard" data-sid="' + s.id + '" data-tip="Gumonlanuvchi kartasiga natija stikeri, asosiy topilmalar — alohida kartalar va iplar">' + icon('share', 14) + ' Doskaga yuborish</button>') + '</div>';
+  }
+  function payload(c, s, o) {
+    var M = model(s, c), v = M.V[o.v] || M.V[0], R = evaluate(M, v), t0 = t0Of(c), facts = [];
+    var ev = function (e) {
+      var l = LANES[LN[e.lane]], t = hmR(t0, e.a) + (e.b !== e.a ? '–' + hmR(t0, e.b) : '');
+      return { tone: e.r, h: t + ' · ' + l[1], t: e.lane === 'bs' ? 'Telefon: ' + e.lbl + ' (' + e.sub + ')' : e.lbl + (e.sub ? ' · ' + e.sub : ''),
+        d: e.r === 'n' ? (e.loc === 'scene' ? 'Hodisa joyida' : M.L[e.loc].d || M.L[e.loc].n) + " · da'vo qilingan joydan " + km(e.d) + ' km' : e.r === 'm' ? 'Keng qamrov — joyni aniq tasdiqlamaydi' : (M.L[e.loc].d || M.L[e.loc].n) + " · da'voga mos" };
+    };
+    var gap = function (g) { return { tone: 'g', h: hmR(t0, g[0]) + '–' + hmR(t0, g[1]) + " · Ma'lumot yo'q", t: Math.round(g[1] - g[0]) + " daqiqa — hech bir manbada qayd yo'q", d: 'Tasdiqlanmaydi ham, rad etilmaydi ham' }; };
+    var n = R.items.filter(function (e) { return e.r === 'n'; }).sort(function (a, b) { return b.w - a.w; }), m = R.items.filter(function (e) { return e.r === 'm'; });
+    var col = R.verdict[1];
+    if (col === 'red') { n.slice(0, 3).forEach(function (e) { facts.push(ev(e)); }); }
+    else if (col === 'amber') { n.slice(0, 1).forEach(function (e) { facts.push(ev(e)); }); m.slice(0, 1).forEach(function (e) { facts.push(ev(e)); }); R.gaps.slice(0, 3 - facts.length).forEach(function (g) { facts.push(gap(g)); }); }
+    else facts.push({ tone: 'y', h: hmR(t0, v.a) + '–' + hmR(t0, v.b) + ' · ALIBI', t: R.y + " ta qayd da'voni tasdiqlaydi", d: 'Qamrov ' + R.cov + '% · ishonchlilik ' + R.pct + '%' });
+    return { st: col === 'red' ? 'alx' : col === 'amber' ? 'alm' : 'alv', facts: facts, R: R, v: v };
+  }
+
   function refresh(c, s) { var el = document.getElementById('sec-p-alibi'); if (el) el.outerHTML = cardHTML(c, s); }
   function run(c, s) {
     var o = st(s.id); o.step = 0; refresh(c, s);
@@ -198,6 +222,15 @@
     }
   });
   PC.act = function (a, el, e) {
+    if (a === 'alBoard' || a === 'alGoBoard') {
+      var c2 = caseOf(S.selCase), si = c2.suspects.map(function (x) { return x.id; }).indexOf(el.dataset.sid), s2 = c2.suspects[si]; if (!s2) return true;
+      var o2 = st(s2.id);
+      if (a === 'alGoBoard') { hbGoto(c2.id, 'al' + s2.id.replace(/\W/g, '') + '0'); return true; }
+      var pl = payload(c2, s2, o2), ids = hbFromAlibi(c2.id, si, pl.st, pl.facts); if (!ids) return true;
+      o2.sent = true;
+      addAudit("Alibi natijasi gipotezalar doskasiga yuborildi", c2.id + ' · ' + s2.name + ' · ' + pl.R.verdict[0] + ' (' + pl.v.n + "-so'roq)");
+      toast('Doskaga yuborildi: stiker va ' + ids.length + ' ta karta'); refresh(c2, s2); return true;
+    }
     if (a === 'alRun' || a === 'alVer') {
       var c = caseOf(S.selCase), s = c.suspects.filter(function (x) { return x.id === el.dataset.sid; })[0]; if (!s) return true;
       if (a === 'alRun') run(c, s); else { st(s.id).v = +el.dataset.i; refresh(c, s); }

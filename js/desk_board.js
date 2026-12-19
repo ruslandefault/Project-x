@@ -9,12 +9,14 @@
    ishni "Ochildi" deb belgilash mumkin — papkaga muhr bosiladi.
    ========================================================================== */
 var HB_W = 1000, HB_H = 560;
-var HB_KW = { sus: 112, ev: 158, wit: 146, time: 158, place: 166, note: 150, file: 150 };
+var HB_KW = { sus: 112, ev: 158, wit: 146, time: 158, place: 166, note: 150, file: 150, fact: 164 };
 function hbW(k) { return k.w || HB_KW[k.k]; } // rasm kartasining eni o'ziga xos
 // Ip ranglari (sahna palitrasi): birinchisi — standart qizil ip
 var HB_TC = [['#C3242B', 'Qizil'], ['#2F5FD0', "Ko'k"], ['#1E8E4E', 'Yashil'], ['#E0A21B', 'Sariq'], ['#7C3AED', 'Binafsha'], ['#2A2A2A', 'Qora']];
 function hbThColor(t) { return t[2] || HB_TC[0][0]; }
-var HB_ST = [['main', 'ASOSIY VERSIYA', 'hb-st-main'], ['ok', 'TASDIQLANDI', 'hb-st-ok'], ['chk', 'TEKSHIRILSIN', 'hb-st-chk'], ['alibi', 'ALIBI', 'hb-st-alibi'], ['q', '?', 'hb-st-q']];
+var HB_ST = [['main', 'ASOSIY VERSIYA', 'hb-st-main'], ['ok', 'TASDIQLANDI', 'hb-st-ok'], ['chk', 'TEKSHIRILSIN', 'hb-st-chk'], ['alibi', 'ALIBI', 'hb-st-alibi'], ['q', '?', 'hb-st-q'],
+  // Alibi tekshiruvi natijasi (js/alibi.js yuboradi); asboblar panelida ko'rsatilmaydi — 4-element
+  ['alx', 'ALIBI ✗', 'hb-st-alx', 1], ['alm', 'ALIBI ?', 'hb-st-alm', 1], ['alv', 'ALIBI ✓', 'hb-st-alv', 1]];
 
 /* ---------------- Ma'lumot ---------------- */
 function hbCase(id) { return D.CASES.filter(function (c) { return c.id === id; })[0] || D.CASES[0]; }
@@ -63,8 +65,9 @@ function hbCardHtml(c, k, mini) {
   else if (k.k === 'wit') { var p = q.people[k.ref]; if (!p) return ''; inner = '<div class="hb-h">' + icon('user', 13) + ' ' + esc(p[1]) + '</div><b>' + esc(p[0]) + '</b>'; }
   else if (k.k === 'time') { var t = c.chrono[k.ref]; if (!t) return ''; inner = '<div class="hb-h">' + icon('clock', 13) + ' ' + esc(t[0]) + '</div><b>' + esc(t[1]) + '</b>'; }
   else if (k.k === 'file') inner = hbFileInner(k, mini);
+  else if (k.k === 'fact') inner = '<div class="hb-h">' + icon('clock', 13) + ' ' + esc(k.h || '') + '</div><b>' + esc(k.t || '') + '</b><span>' + esc(k.d || '') + '</span>';
   else if (k.k === 'note') inner = mini ? '<p>' + esc(k.txt || '') + '</p>' : '<textarea data-hbnote="' + k.id + '" rows="4" placeholder="Fikringizni yozing…" spellcheck="false">' + esc(k.txt || '') + '</textarea>';
-  return '<div class="hb-c hb-' + k.k + (k.k === 'file' ? (k.src && k.img ? ' hb-img' : ' hb-doc') : '') + (sel ? ' sel' : '') + (S.hb && S.hb.drop === k.id && !mini ? ' drop' : '') + '"' + (mini ? '' : ' data-hbc="' + k.id + '"') + ' style="left:' + k.x + 'px;top:' + k.y + 'px;width:' + hbW(k) + 'px;--r:' + (k.r || 0) + 'deg">' + inner + st +
+  return '<div class="hb-c hb-' + k.k + (k.k === 'file' ? (k.src && k.img ? ' hb-img' : ' hb-doc') : k.k === 'fact' ? ' hb-f-' + (k.tone || 'n') : '') + (sel ? ' sel' : '') + (S.hb && S.hb.drop === k.id && !mini ? ' drop' : '') + '"' + (mini ? '' : ' data-hbc="' + k.id + '"') + ' style="left:' + k.x + 'px;top:' + k.y + 'px;width:' + hbW(k) + 'px;--r:' + (k.r || 0) + 'deg">' + inner + st +
     (mini || k.k !== 'file' || !k.src ? '' : '<button class="hb-x hb-view" data-act="hbView" data-id="' + k.id + '" aria-label="Ochish" data-tip="' + (k.img ? "Kattalashtirib ko'rish" : 'Faylni ochish') + '">' + icon('eye', 11) + '</button>') +
     (mini ? '' : '<button class="hb-x" data-act="hbDel" data-id="' + k.id + '" aria-label="Kartani olib tashlash" data-tip="Kartani olib tashlash">' + icon('x', 11) + '</button>') + '</div>';
 }
@@ -121,7 +124,7 @@ function hbToolbar(c) {
     '<button class="hb-b" data-act="hbFile" data-tip="Kompyuterdan fayl yoki rasm tanlang · Ctrl+V — nusxalangan rasmni qo\'yish · faylni doskaga sudrab tashlash ham mumkin">' + icon('upload', 14) + ' Fayl / rasm</button><input type="file" id="hbFileIn" multiple hidden>' +
     '<button class="hb-b' + (h.tray ? ' on' : '') + '" data-act="hbTray">' + icon('folder', 14) + ' Ish materiallari <i>' + left.length + '</i></button>' +
     '<span class="hb-sp"></span>' +
-    (sel ? '<div class="hb-sts"><span>Stiker:</span>' + HB_ST.map(function (s) { var on = (sel.st || []).indexOf(s[0]) >= 0; return '<button class="hb-st ' + s[2] + (on ? ' on' : '') + '" data-act="hbSticker" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '<span class="hb-tip">' + (h.pick ? 'Ikkinchi kartaning qizil nuqtasini bosing · Esc — bekor qilish' : h.selTh != null ? "Ip rangini tanlang yoki ipni o'chiring" : "Kartani sudrang · qizil nuqta — ip ulash · Ctrl+V — rasm qo'yish") + '</span>') +
+    (sel ? '<div class="hb-sts"><span>Stiker:</span>' + HB_ST.filter(function (s) { return !s[3]; }).map(function (s) { var on = (sel.st || []).indexOf(s[0]) >= 0; return '<button class="hb-st ' + s[2] + (on ? ' on' : '') + '" data-act="hbSticker" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '<span class="hb-tip">' + (h.pick ? 'Ikkinchi kartaning qizil nuqtasini bosing · Esc — bekor qilish' : h.selTh != null ? "Ip rangini tanlang yoki ipni o'chiring" : "Kartani sudrang · qizil nuqta — ip ulash · Ctrl+V — rasm qo'yish") + '</span>') +
     '<span class="hb-sp"></span>' +
     '<button class="hb-b" data-act="hbReset" data-tip="Namunaviy holatga qaytarish">' + icon('refresh', 14) + '</button>' +
     '<button class="hb-b" data-act="hbClear" data-tip="Doskani tozalash">' + icon('x', 14) + ' Tozalash</button>' +
@@ -219,7 +222,7 @@ function hbConnect(a, b) {
 function hbCancel() { var h = S.hb; if (!h || (!h.pick && h.selTh == null && !h.sel)) return false; h.pick = null; h.selTh = null; h.sel = null; hbRender(); return true; }
 function hbLabel(k) {
   var c = hbCase(S.hb.c), q = inqState(c.id);
-  return !k ? '' : k.k === 'sus' ? c.suspects[k.ref].name : k.k === 'ev' ? q.evidence[k.ref][0] : k.k === 'wit' ? q.people[k.ref][0] : k.k === 'time' ? c.chrono[k.ref][0] : k.k === 'place' ? 'Hodisa joyi' : k.k === 'file' ? k.name : 'Eslatma';
+  return !k ? '' : k.k === 'sus' ? c.suspects[k.ref].name : k.k === 'ev' ? q.evidence[k.ref][0] : k.k === 'wit' ? q.people[k.ref][0] : k.k === 'time' ? c.chrono[k.ref][0] : k.k === 'place' ? 'Hodisa joyi' : k.k === 'file' ? k.name : k.k === 'fact' ? k.t : 'Eslatma';
 }
 document.addEventListener('input', function (e) {
   var t = e.target; if (!S.hb || !t.dataset || !t.dataset.hbnote) return;
@@ -324,6 +327,52 @@ document.addEventListener('drop', function (e) {
   e.preventDefault(); st.classList.remove('dropping');
   hbAddFiles(e.dataTransfer.files, hbBoardPt(e));
 });
+
+/* ---------------- Alibi tekshiruvidan doskaga ----------------
+   js/alibi.js chaqiradi: gumonlanuvchi kartasiga natija stikeri (ALIBI ✗ / ? / ✓),
+   asosiy topilmalar alohida kartalar bo'lib, gumonlanuvchiga ip bilan ulanadi.
+   Qayta yuborilsa, shu gumonlanuvchining eski alibi kartalari almashtiriladi. */
+var HB_TONE = { n: '#C3242B', m: '#E0A21B', y: '#1E8E4E', g: '#E0A21B' };
+function hbAlibiSent(cid, sid) { var b = hbLoad(cid); return b.cards.some(function (k) { return k.alOf === sid; }); }
+function hbFromAlibi(cid, si, st, facts) {
+  var c = hbCase(cid), s = c.suspects[si]; if (!s) return null;
+  var live = S.hb && S.hb.c === cid, b = live ? S.hb.b : hbLoad(cid), R = Math.random;
+  var old = b.cards.filter(function (k) { return k.alOf === s.id && k.k === 'fact'; }).map(function (k) { return k.id; });
+  b.cards = b.cards.filter(function (k) { return old.indexOf(k.id) < 0; });
+  b.th = b.th.filter(function (t) { return old.indexOf(t[0]) < 0 && old.indexOf(t[1]) < 0; });
+  var sus = b.cards.filter(function (k) { return k.k === 'sus' && k.ref === si; })[0];
+  if (!sus) { sus = { id: 'sus' + si, k: 'sus', ref: si, x: Math.round(60 + R() * 300), y: Math.round(40 + R() * 120), r: Math.round((R() - .5) * 8), st: [] }; b.cards.push(sus); }
+  sus.st = (sus.st || []).filter(function (x) { return !/^al[xmv]$/.test(x) && x !== 'alibi'; }).concat([st]); sus.alOf = s.id;
+  var ids = [], w = HB_KW.fact, fh = 128, cx = sus.x + HB_KW.sus / 2, cy = sus.y + 90;
+  // bo'sh joy qidirish: mavjud kartalar bilan ustma-ust tushishi eng kam, gumonlanuvchiga yaqin nuqta
+  var boxH = function (k) { return k.k === 'sus' ? 180 : k.k === 'file' && k.img ? hbW(k) * .8 + 34 : k.k === 'fact' ? fh : 100; };
+  var spot = function () {
+    var best = null;
+    for (var y = 8; y <= HB_H - fh - 8; y += 16) for (var x = 6; x <= HB_W - w - 6; x += 16) {
+      var ov = 0; b.cards.forEach(function (k) { var kw = hbW(k), kh = boxH(k), ix = Math.min(x + w, k.x + kw) - Math.max(x, k.x), iy = Math.min(y + fh, k.y + kh) - Math.max(y, k.y); if (ix > 0 && iy > 0) ov += ix * iy; });
+      var sc = ov * 4 + Math.hypot(x + w / 2 - cx, y + fh / 2 - cy) * 6;
+      if (!best || sc < best[0]) best = [sc, x, y];
+    }
+    return best;
+  };
+  facts.slice(0, 3).forEach(function (f, i) {
+    var p = spot(), id = 'al' + s.id.replace(/\W/g, '') + i;
+    b.cards.push({ id: id, k: 'fact', ref: 0, alOf: s.id, tone: f.tone, h: f.h, t: f.t, d: f.d, x: p[1], y: p[2], r: Math.round((R() - .5) * 7), st: [] });
+    b.th.push([sus.id, id, HB_TONE[f.tone] || HB_TC[0][0]]); ids.push(id);
+  });
+  try { localStorage.setItem('vulqon.board.' + cid, JSON.stringify(b)); } catch (e) { toast("Brauzer xotirasi to'ldi — doska saqlanmadi", 'err'); }
+  store('board.last', cid);
+  if (live) { S.hb.drop = ids[0]; hbRender(); }
+  return ids;
+}
+// Ish stoliga o'tib, doskani ochish (alibi kartasidagi "Doskada ochish")
+function hbGoto(cid, dropId) {
+  if (typeof deskSetMode === 'function') deskSetMode('3d');
+  if (S.page !== 'suspects') go('suspects'); else rerender();
+  var n = 0, t = setInterval(function () {
+    if (document.getElementById('dk') || ++n > 40) { clearInterval(t); if (!document.getElementById('dk')) return; hbOpen(cid); if (dropId && S.hb) { S.hb.drop = dropId; S.hb.sel = null; hbRender(); } }
+  }, 80);
+}
 
 /* ---------------- Amallar ---------------- */
 function hbAct(a, el) {
