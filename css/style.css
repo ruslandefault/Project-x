@@ -2168,3 +2168,21 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 @media (max-width: 1100px) { .al-top { grid-template-columns: 1fr; } .al-ln { grid-template-columns: 140px minmax(0, 1fr); } .al-ov { left: 152px; } .al-lg { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .al-none.load { animation: none; } }
 .al-more { padding: 6px 10px 0 44px; font-size: 12px; color: var(--muted); }
+
+/* ---------- Gipotezalar doskasi: fayl va rasm kartalari (js/desk_board.js) ---------- */
+.hb-file { font-family: inherit; }
+.hb-doc { background: #F7F5F0; border-top: 4px solid #4C5B73; }
+.hb-doc .hb-h { color: #2F3F5C; }
+.hb-doc b { word-break: break-word; }
+.hb-img { padding: 7px 7px 6px; background: #FBFAF6; }
+.hb-img::before { content: ''; position: absolute; left: 50%; top: -9px; width: 54px; height: 18px; margin-left: -27px; background: rgba(240, 232, 205, .78); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transform: rotate(-3deg); }
+.hb-pic { overflow: hidden; background: #ddd; }
+.hb-pic img { display: block; width: 100%; height: auto; max-height: 230px; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.hb-fn { display: block; margin-top: 4px; font: 11px/1.25 'Segoe Print', 'Comic Sans MS', cursive !important; color: #4a4237 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-x.hb-view { right: 17px; }
+.hb-full { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 8px; }
+.hb-stage { position: relative; }
+.hb-dropov { position: absolute; inset: 8px 12px 14px; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 3px dashed #F2D86A; border-radius: 12px; background: rgba(20, 14, 8, .62); color: #F3EFE6; pointer-events: none; }
+.hb-dropov b { font-size: 17px; } .hb-dropov span { font-size: 12.5px; opacity: .8; }
+.hb-stage.dropping .hb-dropov { display: flex; }
+.hb-mini .hb-x { display: none; }

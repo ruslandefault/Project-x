@@ -9,7 +9,8 @@
    ishni "Ochildi" deb belgilash mumkin — papkaga muhr bosiladi.
    ========================================================================== */
 var HB_W = 1000, HB_H = 560;
-var HB_KW = { sus: 112, ev: 158, wit: 146, time: 158, place: 166, note: 150 };
+var HB_KW = { sus: 112, ev: 158, wit: 146, time: 158, place: 166, note: 150, file: 150 };
+function hbW(k) { return k.w || HB_KW[k.k]; } // rasm kartasining eni o'ziga xos
 // Ip ranglari (sahna palitrasi): birinchisi — standart qizil ip
 var HB_TC = [['#C3242B', 'Qizil'], ['#2F5FD0', "Ko'k"], ['#1E8E4E', 'Yashil'], ['#E0A21B', 'Sariq'], ['#7C3AED', 'Binafsha'], ['#2A2A2A', 'Qora']];
 function hbThColor(t) { return t[2] || HB_TC[0][0]; }
@@ -41,7 +42,12 @@ function hbSeed(c) {
   return { cards: cards, th: th };
 }
 function hbLoad(cid) { var v = null; try { v = JSON.parse(store('board.' + cid) || 'null'); } catch (e) { } return v && v.cards ? v : hbSeed(hbCase(cid)); }
-function hbSave() { if (!S.hb) return; store('board.' + S.hb.c, JSON.stringify(S.hb.b)); store('board.last', S.hb.c); }
+function hbSave() {
+  if (!S.hb) return;
+  try { localStorage.setItem('vulqon.board.' + S.hb.c, JSON.stringify(S.hb.b)); S.hb.full = false; }
+  catch (e) { if (!S.hb.full) toast("Brauzer xotirasi to'ldi — oxirgi o'zgarishlar faqat shu seansda saqlanadi", 'err'); S.hb.full = true; }
+  store('board.last', S.hb.c);
+}
 function hbCard(id) { return S.hb.b.cards.filter(function (x) { return x.id === id; })[0]; }
 // "Ochildi" deb belgilangan ishlar sahifa qayta yuklanganda ham saqlanadi
 // (store() app.js'da aniqlanadi, shu sabab yuklanishda kalit to'g'ridan-to'g'ri o'qiladi)
@@ -56,11 +62,13 @@ function hbCardHtml(c, k, mini) {
   else if (k.k === 'ev') { var e = q.evidence[k.ref]; if (!e) return ''; inner = '<div class="hb-h">' + icon('search', 13) + ' Dalil</div><b>' + esc(e[0]) + '</b><span>' + esc(e[1]) + ' · ' + esc(e[2]) + '</span>'; }
   else if (k.k === 'wit') { var p = q.people[k.ref]; if (!p) return ''; inner = '<div class="hb-h">' + icon('user', 13) + ' ' + esc(p[1]) + '</div><b>' + esc(p[0]) + '</b>'; }
   else if (k.k === 'time') { var t = c.chrono[k.ref]; if (!t) return ''; inner = '<div class="hb-h">' + icon('clock', 13) + ' ' + esc(t[0]) + '</div><b>' + esc(t[1]) + '</b>'; }
+  else if (k.k === 'file') inner = hbFileInner(k, mini);
   else if (k.k === 'note') inner = mini ? '<p>' + esc(k.txt || '') + '</p>' : '<textarea data-hbnote="' + k.id + '" rows="4" placeholder="Fikringizni yozing…" spellcheck="false">' + esc(k.txt || '') + '</textarea>';
-  return '<div class="hb-c hb-' + k.k + (sel ? ' sel' : '') + (S.hb && S.hb.drop === k.id && !mini ? ' drop' : '') + '"' + (mini ? '' : ' data-hbc="' + k.id + '"') + ' style="left:' + k.x + 'px;top:' + k.y + 'px;width:' + HB_KW[k.k] + 'px;--r:' + (k.r || 0) + 'deg">' + inner + st +
+  return '<div class="hb-c hb-' + k.k + (k.k === 'file' ? (k.src && k.img ? ' hb-img' : ' hb-doc') : '') + (sel ? ' sel' : '') + (S.hb && S.hb.drop === k.id && !mini ? ' drop' : '') + '"' + (mini ? '' : ' data-hbc="' + k.id + '"') + ' style="left:' + k.x + 'px;top:' + k.y + 'px;width:' + hbW(k) + 'px;--r:' + (k.r || 0) + 'deg">' + inner + st +
+    (mini || k.k !== 'file' || !k.src ? '' : '<button class="hb-x hb-view" data-act="hbView" data-id="' + k.id + '" aria-label="Ochish" data-tip="' + (k.img ? "Kattalashtirib ko'rish" : 'Faylni ochish') + '">' + icon('eye', 11) + '</button>') +
     (mini ? '' : '<button class="hb-x" data-act="hbDel" data-id="' + k.id + '" aria-label="Kartani olib tashlash" data-tip="Kartani olib tashlash">' + icon('x', 11) + '</button>') + '</div>';
 }
-function hbPin(k) { return [k.x + HB_KW[k.k] / 2, k.y + 6]; }
+function hbPin(k) { return [k.x + hbW(k) / 2, k.y + 6]; }
 // Ip egri chizig'i: ikki to'g'nag'ich orasida biroz osilib turadi
 function hbCurve(a, z) {
   var p = hbPin(a), r = hbPin(z), cx = (p[0] + r[0]) / 2, cy = (p[1] + r[1]) / 2 + Math.min(40, Math.abs(p[0] - r[0]) * .08 + 10);
@@ -110,9 +118,10 @@ function hbToolbar(c) {
   var sel = h.sel && hbCard(h.sel);
   var tools = '<div class="hb-tools">' +
     '<button class="hb-b" data-act="hbNote">' + icon('plus', 14) + ' Eslatma</button>' +
+    '<button class="hb-b" data-act="hbFile" data-tip="Kompyuterdan fayl yoki rasm tanlang · Ctrl+V — nusxalangan rasmni qo\'yish · faylni doskaga sudrab tashlash ham mumkin">' + icon('upload', 14) + ' Fayl / rasm</button><input type="file" id="hbFileIn" multiple hidden>' +
     '<button class="hb-b' + (h.tray ? ' on' : '') + '" data-act="hbTray">' + icon('folder', 14) + ' Ish materiallari <i>' + left.length + '</i></button>' +
     '<span class="hb-sp"></span>' +
-    (sel ? '<div class="hb-sts"><span>Stiker:</span>' + HB_ST.map(function (s) { var on = (sel.st || []).indexOf(s[0]) >= 0; return '<button class="hb-st ' + s[2] + (on ? ' on' : '') + '" data-act="hbSticker" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '<span class="hb-tip">' + (h.pick ? 'Ikkinchi kartaning qizil nuqtasini bosing · Esc — bekor qilish' : h.selTh != null ? "Ip rangini tanlang yoki ipni o'chiring" : "Kartani sudrang · qizil nuqtani bosib, boshqa kartaning nuqtasiga ulang · ipni bosing — rangini o'zgartiring") + '</span>') +
+    (sel ? '<div class="hb-sts"><span>Stiker:</span>' + HB_ST.map(function (s) { var on = (sel.st || []).indexOf(s[0]) >= 0; return '<button class="hb-st ' + s[2] + (on ? ' on' : '') + '" data-act="hbSticker" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '<span class="hb-tip">' + (h.pick ? 'Ikkinchi kartaning qizil nuqtasini bosing · Esc — bekor qilish' : h.selTh != null ? "Ip rangini tanlang yoki ipni o'chiring" : "Kartani sudrang · qizil nuqta — ip ulash · Ctrl+V — rasm qo'yish") + '</span>') +
     '<span class="hb-sp"></span>' +
     '<button class="hb-b" data-act="hbReset" data-tip="Namunaviy holatga qaytarish">' + icon('refresh', 14) + '</button>' +
     '<button class="hb-b" data-act="hbClear" data-tip="Doskani tozalash">' + icon('x', 14) + ' Tozalash</button>' +
@@ -124,7 +133,7 @@ function hbToolbar(c) {
 function hbRender() {
   var box = document.getElementById('dkHb'); if (!box || !S.hb) return;
   var c = hbCase(S.hb.c);
-  box.innerHTML = '<div class="hb-top">' + hbToolbar(c) + '</div><div class="hb-stage"><div class="hb-board' + (S.hb.pick ? ' picking' : '') + (S.hb.zoom ? ' zoom' : '') + '" id="hbBoard"><div class="hb-frame">' + hbBoardInner(c, S.hb.b) + '</div><div class="hb-cap">' + esc(c.id + ' · ' + c.type) + '<small>' + esc(c.art) + '</small></div></div></div>';
+  box.innerHTML = '<div class="hb-top">' + hbToolbar(c) + '</div><div class="hb-stage"><div class="hb-dropov">' + icon('upload', 26) + '<b>Faylni doskaga tashlang</b><span>Rasm — surat kartasi, boshqa fayl — hujjat kartasi</span></div><div class="hb-board' + (S.hb.pick ? ' picking' : '') + (S.hb.zoom ? ' zoom' : '') + '" id="hbBoard"><div class="hb-frame">' + hbBoardInner(c, S.hb.b) + '</div><div class="hb-cap">' + esc(c.id + ' · ' + c.type) + '<small>' + esc(c.art) + '</small></div></div></div>';
   hbFit(); S.hb.newTh = null; S.hb.drop = null; S.hb.zoom = false;
 }
 function hbDrawBoard() { var f = document.querySelector('#hbBoard .hb-frame'); if (f) f.innerHTML = hbBoardInner(hbCase(S.hb.c), S.hb.b); }
@@ -174,7 +183,7 @@ document.addEventListener('pointermove', function (e) {
   var s = S.hb.s || 1, dx = (e.clientX - d.x0) / s, dy = (e.clientY - d.y0) / s;
   if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
   d.moved = true;
-  d.k.x = Math.round(Math.max(0, Math.min(HB_W - HB_KW[d.k.k], d.kx + dx))); d.k.y = Math.round(Math.max(0, Math.min(HB_H - 60, d.ky + dy)));
+  d.k.x = Math.round(Math.max(0, Math.min(HB_W - hbW(d.k), d.kx + dx))); d.k.y = Math.round(Math.max(0, Math.min(HB_H - 60, d.ky + dy)));
   d.el.style.left = d.k.x + 'px'; d.el.style.top = d.k.y + 'px';
   var pe = document.querySelector('[data-hbpin="' + d.k.id + '"]'); if (pe) { var pp = hbPin(d.k); pe.style.left = pp[0] + 'px'; pe.style.top = pp[1] + 'px'; }
   var svg = document.querySelector('#hbBoard .hb-svg'); if (svg) svg.innerHTML = hbThreads(S.hb.b);
@@ -210,7 +219,7 @@ function hbConnect(a, b) {
 function hbCancel() { var h = S.hb; if (!h || (!h.pick && h.selTh == null && !h.sel)) return false; h.pick = null; h.selTh = null; h.sel = null; hbRender(); return true; }
 function hbLabel(k) {
   var c = hbCase(S.hb.c), q = inqState(c.id);
-  return !k ? '' : k.k === 'sus' ? c.suspects[k.ref].name : k.k === 'ev' ? q.evidence[k.ref][0] : k.k === 'wit' ? q.people[k.ref][0] : k.k === 'time' ? c.chrono[k.ref][0] : k.k === 'place' ? 'Hodisa joyi' : 'Eslatma';
+  return !k ? '' : k.k === 'sus' ? c.suspects[k.ref].name : k.k === 'ev' ? q.evidence[k.ref][0] : k.k === 'wit' ? q.people[k.ref][0] : k.k === 'time' ? c.chrono[k.ref][0] : k.k === 'place' ? 'Hodisa joyi' : k.k === 'file' ? k.name : 'Eslatma';
 }
 document.addEventListener('input', function (e) {
   var t = e.target; if (!S.hb || !t.dataset || !t.dataset.hbnote) return;
@@ -225,6 +234,97 @@ document.addEventListener('click', function (e) {
   if (Date.now() - _hbTapT > 350 && e.target.closest('.hb-stage') && !e.target.closest('[data-hbc], [data-hbpin], .hb-thpop') && (S.hb.sel || S.hb.pick || S.hb.selTh != null)) { S.hb.sel = null; S.hb.pick = null; S.hb.selTh = null; hbRender(); }
 });
 
+/* ---------------- Fayl va rasm kartalari ----------------
+   "Fayl / rasm" tugmasi, Ctrl+V (nusxalangan rasm yoki matn) va kompyuterdan
+   sudrab tashlash. Rasm kichraytirilib (eng uzun tomoni 560 px, JPEG) doska
+   holati bilan birga saqlanadi; boshqa fayl 300 KB gacha bo'lsa mazmuni ham
+   saqlanadi (ochish mumkin), kattasi — faqat nomi va hajmi. */
+var HB_DOC_MAX = 300 * 1024, HB_IMG_MAX = 25 * 1024 * 1024;
+function hbExt(n) { var m = String(n || '').match(/\.([a-z0-9]{1,5})$/i); return m ? m[1].toUpperCase() : 'FAYL'; }
+function hbSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : b + ' B'; }
+function hbFileInner(k, mini) {
+  if (k.img && k.src) return '<div class="hb-pic"><img src="' + k.src + '" alt="" draggable="false"></div><span class="hb-fn" data-notr>' + esc(k.name) + '</span>';
+  var ic = /^(MP3|WAV|OGG|M4A|AAC)$/.test(k.ext) ? 'radio' : /^(MP4|MOV|AVI|MKV|WEBM)$/.test(k.ext) ? 'play' : /^(XLS|XLSX|CSV)$/.test(k.ext) ? 'grid' : 'file';
+  return '<div class="hb-h">' + icon(ic, 13) + ' ' + esc(k.ext) + '</div><b data-notr>' + esc(k.name) + '</b><span>' + hbSize(k.size || 0) + (k.src ? '' : ' · faqat nomi saqlangan') + '</span>';
+}
+function hbReadUrl(f) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = no; r.readAsDataURL(f); }); }
+function hbShrink(url) {
+  return new Promise(function (ok, no) {
+    var im = new Image();
+    im.onload = function () {
+      var m = 560, sc = Math.min(1, m / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h; var g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0, w, h);
+      ok({ src: cv.toDataURL('image/jpeg', .82), ar: w / h });
+    };
+    im.onerror = no; im.src = url;
+  });
+}
+// Fayllardan kartalar: pos — doskadagi nuqta (bo'lmasa markaz atrofi)
+function hbAddFiles(list, pos) {
+  var h = S.hb; if (!h || !list || !list.length) return;
+  var files = Array.prototype.slice.call(list, 0, 8), cid = h.c, n = 0;
+  if (list.length > 8) toast('Bir martada 8 tadan ortiq fayl qo\'shilmaydi', 'err');
+  files.forEach(function (f, i) {
+    var name = f.name && f.name !== 'image.png' ? f.name : 'Nusxalangan rasm ' + String(D.NOW.getDate()).padStart(2, '0') + '.' + String(D.NOW.getMonth() + 1).padStart(2, '0') + '.png';
+    var img = /^image\//.test(f.type) && !/svg/.test(f.type);
+    var base = { id: 'f' + Date.now().toString(36) + i, k: 'file', ref: 0, r: Math.round((Math.random() - .5) * 8), st: [], name: name.slice(0, 80), ext: hbExt(name), size: f.size, mime: f.type || '' };
+    var job = img ? (f.size > HB_IMG_MAX ? Promise.reject('big') : hbReadUrl(f).then(hbShrink).then(function (r) { base.img = 1; base.src = r.src; base.w = Math.round(Math.max(120, Math.min(220, 160 * Math.sqrt(r.ar)))); }))
+      : f.size <= HB_DOC_MAX ? hbReadUrl(f).then(function (u) { base.src = u; }) : Promise.resolve();
+    job.catch(function (e) { if (img) { toast(esc(name) + ': rasmni o\'qib bo\'lmadi', 'err'); base.dead = 1; } }).then(function () {
+      if (base.dead || !S.hb || S.hb.c !== cid) return;
+      var w = hbW(base), p = pos || { x: w / 2 + 30 + Math.random() * (HB_W - w - 60), y: 70 + Math.random() * (HB_H - 260) }; // sichqoncha doskada bo'lmasa — bo'sh joyga tasodifiy
+      base.x = Math.round(Math.max(0, Math.min(HB_W - w, p.x - w / 2 + i * 26))); base.y = Math.round(Math.max(0, Math.min(HB_H - 90, p.y - 40 + i * 22)));
+      S.hb.b.cards.push(base); S.hb.drop = base.id; n++;
+      addAudit('Gipotezalar doskasi: fayl qo\'shildi', cid + ' · ' + base.name + ' (' + hbSize(base.size) + ')');
+      hbSave(); hbRender();
+    });
+  });
+}
+function hbBoardPt(e) {
+  var fr = document.querySelector('#hbBoard .hb-frame'); if (!fr) return null;
+  var R = fr.getBoundingClientRect(), s0 = S.hb.s || 1, x = (e.clientX - R.left) / s0, y = (e.clientY - R.top) / s0;
+  return x >= 0 && y >= 0 && x <= HB_W && y <= HB_H ? { x: x, y: y } : null;
+}
+function hbView(k) {
+  if (!k || !k.src) return;
+  if (k.img) { openModal(modalHead(esc(k.name), 'eye') + '<div class="modal-b"><img class="hb-full" src="' + k.src + '" alt=""><div class="small muted" style="margin-top:8px"><span data-notr>' + esc(k.ext) + '</span> · <span>asl hajmi ' + hbSize(k.size || 0) + '</span></div></div>'); return; }
+  fetch(k.src).then(function (r) { return r.blob(); }).then(function (b) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; if (!/pdf|text|image/.test(b.type)) a.download = k.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); });
+  addAudit('Gipotezalar doskasi: fayl ochildi', S.hb.c + ' · ' + k.name);
+}
+document.addEventListener('change', function (e) { if (S.hb && e.target.id === 'hbFileIn') hbAddFiles(e.target.files); });
+document.addEventListener('pointermove', function (e) { if (S.hb && !_hbDrag) S.hb.mp = hbBoardPt(e) || S.hb.mp; });
+document.addEventListener('paste', function (e) {
+  if (!S.hb || document.querySelector('#overlay.on')) return;
+  var cd = e.clipboardData; if (!cd) return;
+  var files = [];
+  if (cd.files && cd.files.length) files = Array.prototype.slice.call(cd.files);
+  else if (cd.items) Array.prototype.forEach.call(cd.items, function (it) { if (it.kind === 'file') { var f = it.getAsFile(); if (f) files.push(f); } });
+  if (files.length) { e.preventDefault(); hbAddFiles(files, S.hb.mp); return; }
+  if (e.target.closest && e.target.closest('textarea, input, [contenteditable]')) return; // matn — odatdagidek
+  var txt = (cd.getData('text/plain') || '').trim(); if (!txt) return;
+  e.preventDefault();
+  var p = S.hb.mp || { x: HB_W / 2, y: HB_H / 2 }, id = 'n' + Date.now().toString(36);
+  S.hb.b.cards.push({ id: id, k: 'note', ref: 0, x: Math.round(Math.max(0, Math.min(HB_W - 150, p.x - 75))), y: Math.round(Math.max(0, Math.min(HB_H - 90, p.y - 30))), r: Math.round((Math.random() - .5) * 10), st: [], txt: txt.slice(0, 160) });
+  S.hb.drop = id; hbSave(); hbRender();
+});
+function hbHasFiles(e) { var t = e.dataTransfer && e.dataTransfer.types; return !!t && Array.prototype.indexOf.call(t, 'Files') >= 0; }
+document.addEventListener('dragover', function (e) {
+  if (!S.hb || !hbHasFiles(e)) return;
+  var st = e.target.closest && e.target.closest('#dkHb .hb-stage'); if (!st) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; st.classList.add('dropping');
+});
+document.addEventListener('dragleave', function (e) {
+  var st = document.querySelector('#dkHb .hb-stage.dropping'); if (!st) return;
+  if (!e.relatedTarget || !st.contains(e.relatedTarget)) st.classList.remove('dropping');
+});
+document.addEventListener('drop', function (e) {
+  if (!S.hb || !hbHasFiles(e)) return;
+  var st = e.target.closest && e.target.closest('#dkHb .hb-stage'); if (!st) return;
+  e.preventDefault(); st.classList.remove('dropping');
+  hbAddFiles(e.dataTransfer.files, hbBoardPt(e));
+});
+
 /* ---------------- Amallar ---------------- */
 function hbAct(a, el) {
   var h = S.hb;
@@ -237,6 +337,8 @@ function hbAct(a, el) {
     tc[2] = el.dataset.v; h.color = el.dataset.v; store('board.color', h.color); hbSave(); hbRender(); return true;
   }
   if (a === 'hbThDel') { if (h.b.th[h.selTh]) { h.b.th.splice(h.selTh, 1); addAudit('Gipotezalar doskasi: ip olib tashlandi', h.c); } h.selTh = null; hbSave(); hbRender(); return true; }
+  if (a === 'hbFile') { var fi = document.getElementById('hbFileIn'); if (fi) { fi.value = ''; fi.click(); } return true; }
+  if (a === 'hbView') { hbView(hbCard(el.dataset.id)); return true; }
   if (a === 'hbTray') { h.tray = !h.tray; hbRender(); return true; }
   if (a === 'hbAdd') {
     var kk = el.dataset.k, ref = +el.dataset.ref, R = Math.random, k = { id: kk + ref, k: kk, ref: ref, x: Math.round(300 + R() * 360), y: Math.round(140 + R() * 220), r: Math.round((R() - .5) * 8), st: [] };
