@@ -164,7 +164,114 @@
         '</div><div class="note warn" style="margin-top:12px">' + icon('info', 16) + '<div>Alibi tekshiruvi <b>ehtimoliy</b>: tayanch stansiya joyni 1–2 km aniqlikda beradi, kamera yuz mosligi dalil emas. Yakuniy baho tergovchi tomonidan beriladi.</div></div>';
     }
     return card({ id: 'p-alibi', ic: 'clock', title: 'Alibi tekshiruvi', sub: "da'vo 5 ta manba bilan solishtiriladi", right: LANES.map(function (l) { return SRC_TAG(l[3]); }).join(''),
-      body: '<div class="al-top">' + claim + vb + '</div>' + timeline + '<div class="al-lg"><span><i class="y"></i>mos</span><span><i class="m"></i>noaniq</span><span><i class="n"></i>zid</span><span><i class="band"></i>da\'vo oralig\'i</span><span><i class="gap"></i>ma\'lumot yo\'q</span><span><i class="out"></i>oraliqdan tashqari</span></div>' + finds });
+      body: '<div class="al-top">' + claim + vb + '</div>' + timeline + '<div class="al-lg"><span><i class="y"></i>mos</span><span><i class="m"></i>noaniq</span><span><i class="n"></i>zid</span><span><i class="band"></i>da\'vo oralig\'i</span><span><i class="gap"></i>ma\'lumot yo\'q</span><span><i class="out"></i>oraliqdan tashqari</span></div>' + (o.done ? tvHTML(c, s, o) : '') + finds });
+  }
+
+  /* ---------------- Guvohlik tafsiloti: teleko'rsatuv ----------------
+     "Televizor ko'rdim" degan gap tafsiloti (kanal, vaqt, ko'rsatuv) ikki manba bilan
+     tekshiriladi: kanallarning efir jadvali (EPG) — o'sha paytda bu ko'rsatuv rostdan
+     berilganmi, takroriy efirmi (mazmunini avvaldan bilishi mumkin); uy IPTV pristavkasi
+     qaydlari — televizor o'sha kanalda yoqilganmi. Kanallar va ko'rsatuvlar to'qima. */
+  var TV_CH = {
+    'Diyor TV': [['Kechki xabarlar', 30, 'Yangiliklar'], ['Mahalla sirlari, {n}-qism', 45, 'Serial'], ['Tungi suhbat', 50, "Ko'rsatuv"], ['Kumush yo\'l', 100, 'Film'], ['Tog\'dagi chiroq', 95, 'Film']],
+    'Sahro 24': [['Sahro yangiliklari', 30, 'Yangiliklar'], ['Kechki suhbat', 50, "Ko'rsatuv"], ['Hujjatli film: Ipak yo\'li karvoni', 55, 'Hujjatli'], ['Iqtisod soati', 40, "Ko'rsatuv"]],
+    'Kinoteka HD': [['Yolg\'iz otliq', 105, 'Film'], ['Shamol qizi', 95, 'Film'], ['Uchinchi eshik', 110, 'Film'], ['Bahor kelganda', 100, 'Film']],
+    'Sport Arena': [['Sport xabarlari', 20, 'Sport'], ['Futbol sharhi', 40, 'Sport'], ['Boks kechasi', 90, 'Sport'], ['Superliga: Lochinlar — Burgutlar', 110, 'Sport']],
+    'Navro\'z TV': [['Navro\'z shousi', 60, "Ko'rsatuv"], ['Ikki yurak, {n}-qism', 45, 'Serial'], ['Kechki konsert', 70, 'Konsert']],
+    'Musiqa Bir': [['Klip-parad', 60, 'Musiqa'], ['Jonli konsert', 90, 'Konsert'], ['Tungi ritm', 60, 'Musiqa']]
+  };
+  var TV_NAMES = Object.keys(TV_CH), TV_COL = { 'Diyor TV': '#2F6BF0', 'Sahro 24': '#B7791F', 'Kinoteka HD': '#7C3AED', 'Sport Arena': '#16A34A', 'Navro\'z TV': '#DB2777', 'Musiqa Bir': '#0891B2' };
+  var TV_CACHE = {};
+  function epg(c, ch) {
+    var k = c.id + ch; if (TV_CACHE[k]) return TV_CACHE[k]; if (!TV_CH[ch]) return []; // noma'lum kanal — jadval bo'sh
+    var R = prng(hashCode('epg' + k)), pool = TV_CH[ch], out = [], t = -300 - Math.floor(R() * 40), ep = 10 + Math.floor(R() * 40);
+    while (t < 320) { var p = pool[Math.floor(R() * pool.length)], d = p[1] + (p[2] === 'Film' ? Math.floor(R() * 4) * 5 : 0); out.push({ a: t, b: t + d, t: p[0].replace('{n}', ep++), k: p[2] }); t += d; }
+    return TV_CACHE[k] = out;
+  }
+  // ssenariy ko'rsatuvini jadvalga majburan qo'yish (gumonlanuvchi aytgan efir)
+  function epgForce(c, ch, a, b, title, kind) {
+    var L = epg(c, ch).filter(function (x) { return x.b <= a || x.a >= b; });
+    epg(c, ch).forEach(function (x) { if (x.a < a && x.b > a) L.push({ a: x.a, b: a, t: x.t, k: x.k }); if (x.a < b && x.b > b) L.push({ a: b, b: x.b, t: x.t, k: x.k }); });
+    L.push({ a: a, b: b, t: title, k: kind }); L.sort(function (x, y) { return x.a - y.a; }); TV_CACHE[c.id + ch] = L;
+  }
+  function tvModel(s, c) {
+    var M = model(s, c); if (M.tv) return M.tv;
+    var t0 = t0Of(c), tv = { iptv: null, claims: [] };
+    if (M.kind === 'G') {
+      epgForce(c, 'Diyor TV', -40, 65, 'Qora sandiq', 'Film'); epgForce(c, 'Sport Arena', -45, 65, 'Superliga: Lochinlar — Burgutlar', 'Sport');
+      tv.claims = [{ ch: 'Diyor TV', rel: -40, title: 'Qora sandiq', say: "Soat " + hmR(t0, -40) + " da «Diyor TV»da «Qora sandiq» filmini boshidan oxirigacha ko'rdim, oxirida qahramon sandiqni daryoga tashlaydi." },
+        { ch: 'Sport Arena', rel: -30, title: 'Superliga', say: "Do'stim bilan «Sport Arena»da Superliga o'yinini ko'rdik, " + hmR(t0, -30) + " da boshlangan edi." }];
+      tv.prem = { 'Qora sandiq': 2 }; // premyera hodisadan 2 kun oldin bo'lgan — mazmunini avvaldan bilishi mumkin
+      tv.iptv = [[-300, -52, 'Diyor TV'], [-48, 78, null], [80, 300, 'Sport Arena']];
+    } else if (M.kind === 'P') {
+      epgForce(c, 'Sahro 24', -85, -35, 'Kechki suhbat', "Ko'rsatuv"); epgForce(c, 'Sahro 24', -35, -5, 'Sahro yangiliklari', 'Yangiliklar');
+      tv.claims = [{ ch: 'Sahro 24', rel: -10, title: 'Kechki suhbat', say: "Soat " + hmR(t0, -10) + " larda «Sahro 24»da «Kechki suhbat» ko'rsatuvini ko'rib o'tirgandim." }];
+    } else {
+      epgForce(c, 'Kinoteka HD', -70, 40, 'Sokin daryo', 'Film');
+      tv.claims = [{ ch: 'Kinoteka HD', rel: -55, title: 'Sokin daryo', say: "Soat " + hmR(t0, -55) + " da «Kinoteka HD»da «Sokin daryo» filmi boshlandi, oxirigacha ko'rdim." }];
+      tv.iptv = [[-300, 50, 'Kinoteka HD'], [50, 300, 'Sahro 24']];
+    }
+    return M.tv = tv;
+  }
+  function relOf(t0, hhmm) { var m = String(hhmm || '').match(/(\d{1,2}):(\d{2})/); if (!m) return null; var r = +m[1] * 60 + +m[2] - t0; if (r < -720) r += 1440; if (r > 720) r -= 1440; return r; }
+  function caseDate(c, back) { var m = String(c.time).match(/(\d\d)\.(\d\d)\.(\d{4})/); if (!m) return ''; var d = new Date(+m[3], +m[2] - 1, +m[1] - back); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+  function norm(x) { return String(x || '').toLowerCase().replace(/[«»"'ʻʼ‘’`]/g, '').replace(/\s+/g, ' ').trim(); }
+  // q: { ch, rel, title } → topilmalar ro'yxati va umumiy xulosa
+  function tvCheck(s, c, q) {
+    var tv = tvModel(s, c), t0 = t0Of(c), out = [], L = epg(c, q.ch), at = L.filter(function (x) { return x.a <= q.rel && x.b > q.rel; })[0];
+    var want = norm(q.title), match = function (x) { return want && (norm(x.t).indexOf(want) >= 0 || want.indexOf(norm(x.t)) >= 0); };
+    var span = function (x) { return hmR(t0, x.a) + '–' + hmR(t0, x.b); };
+    var T = function (x) { return '<span>' + esc(x) + '</span>'; }, N = function (x) { return '<span data-notr>' + esc(x) + '</span>'; }; // tarjima bo'laklari: T — o'giriladi, N — nom
+    if (at && match(at)) out.push({ r: 'y', src: 'Efir jadvali', t: N('«' + at.t + '»') + ' · ' + T(span(at)) + ' · ' + N(q.ch) + ': ' + T('efirga uzatilgan'), d: T("Aytilgan vaqtda shu kanalda aynan shu ko'rsatuv bo'lgan") });
+    else {
+      var where = []; TV_NAMES.forEach(function (ch) { epg(c, ch).forEach(function (x) { if (match(x) && x.b > W0 - 60 && x.a < W1 + 60) where.push([ch, x]); }); });
+      where.sort(function (u, w) { return Math.abs(u[1].a - q.rel) - Math.abs(w[1].a - q.rel); }); // aytilgan vaqtga eng yaqin efir
+      out.push({ r: 'n', src: 'Efir jadvali', t: T(hmR(t0, q.rel)) + ' · ' + N(q.ch) + ': ' + (at ? N('«' + at.t + '»') + ' ' + T('(' + at.k.toLowerCase() + ')') + ' ' + T('berilgan') : T("efir bo'lmagan")),
+        d: where.length ? N('«' + where[0][1].t + '»') + ' ' + T('aslida') + ' ' + T(span(where[0][1])) + ' · ' + N(where[0][0]) : N('«' + q.title + '»') + ' — ' + T("shu kechada hech bir kanal jadvalida yo'q") });
+    }
+    var hit = at && match(at) ? at : null, prem = hit && tv.prem && tv.prem[hit.t];
+    if (hit) out.push(prem ? { r: 'm', src: 'Efir jadvali', t: T('Takroriy efir · premyera:') + ' ' + T(caseDate(c, prem)), d: T("Mazmunini avvaldan bilishi mumkin — syujetni aytib berishi ko'rganini isbotlamaydi") }
+      : { r: 'y', src: 'Efir jadvali', t: T("Birinchi efir — oldin ko'rsatilmagan"), d: T("Syujet tafsilotlarini faqat shu kecha ko'rib bilishi mumkin edi") });
+    var M0 = model(s, c), vq = M0.V[q.v] || M0.V[0], cl0 = function (r) { return Math.max(-150, Math.min(150, r)); };
+    if (vq.loc !== 'home') out.push({ r: '-', src: 'IPTV pristavka', t: T("Da'vo uydan tashqarida — uy pristavkasi bu ko'rsatmaga taalluqli emas"), d: T("Do'stining uyidagi televizor bo'yicha provayderga alohida so'rov kerak") });
+    else if (!tv.iptv) out.push({ r: '-', src: 'IPTV pristavka', t: T("Uyda IPTV yo'q (antenna orqali)"), d: T("Televizor yoqilganini provayder ma'lumoti bilan tekshirib bo'lmaydi") });
+    else {
+      var seg = tv.iptv.filter(function (x) { return x[0] <= q.rel && x[1] > q.rel; })[0];
+      if (!seg) out.push({ r: '-', src: 'IPTV pristavka', t: T("Shu vaqt uchun qayd yo'q"), d: '' });
+      else if (!seg[2]) out.push({ r: 'n', src: 'IPTV pristavka', t: T('Uy pristavkasi') + ' ' + T(hmR(t0, cl0(seg[0])) + '–' + hmR(t0, cl0(seg[1]))) + ' ' + T("kutish rejimida — televizor o'chiq"), d: T("Aytilgan vaqtda uydagi televizorda hech narsa ko'rilmagan") });
+      else if (seg[2] !== q.ch) out.push({ r: 'n', src: 'IPTV pristavka', t: T('Pristavka bu vaqtda boshqa kanalda:') + ' ' + N('«' + seg[2] + '»'), d: T('aytilgan kanal emas') + ' (' + N(q.ch) + ')' });
+      else out.push({ r: 'y', src: 'IPTV pristavka', t: T('Pristavka yoqilgan:') + ' ' + T(hmR(t0, cl0(seg[0])) + '–' + hmR(t0, cl0(seg[1]))) + ' · ' + N('«' + seg[2] + '»'), d: T('Uydagi televizor aytilgan kanalda yoqilgan') });
+    }
+    var anyN = out.some(function (x) { return x.r === 'n'; }), ipOk = out.some(function (x) { return x.src === 'IPTV pristavka' && x.r === 'y'; });
+    return { out: out, at: at, verdict: anyN ? ["Ko'rsatma efirga zid", 'red'] : ipOk ? ['Teleko\'rsatuv tasdiqlandi', 'green'] : ["Efir mos, ko'rgani isbotlanmagan", 'amber'] };
+  }
+  function tvHTML(c, s, o) {
+    var M = model(s, c), tv = tvModel(s, c), t0 = t0Of(c), v = M.V[o.v] || M.V[0], cl = tv.claims[Math.min(o.v, tv.claims.length - 1)];
+    var q = o.tq && o.tq.v === o.v ? o.tq : { v: o.v, ch: cl.ch, rel: cl.rel, title: cl.title }, R = o.tvDone && o.tq && o.tq.v === o.v ? tvCheck(s, c, q) : null;
+    var TW0 = -150, TW1 = 150, XT = function (r) { return ((Math.max(TW0, Math.min(TW1, r)) - TW0) / (TW1 - TW0) * 100).toFixed(2) + '%'; };
+    var strip = function (L, cls, lbl) {
+      return '<div class="al-tvs"><span class="al-tvl">' + lbl + '</span><div class="al-tvr">' + L.filter(function (x) { return x.b > TW0 && x.a < TW1; }).map(function (x) {
+        return '<i class="' + cls + (x.on ? ' on' : '') + (x.off ? ' off' : '') + '" style="left:' + XT(x.a) + ';width:calc(' + XT(x.b) + ' - ' + XT(x.a) + ');' + (x.col ? '--c:' + x.col : '') + '" data-tip="' + esc(hmR(t0, x.a) + '–' + hmR(t0, x.b) + ' · ' + x.t) + '"><b' + (x.off ? '' : ' data-notr') + '>' + esc(x.t) + '</b></i>';
+      }).join('') + '<i class="al-tvq" style="left:' + XT(q.rel) + '"></i><i class="al-tvn" style="left:' + XT(0) + '"></i></div></div>';
+    };
+    var ticks = ''; for (var t = TW0 + 30; t < TW1; t += 60) ticks += '<span style="left:' + XT(t) + '">' + hmR(t0, t) + '</span>';
+    var form = '<div class="al-tvf"><label><span>Kanal</span><select class="inp" id="alTvCh" data-notr>' + TV_NAMES.map(function (n) { return '<option value="' + esc(n) + '"' + (n === q.ch ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>' +
+      '<label><span>Vaqt</span><input class="inp" id="alTvT" type="time" value="' + hmR(t0, q.rel) + '"></label>' +
+      '<label class="w"><span>Ko\'rsatuv nomi</span><input class="inp" id="alTvP" list="alTvList" value="' + esc(q.title) + '" placeholder="masalan: Qora sandiq" data-notr></label>' +
+      '<datalist id="alTvList">' + TV_NAMES.map(function (ch) { return epg(c, ch).filter(function (x) { return x.b > TW0 && x.a < TW1; }).map(function (x) { return '<option value="' + esc(x.t) + '">'; }).join(''); }).join('') + '</datalist>' +
+      '<button class="btn btn-sm btn-pri" data-act="alTv" data-sid="' + s.id + '">' + icon('search', 14) + ' Efirda tekshirish</button></div>';
+    var body = '';
+    if (R) {
+      var on = function (x) { return R.at && x.a === R.at.a ? Object.assign({ on: 1 }, x) : x; };
+      var ip = tv.iptv ? tv.iptv.map(function (x) { return { a: x[0], b: x[1], t: x[2] || "kutish rejimi (o'chiq)", off: !x[2], col: x[2] ? TV_COL[x[2]] : '' }; }) : [];
+      body = '<div class="al-tvg">' + strip(epg(c, q.ch).map(on).map(function (x) { return Object.assign({ col: TV_COL[q.ch] }, x); }), 'al-tvb', '<b data-notr>' + esc(q.ch) + '</b><small>efir jadvali</small>') +
+        (tv.iptv ? strip(ip, 'al-tvb ip', '<b>Uy pristavkasi</b><small>IPTV provayder</small>') : '<div class="al-tvs"><span class="al-tvl"><b>Uy pristavkasi</b><small>IPTV provayder</small></span><div class="al-tvr"><em class="al-none">IPTV ulanmagan — ma\'lumot yo\'q</em></div></div>') +
+        '<div class="al-tvs"><span></span><div class="al-tvax">' + ticks + '</div></div></div>' +
+        '<div class="al-tvo">' + R.out.map(function (x) { return '<div class="al-f ' + (x.r === '-' ? 'g' : x.r) + '"><i>' + (x.r === 'y' ? '✓' : x.r === 'n' ? '✗' : x.r === 'm' ? '~' : '–') + '</i><time>' + x.src + '</time><div class="grow"><b>' + x.t + '</b>' + (x.d ? '<small>' + x.d + '</small>' : '') + '</div></div>'; }).join('') + '</div>';
+    }
+    return '<div class="al-tv"><div class="al-tvh">' + icon('play', 15) + '<b>Guvohlik tafsiloti: teleko\'rsatuv</b><span class="muted small">efir jadvali (EPG) va uy IPTV pristavkasi bilan solishtiriladi</span>' +
+      (R ? '<span class="pill ' + (R.verdict[1] === 'red' ? 'p-red' : R.verdict[1] === 'green' ? 'p-green' : 'p-amber') + '">' + R.verdict[0] + '</span>' : '') + '</div>' +
+      '<blockquote class="al-tvq0">«' + esc(cl.say) + '»</blockquote>' + form + body + '</div>';
   }
 
   /* ---------------- Gipotezalar doskasiga yuborish (js/desk_board.js: hbFromAlibi) ---------------- */
@@ -184,9 +291,11 @@
     };
     var gap = function (g) { return { tone: 'g', h: hmR(t0, g[0]) + '–' + hmR(t0, g[1]) + " · Ma'lumot yo'q", t: Math.round(g[1] - g[0]) + " daqiqa — hech bir manbada qayd yo'q", d: 'Tasdiqlanmaydi ham, rad etilmaydi ham' }; };
     var n = R.items.filter(function (e) { return e.r === 'n'; }).sort(function (a, b) { return b.w - a.w; }), m = R.items.filter(function (e) { return e.r === 'm'; });
-    var col = R.verdict[1];
-    if (col === 'red') { n.slice(0, 3).forEach(function (e) { facts.push(ev(e)); }); }
-    else if (col === 'amber') { n.slice(0, 1).forEach(function (e) { facts.push(ev(e)); }); m.slice(0, 1).forEach(function (e) { facts.push(ev(e)); }); R.gaps.slice(0, 3 - facts.length).forEach(function (g) { facts.push(gap(g)); }); }
+    var col = R.verdict[1], T = o.tvDone && o.tq && o.tq.v === o.v ? tvCheck(s, c, o.tq) : null, tn = T && T.out.filter(function (x) { return x.r === 'n'; })[0];
+    var plain = function (h) { var d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent; };
+    if (tn) facts.push({ tone: 'n', h: hmR(t0, o.tq.rel) + ' · Televizor', t: plain(tn.t), d: plain(tn.d) || o.tq.ch });
+    if (col === 'red') { n.slice(0, 3 - facts.length).forEach(function (e) { facts.push(ev(e)); }); }
+    else if (col === 'amber') { n.slice(0, tn ? 0 : 1).forEach(function (e) { facts.push(ev(e)); }); m.slice(0, 1).forEach(function (e) { facts.push(ev(e)); }); R.gaps.slice(0, 3 - facts.length).forEach(function (g) { facts.push(gap(g)); }); }
     else facts.push({ tone: 'y', h: hmR(t0, v.a) + '–' + hmR(t0, v.b) + ' · ALIBI', t: R.y + " ta qayd da'voni tasdiqlaydi", d: 'Qamrov ' + R.cov + '% · ishonchlilik ' + R.pct + '%' });
     return { st: col === 'red' ? 'alx' : col === 'amber' ? 'alm' : 'alv', facts: facts, R: R, v: v };
   }
@@ -230,6 +339,16 @@
       o2.sent = true;
       addAudit("Alibi natijasi gipotezalar doskasiga yuborildi", c2.id + ' · ' + s2.name + ' · ' + pl.R.verdict[0] + ' (' + pl.v.n + "-so'roq)");
       toast('Doskaga yuborildi: stiker va ' + ids.length + ' ta karta'); refresh(c2, s2); return true;
+    }
+    if (a === 'alTv') {
+      var c3 = caseOf(S.selCase), s3 = c3.suspects.filter(function (x) { return x.id === el.dataset.sid; })[0]; if (!s3) return true;
+      var o3 = st(s3.id), t03 = t0Of(c3), ch = (document.getElementById('alTvCh') || {}).value, rel = relOf(t03, (document.getElementById('alTvT') || {}).value), ti = ((document.getElementById('alTvP') || {}).value || '').trim();
+      if (rel == null || !ti) { toast("Vaqt va ko'rsatuv nomini kiriting", 'err'); return true; }
+      o3.tq = { v: o3.v, ch: ch, rel: rel, title: ti }; o3.tvDone = true;
+      var T3 = tvCheck(s3, c3, o3.tq);
+      addAudit("Alibi: efir jadvali va IPTV tekshirildi", s3.id + ' · ' + ch + ' · ' + hmR(t03, rel) + ' · «' + ti + '» · ' + T3.verdict[0]);
+      refresh(c3, s3); var tb = document.querySelector('#sec-p-alibi .al-tv'); if (tb) tb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return true;
     }
     if (a === 'alRun' || a === 'alVer') {
       var c = caseOf(S.selCase), s = c.suspects.filter(function (x) { return x.id === el.dataset.sid; })[0]; if (!s) return true;

@@ -2195,3 +2195,32 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .hb-f-m, .hb-f-g { border-top-color: #E0A21B; } .hb-f-m .hb-h, .hb-f-g .hb-h { color: #8a5a00; }
 .hb-f-y { border-top-color: #1E8E4E; } .hb-f-y .hb-h { color: #166534; }
 .al-bd { display: flex; gap: 6px; margin-top: 10px; }
+
+/* ---------- Alibi: guvohlik tafsiloti — teleko'rsatuv (js/alibi.js) ---------- */
+.al-tv { margin-top: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); }
+.al-tvh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.al-tvh b { font-size: 13.5px; }
+.al-tvh .pill { margin-left: auto; }
+.al-tvq0 { margin: 10px 0 12px; padding: 2px 0 2px 12px; border-left: 3px solid var(--pri); font-size: 13.5px; font-style: italic; line-height: 1.5; }
+.al-tvf { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.al-tvf label { display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--muted); min-width: 140px; }
+.al-tvf label.w { flex: 1; min-width: 200px; }
+.al-tvf .inp { height: 34px; }
+.al-tvg { margin-top: 14px; }
+.al-tvs { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; }
+.al-tvs + .al-tvs { margin-top: 6px; }
+.al-tvl b { display: block; font-size: 12.5px; } .al-tvl small { display: block; font-size: 11px; color: var(--muted); }
+.al-tvr { position: relative; height: 30px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.al-tvb { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c, var(--pri)) 22%, var(--card)); border: 1px solid color-mix(in srgb, var(--c, var(--pri)) 45%, transparent); display: flex; align-items: center; padding: 0 6px; overflow: hidden; }
+.al-tvb b { font-size: 10.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.al-tvb.on { background: var(--c, var(--pri)); border-color: var(--c, var(--pri)); }
+.al-tvb.on b { color: #fff; }
+.al-tvb.off { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line-2) 6px 8px); border-color: var(--line-2); }
+.al-tvb.off b { color: var(--muted); font-weight: 600; }
+.al-tvq { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--amber); z-index: 2; box-shadow: 0 0 0 1px var(--card); }
+.al-tvn { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--red); opacity: .6; z-index: 1; }
+.al-tvax { position: relative; height: 20px; }
+.al-tvax span { position: absolute; top: 4px; transform: translateX(-50%); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.al-tvo { margin-top: 12px; }
+.al-tvo .al-f time { font-size: 11.5px; color: var(--muted); }
+@media (max-width: 1100px) { .al-tvs { grid-template-columns: 110px minmax(0, 1fr); } }
