@@ -10,6 +10,7 @@
    onlayn o'yin, ob-havo, sport uchrashuvi) o'sha tafsilotni mustaqil biladigan manba bilan tekshiriladi.
    Barcha qaydlar deterministik to'qima (hashCode/prng). P['case'].profile o'raladi.
    ========================================================================== */
+var ALB = window.ALB = window.ALB || {}; // ichki API: js/alibi_iq.js (so'roq yordamchisi, solishtirish)
 (function () {
   var W0 = -120, W1 = 120, SPAN = W1 - W0;
   var LANES = [
@@ -81,7 +82,9 @@
     // so'roq bayonnomalari (ko'rsatma versiyalari)
     var V = [{ n: 1, when: '01.12.2026 · 02:30', loc: 'home', a: -110, b: kind === 'I' ? 115 : 100, txt: 'home' }];
     if (kind === 'G') V.push({ n: 2, when: '01.12.2026 · 09:15', loc: 'friend', a: -105, b: 40, txt: 'friend', who: friendN });
-    return CACHE[s.id] = { L: L, E: E, V: V, kind: kind, d0: d0 };
+    var Mo = CACHE[s.id] = { L: L, E: E, V: V, kind: kind, d0: d0, friendN: friendN, base: V.length };
+    if (ALB.loadV) ALB.loadV(s, c, Mo); // so'roq yordamchisi yozgan ko'rsatmalar (js/alibi_iq.js)
+    return Mo;
   }
 
   function evaluate(M, v) {
@@ -112,11 +115,11 @@
   function cardHTML(c, s) {
     var M = model(s, c), o = st(s.id), v = M.V[o.v] || M.V[0], t0 = t0Of(c), R = evaluate(M, v), P = M.L[v.loc];
     var ready = function (i) { return o.done || i < o.step; };
-    var quote = v.txt === 'home' ? 'Kechqurun soat ' + hmR(t0, v.a) + ' dan ' + hmR(t0, v.b) + " gacha uyda edim, televizor ko'rdim, hech qayerga chiqmadim."
+    var quote = v.say ? v.say : v.txt === 'home' ? 'Kechqurun soat ' + hmR(t0, v.a) + ' dan ' + hmR(t0, v.b) + " gacha uyda edim, televizor ko'rdim, hech qayerga chiqmadim."
       : 'Soat ' + hmR(t0, v.a) + ' dan ' + hmR(t0, v.b) + " gacha do'stimning uyida edim, keyin taksida uyga qaytdim.";
     var vers = M.V.length > 1 ? '<div class="al-vers">' + M.V.map(function (x, i) { return '<button class="chip' + (i === o.v ? ' on' : '') + '" data-act="alVer" data-i="' + i + '" data-sid="' + s.id + '">' + x.n + "-so'roq</button>"; }).join('') + '<span class="pill p-amber">' + icon('alert', 12) + " Ko'rsatma o'zgargan</span></div>" : '';
-    var claim = '<div class="al-claim"><div class="al-qh">' + icon('msg', 15) + '<b>Gumonlanuvchi da\'vosi</b><span class="muted small">' + esc(v.when) + '</span></div>' + vers +
-      '<blockquote>«' + esc(quote) + '»</blockquote>' +
+    var claim = '<div class="al-claim"><div class="al-qh">' + icon('msg', 15) + '<b>Gumonlanuvchi da\'vosi</b><span class="muted small">' + esc(v.when) + '</span>' + (ALB.claimBtn ? ALB.claimBtn(c, s, o) : '') + '</div>' + vers +
+      '<blockquote' + (v.say ? ' data-notr' : '') + '>«' + esc(quote) + '»</blockquote>' +
       '<div class="al-kv"><span>Da\'vo qilingan joy</span><b data-notr>' + esc(P.n) + '</b>' +
       '<span>Oraliq</span><b>' + hmR(t0, v.a) + ' – ' + hmR(t0, v.b) + ' <i class="muted">(' + (v.b - v.a) + ' daqiqa)</i></b>' +
       '<span>Hodisa</span><b>' + hmR(t0, 0) + ' · <i data-notr>' + esc(M.L.scene.n) + '</i> <i class="muted">(' + km(dist(M.L.scene, P)) + ' km)</i></b></div></div>';
@@ -166,7 +169,7 @@
         '</div><div class="note warn" style="margin-top:12px">' + icon('info', 16) + '<div>Alibi tekshiruvi <b>ehtimoliy</b>: tayanch stansiya joyni 1–2 km aniqlikda beradi, kamera yuz mosligi dalil emas. Yakuniy baho tergovchi tomonidan beriladi.</div></div>';
     }
     return card({ id: 'p-alibi', ic: 'clock', title: 'Alibi tekshiruvi', sub: "da'vo 5 ta manba bilan solishtiriladi", right: LANES.map(function (l) { return SRC_TAG(l[3]); }).join(''),
-      body: '<div class="al-top">' + claim + vb + '</div>' + timeline + '<div class="al-lg"><span><i class="y"></i>mos</span><span><i class="m"></i>noaniq</span><span><i class="n"></i>zid</span><span><i class="band"></i>da\'vo oralig\'i</span><span><i class="gap"></i>ma\'lumot yo\'q</span><span><i class="out"></i>oraliqdan tashqari</span></div>' + (o.done ? detHTML(c, s, o) : '') + finds });
+      body: '<div class="al-top">' + claim + vb + '</div>' + timeline + '<div class="al-lg"><span><i class="y"></i>mos</span><span><i class="m"></i>noaniq</span><span><i class="n"></i>zid</span><span><i class="band"></i>da\'vo oralig\'i</span><span><i class="gap"></i>ma\'lumot yo\'q</span><span><i class="out"></i>oraliqdan tashqari</span></div>' + (o.done ? detHTML(c, s, o) : '') + (ALB.cmpHTML ? ALB.cmpHTML(c, s, o) : '') + finds });
   }
 
   /* ---------------- Guvohlik tafsiloti: teleko'rsatuv ----------------
@@ -240,7 +243,7 @@
     var hit = at && match(at) ? at : null, prem = hit && tv.prem && tv.prem[hit.t];
     if (hit) out.push(prem ? { r: 'm', src: 'Efir jadvali', t: T('Takroriy efir · premyera:') + ' ' + T(caseDate(c, prem)), d: T("Mazmunini avvaldan bilishi mumkin — syujetni aytib berishi ko'rganini isbotlamaydi") }
       : { r: 'y', src: 'Efir jadvali', t: T("Birinchi efir — oldin ko'rsatilmagan"), d: T("Syujet tafsilotlarini faqat shu kecha ko'rib bilishi mumkin edi") });
-    var M0 = model(s, c), vq = M0.V[q.v] || M0.V[0], cl0 = function (r) { return Math.max(-150, Math.min(150, r)); };
+    var M0 = model(s, c), vq = q.loc ? { loc: q.loc } : M0.V[q.v] || M0.V[0], cl0 = function (r) { return Math.max(-150, Math.min(150, r)); };
     if (vq.loc !== 'home') out.push({ r: '-', src: 'IPTV pristavka', t: T("Da'vo uydan tashqarida — uy pristavkasi bu ko'rsatmaga taalluqli emas"), d: T("Do'stining uyidagi televizor bo'yicha provayderga alohida so'rov kerak") });
     else if (!tv.iptv) out.push({ r: '-', src: 'IPTV pristavka', t: T("Uyda IPTV yo'q (antenna orqali)"), d: T("Televizor yoqilganini provayder ma'lumoti bilan tekshirib bo'lmaydi") });
     else {
@@ -288,7 +291,11 @@
   function opts(list, cur) { return list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
   function fld(lbl, inner, w) { return '<label' + (w ? ' class="w"' : '') + '><span>' + lbl + '</span>' + inner + '</label>'; }
   function tIn(id, t0, rel) { return '<input class="inp" id="alDt_' + id + '" type="time" value="' + hmR(t0, rel) + '">'; }
-  function val(id) { var e = document.getElementById('alDt_' + id); return e ? String(e.value || '').trim() : ''; }
+  var ROOT = null; // forma qaysi konteynerdan o'qiladi (karta yoki so'roq yordamchisi oynasi)
+  function val(id) { var e = (ROOT || document).querySelector('#alDt_' + id); return e ? String(e.value || '').trim() : ''; }
+  function readIn(k, root, t0) { ROOT = root; try { return dtOf(k)[5].read(t0); } finally { ROOT = null; } }
+  // da'vo: so'roq yordamchisi yozgan ko'rsatmada — uning tafsilotlari, aks holda ssenariy
+  function claimOf(D, s, c, o, k) { var v = model(s, c).V[o.v]; if (v && v.acts) { var q = v.acts[k]; return q ? { say: q.say, q: q, rec: 1 } : null; } return D.claim(s, c, o); }
   function placeOf(M, k) { return M.L[k] || M.L.home; }
 
   /* ---- 1. Teleko'rsatuv (yuqoridagi tvModel / tvCheck) ---- */
@@ -362,7 +369,7 @@
       if (o.hand === 'eshik') out.push(q.hand === 'qol' ? { r: 'n', src: 'Kuryer ilovasi', t: Tt("Kuryer: eshikni hech kim ochmadi, buyurtma eshik oldida qoldirildi") + ' · ' + Tt('foto') + ' ' + Tt(hmR(t0, o.b)), d: Tt("«O'zim oldim» degan gapga zid") }
         : { r: 'm', src: 'Kuryer ilovasi', t: Tt("Kontaktsiz yetkazish — eshik oldida qoldirilgan"), d: Tt("Uyda kimdir bo'lganini isbotlamaydi") });
       else out.push({ r: 'y', src: 'Kuryer ilovasi', t: Tt('Kuryer buyurtmani kod bilan shaxsan topshirgan') + ' · ' + Tt(hmR(t0, o.b)), d: Tt("Kodni mijoz telefoniga kelgan SMS dan aytgan") });
-      out.push({ r: 'q', src: 'Nazorat savoli', t: Tt("Kuryer qanday ko'rinishda edi, nima deb gapirdi?"), d: Tt("Javobni kuryer bilan suhbat va eshik oldi kamerasi bilan solishtiring") });
+      out.push({ r: 'q', src: 'Nazorat savoli', t: Tt("Kuryer qanday ko'rinishda edi, nima deb gapirdi?"), d: Tt("Javobni kuryer bilan suhbat va eshik oldi kamerasi bilan solishtiring"), ans: o.hand === 'kod' ? "Kuryer SMS-kodni so'radi va buyurtmani qo'lga berdi" : "Kuryer: eshikni hech kim ochmadi, buyurtma eshik oldida qoldirildi" });
       return { out: out, verdict: gen(out, o.hand === 'kod'), o: o };
     },
     viz: function (s, c, q, R, t0) {
@@ -409,7 +416,7 @@
       ss.filter(function (x) { return x.st === 'afk'; }).forEach(function (x) { out.push({ r: 'm', src: "O'yin serveri", t: Tt('Harakatsiz (AFK):') + ' ' + Tt(span2(t0, x.a, x.b)), d: Tt("Kompyuter yoqilgan, ammo o'yinda faollik yo'q — o'yinchi kompyuter yonida bo'lganini isbotlamaydi") }); });
       gaps.forEach(function (x) { out.push({ r: 'n', src: "O'yin serveri", t: Tt('Oflayn:') + ' ' + Tt(span2(t0, x[0], x[1])), d: Tt("Shu vaqtda akkaunt o'yinga ulanmagan") }); });
       out.push({ r: 'y', src: 'Internet provayder', t: Tt('Ulanish uy interneti IP-manzilidan'), d: Tt('Provayder IP-manzilni gumonlanuvchi uyi abonentiga tegishli deb tasdiqladi') });
-      out.push({ r: 'q', src: 'Nazorat savoli', t: Tt("Oxirgi jang/partiya qanday tugadi, kim bilan o'ynagan?"), d: Tt('Javobni server logidagi natija va raqiblar ro\'yxati bilan solishtiring') });
+      out.push({ r: 'q', src: 'Nazorat savoli', t: Tt("Oxirgi jang/partiya qanday tugadi, kim bilan o'ynagan?"), d: Tt('Javobni server logidagi natija va raqiblar ro\'yxati bilan solishtiring'), ans: g.game === 'Shaxmat Online' ? "Oxirgi partiya: g'alaba, 34-yurishda mot" : "Oxirgi jang: mag'lubiyat, jamoada 5 kishi" });
       out.sort(function (a, b) { return 'nmyq-'.indexOf(a.r) - 'nmyq-'.indexOf(b.r); });
       return { out: out, verdict: gen(out, true), ss: ss };
     },
@@ -508,7 +515,7 @@
       else out.push(e.hl ? { r: 'm', src: 'Liga protokoli', t: Tt('Lahza protokolda bor:') + ' ' + Tt(e.m) + ' · ' + Tt(hmR(t0, e.rel)), d: Tt("Lekin u sharh va qisqa videolarda ko'rsatilgan — keyin ko'rib bilish mumkin") }
         : { r: 'y', src: 'Liga protokoli', t: Tt('Lahza protokolda bor:') + ' ' + Tt(e.m) + ' · ' + Tt(hmR(t0, e.rel)), d: Tt("Sharhlarda deyarli ko'rsatilmagan — faqat jonli efirni ko'rgan biladi") });
       var key = m.ev.filter(function (x) { return !x.hl && x !== e; }).sort(function (a, b) { return Math.abs(a.rel) - Math.abs(b.rel); })[0];
-      if (key) out.push({ r: 'q', src: 'Nazorat savoli', t: Tt('Hodisa vaqtiga eng yaqin lahza') + ' (' + Tt(hmR(t0, key.rel)) + '): ' + Tt(key.t), d: Tt("So'roqda javobni aytmasdan so'rang — o'yinni rostdan ko'rgan odam buni eslashi kerak") });
+      if (key) out.push({ r: 'q', src: 'Nazorat savoli', t: Tt('Hodisa vaqtiga eng yaqin lahza') + ' (' + Tt(hmR(t0, key.rel)) + '): ' + Tt(key.t), d: Tt("So'roqda javobni aytmasdan so'rang — o'yinni rostdan ko'rgan odam buni eslashi kerak"), ans: key.t, ask: "Hodisa vaqtida o'yinda nima bo'lgan edi?" });
       return { out: out, verdict: gen(out, e && !e.hl), m: m };
     },
     viz: function (s, c, q, R, t0) {
@@ -529,20 +536,20 @@
   function dtOf(k) { return DT.filter(function (d) { return d[0] === k; })[0] || DT[0]; }
   function dtState(o) { o.dq = o.dq || {}; o.dd = o.dd || {}; return o; }
   function dtQuery(s, c, o, k) { // forma qiymati: qoralama → tekshirilgan → ko'rsatmadagi da'vo → bo'sh
-    var D = dtOf(k)[5], dd = o.dd[k], dq = o.dq[k], cl = D.claim(s, c, o);
+    var D = dtOf(k)[5], dd = o.dd[k], dq = o.dq[k], cl = claimOf(D, s, c, o, k);
     return dd && dd.v === o.v ? dd : dq && dq.v === o.v ? dq : Object.assign({ v: o.v }, cl ? cl.q : D.def(s, c, o));
   }
   function dtResult(s, c, o, k) { var dq = o.dq && o.dq[k]; return dq && dq.v === o.v ? dtOf(k)[5].check(s, c, dq) : null; }
   function pillOf(v) { return '<span class="pill ' + (v[1] === 'red' ? 'p-red' : v[1] === 'green' ? 'p-green' : 'p-amber') + '">' + v[0] + '</span>'; }
 
   function detHTML(c, s, o) {
-    dtState(o); var t0 = t0Of(c), k = o.dk || 'tv', Dd = dtOf(k), D = Dd[5], q = dtQuery(s, c, o, k), R = dtResult(s, c, o, k), cl = D.claim(s, c, o);
+    dtState(o); var t0 = t0Of(c), k = o.dk || 'tv', Dd = dtOf(k), D = Dd[5], q = dtQuery(s, c, o, k), R = dtResult(s, c, o, k), cl = claimOf(D, s, c, o, k);
     var tabs = '<div class="al-dtabs">' + DT.map(function (d) {
-      var r = dtResult(s, c, o, d[0]), has = d[5].claim(s, c, o);
+      var r = dtResult(s, c, o, d[0]), has = claimOf(d[5], s, c, o, d[0]);
       return '<button class="chip' + (d[0] === k ? ' on' : '') + (r ? ' al-r-' + r.verdict[1] : '') + '" data-act="alDtTab" data-k="' + d[0] + '" data-sid="' + s.id + '">' + icon(d[2], 13) + ' ' + d[1] +
         (r ? '<i class="al-dts">' + (r.verdict[1] === 'red' ? '✗' : r.verdict[1] === 'green' ? '✓' : '~') + '</i>' : has ? '<i class="al-dtc" data-tip="Ko\'rsatmada aytilgan"></i>' : '') + '</button>';
     }).join('') + '</div>';
-    var say = cl ? '<blockquote class="al-tvq0">«' + esc(cl.say) + '»</blockquote>'
+    var say = cl ? '<blockquote class="al-tvq0"' + (cl.rec ? ' data-notr' : '') + '>«' + esc(cl.say) + '»</blockquote>'
       : '<div class="al-dtno">' + icon('info', 14) + '<span>Ko\'rsatmada bu haqida gap yo\'q. So\'roqda aytilsa — tafsilotni kiriting va tekshiring.</span></div>';
     var form = '<div class="al-tvf">' + D.form(c, s, q, t0) + '<button class="btn btn-sm btn-pri" data-act="alDt" data-k="' + k + '" data-sid="' + s.id + '">' + icon('search', 14) + ' Tekshirish</button></div>';
     var body = R ? '<div class="al-tvg">' + D.viz(s, c, o.dq[k], R, t0) + axis(t0) + '</div>' + rowsHTML(R.out) : '';
@@ -596,6 +603,9 @@
     };
     setTimeout(tick, 520);
   }
+
+  Object.assign(ALB, { model: model, evaluate: evaluate, st: st, refresh: refresh, t0Of: t0Of, hmR: hmR, relOf: relOf, km: km, dist: dist,
+    DT: DT, dtOf: dtOf, dtState: dtState, readIn: readIn, placeOf: placeOf, LANES: LANES, LN: LN, norm: norm, moments: moments, matchOf: matchOf, HAND: HAND, rowsHTML: rowsHTML, pillOf: pillOf });
 
   /* ---------------- Ulash ---------------- */
   var PC = P['case'], _prof = PC.profile, _act = PC.act;

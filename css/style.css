@@ -2236,3 +2236,71 @@ body.wall-on .fab, body.wall-on .ai-dock { display: none !important; }
 .al-tvdot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--card); border: 2px solid var(--text-2); z-index: 3; }
 .al-tvdot.hl { background: var(--text-2); }
 .al-f.q { background: var(--blue-soft); } .al-f.q > i { background: var(--blue); }
+
+/* ---------- Alibi: so'roq yordamchisi va ko'rsatmalar solishtirmasi (js/alibi_iq.js) ---------- */
+.al-qh .al-iqb { margin-left: auto; }
+.modal.iq-m { width: min(1120px, 100%); max-height: 92vh; display: flex; flex-direction: column; }
+.iq-who { padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 13px; background: var(--card-2); }
+.iq { display: grid; grid-template-columns: minmax(0, 1fr) 300px; min-height: 0; flex: 1; overflow: hidden; }
+.iq-main { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.iq-log { flex: 1; overflow: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-height: 240px; max-height: 46vh; }
+.iq-empty { display: flex; align-items: center; gap: 8px; margin: auto; }
+.iq-b { max-width: 78%; padding: 8px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
+.iq-b span { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+.iq-b p { margin: 0; }
+.iq-b.q { align-self: flex-start; background: var(--card-2); border: 1px solid var(--line); }
+.iq-b.a { align-self: flex-end; background: var(--pri-soft); border: 1px solid var(--pri-soft-2); }
+.iq-sys { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--card); }
+.iq-sh { display: flex; align-items: center; gap: 6px; font-size: 12.5px; margin-bottom: 6px; }
+.iq-sh .pill { margin-left: auto; }
+.iq-sys .al-tvo { margin-top: 0; }
+.iq-ask { border-top: 1px solid var(--line); padding: 14px 18px; background: var(--card-2); overflow: auto; max-height: 40vh; }
+.iq-q { font-weight: 700; font-size: 13.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.iq-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.iq-acts { display: grid; gap: 6px; }
+.iq-ar { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.iq-ar > span { flex: 1; }
+.iq-ar .seg button { padding: 4px 10px; font-size: 12px; }
+.iq-ta { width: 100%; height: auto; padding: 8px 10px; resize: vertical; }
+.iq-key { margin-top: 8px; font-size: 12.5px; padding: 8px 10px; border-radius: 8px; background: var(--blue-soft); }
+.iq-key summary { cursor: pointer; font-weight: 600; color: var(--blue-t); }
+.iq-key span { display: block; margin-top: 4px; font-weight: 700; }
+.iq-done { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--green); }
+.iq-done > div:first-of-type { flex: 1; color: var(--text); }
+.iq-done .iq-btns { margin-top: 0; }
+.iq-side { padding: 14px; overflow: auto; font-size: 12.5px; }
+.iq-cnt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.iq-cnt span { border-radius: 10px; padding: 8px; text-align: center; font-size: 11.5px; color: var(--muted); background: var(--card-2); }
+.iq-cnt b { display: block; font-size: 20px; }
+.iq-cnt .n b { color: var(--red); } .iq-cnt .m b { color: var(--amber-t); } .iq-cnt .y b { color: var(--green); }
+.iq-sh2 { font-weight: 700; margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.iq-cq { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; background: var(--blue-soft); }
+.iq-cq + .iq-cq { margin-top: 4px; }
+.iq-cq span { flex: 1; }
+.iq-cq i { font-style: normal; font-weight: 800; }
+.iq-cq.y { background: var(--green-soft); } .iq-cq.n { background: var(--red-soft); } .iq-cq.m { background: var(--amber-soft); }
+.iq-z { padding: 6px 8px; border-left: 3px solid var(--red); background: var(--red-soft); border-radius: 0 8px 8px 0; margin-bottom: 4px; }
+.iq-z small { display: block; color: var(--muted); font-size: 11px; }
+.iq-bay p { margin: 6px 0; font-size: 13px; }
+.iq-bay p.q { font-weight: 700; margin-top: 12px; }
+.iq-bay p.s { font-size: 12px; color: var(--text-2); border-left: 3px solid var(--line-2); padding-left: 8px; }
+.al-cmpb { margin-left: auto; display: flex; gap: 6px; }
+.al-cmpsel { margin-top: 12px; }
+.al-cmpi { display: flex; gap: 4px; }
+.al-cmpi .inp { flex: 1; min-width: 0; }
+.al-cmps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 8px; }
+.al-cmpv { margin-left: auto; font-size: 13px; }
+.al-st { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line-2); white-space: nowrap; }
+.al-st.y { background: var(--green-soft); color: var(--green); border-color: transparent; }
+.al-st.n { background: var(--red-soft); color: var(--red); border-color: transparent; }
+.al-st.m { background: var(--amber-soft); color: var(--amber-t); border-color: transparent; }
+.al-st.q { background: var(--blue-soft); color: var(--blue-t); border-color: transparent; }
+.al-cmpt { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
+.al-cmpt > div { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) 170px; gap: 10px; padding: 8px 12px; font-size: 12.5px; align-items: start; }
+.al-cmpt > div + div { border-top: 1px solid var(--line); }
+.al-cmpt .h { background: var(--card-2); font-weight: 700; font-size: 12px; color: var(--muted); }
+.al-cmpt .r.n { background: color-mix(in srgb, var(--red-soft) 60%, var(--card)); }
+.al-cmpt .r.m { background: color-mix(in srgb, var(--amber-soft) 60%, var(--card)); }
+.al-cmpt .b { font-weight: 700; }
+.al-cmpt small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; }
+@media (max-width: 1100px) { .iq { grid-template-columns: 1fr; } .iq-side { border-top: 1px solid var(--line); } .al-cmpt > div { grid-template-columns: 110px 1fr 1fr; } .al-cmpt > div > span:last-child { grid-column: 2 / -1; } }
